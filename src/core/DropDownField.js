@@ -1,0 +1,131 @@
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import globalStyles from '@/styles/globalStyles';
+import AppText, { Variant } from './AppText';
+import { colors, hp, wp } from '@/theme';
+import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
+import RbSheetComponet from './RbSheetComponet';
+import { defaultData } from '@/utilities/dummyData';
+
+const DropDownField = ({
+  data = defaultData,
+  value,
+  onChange,
+  error,
+  style,
+  placeholder = 'Select',
+  ...restProps
+}) => {
+  const bottomSheetRef = useRef(null);
+  const [focused, setFocused] = useState(false);
+
+  const handleDropDownPress = () => {
+    setFocused(true);
+    bottomSheetRef.current?.open();
+  };
+
+  const handleSelectedItem = item => {
+    onChange(item);
+    bottomSheetRef.current?.close();
+    setFocused(false);
+  };
+
+  const handleCloseSheet = () => {
+    setFocused(false);
+    // bottomSheetRef.current?.close();
+  };
+
+  return (
+    <View style={globalStyles.fieldsMarginBottom}>
+      <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
+        {restProps?.label}
+      </AppText>
+
+      <TouchableOpacity onPress={handleDropDownPress} activeOpacity={0.9}>
+        <View
+          style={[
+            globalStyles.inputWrapper,
+            {
+              borderWidth: 1.5,
+              borderColor: focused ? colors.primary : colors.black01,
+              shadowColor: focused ? colors.primary : 'transparent',
+              shadowOpacity: focused ? 0.2 : 0,
+              shadowRadius: focused ? 5 : 0,
+              shadowOffset: { width: 0, height: 0 },
+              elevation: focused ? 3 : 0,
+              backgroundColor: colors.white,
+              height: hp(6.2)
+            },
+            style,
+          ]}
+        >
+          <AppText
+            style={[
+              globalStyles.input,
+              { color: value ? colors.black : colors.placeholderGray },
+            ]}
+          >
+            {value ? value?.name : placeholder}
+          </AppText>
+
+          <VectorIcons
+            iconName={'chevron-down'}
+            name={iconLibName.Ionicons}
+            size={wp(5)}
+            color={colors.black}
+          />
+        </View>
+      </TouchableOpacity>
+
+      {error ? <AppText style={globalStyles.error}>{error}</AppText> : null}
+
+      <RbSheetComponet
+        ref={bottomSheetRef}
+        height={restProps?.height ?? hp(40)}
+        bgColor={colors.white}
+        onClose={handleCloseSheet}
+        
+      >
+        <ScrollView
+          contentContainerStyle={{ paddingVBottom: hp(2), marginBottom: hp(2) }}
+          showsVerticalScrollIndicator={false}
+        >
+
+          <AppText variant={Variant.subTitle} style={{ marginLeft: wp(4) }}>
+            Filter
+          </AppText>
+
+          {data.map(item => (
+            <TouchableOpacity
+              key={item.id}
+              style={{
+                ...globalStyles.rowJustify,
+                padding: hp(1.5),
+                paddingHorizontal: hp(2),
+                backgroundColor:
+                  value?._id === item._id
+                    ? colors.black01
+                    : colors.white,
+              }}
+              onPress={() => handleSelectedItem(item)}
+            >
+              <AppText variant={Variant.body}>{item.name}</AppText>
+              {value?._id === item._id && (
+                <VectorIcons
+                  iconName={'check'}
+                  name={iconLibName.Feather}
+                  size={wp(5)}
+                  color={colors.primary}
+                />
+              )}
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </RbSheetComponet>
+    </View>
+  );
+};
+
+export default DropDownField;
+
+const styles = StyleSheet.create({});

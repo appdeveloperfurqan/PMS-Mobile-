@@ -1,0 +1,35 @@
+import { screenNames } from '@/navigation/screenNames';
+
+
+export type RootStackParamList = {
+  [screenNames.SPLASH]: undefined;
+  [screenNames.ROOT_STACK]: undefined;
+  [screenNames.ROOT_NAVIGATION]: undefined;
+  [screenNames.AUTH_NAVIGATION]: undefined;
+  [screenNames.MAIN_NAVIGATION]: undefined;
+  [screenNames.Tab_NAVIGATION]: undefined;
+  [screenNames.SIGN_IN]: undefined;
+  [screenNames.FORGOT_PASSWORD]: undefined;
+  [screenNames.CHANGE_PASSWORD]: undefined;
+  
+  // Tab Screens
+  [screenNames.HOME]: undefined;
+  [screenNames.CHAT]: {
+    id: string;
+    name: string;
+    conversationType: string;
+    item: any;
+    chatItemId: string;
+  };
+  [screenNames.PROJECTS]: undefined;
+  [screenNames.TASKS]: undefined;
+  [screenNames.REPORTS]: undefined;
+
+
+  // Main Screens
+  [screenNames.EDIT_PROFILE]: undefined;
+  [screenNames.RESET_PASSWORD]: undefined;
+  [screenNames.PRODUCT_DETAILSPAGE]: { productId: string };
+  [screenNames.HELP_CENTER]: undefined;
+  [screenNames.NOTIFICATION]: undefined;
+};

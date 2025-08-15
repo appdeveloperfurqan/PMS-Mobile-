@@ -1,0 +1,173 @@
+import React, { useState, useCallback } from 'react';
+import { Platform, TouchableOpacity, View, Modal } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import AppText, { Variant } from '@/core/AppText';
+import { colors, hp, wp } from '@/theme';
+import globalStyles from '@/styles/globalStyles';
+import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
+
+const MODES = {
+  date: 'date',
+  time: 'time',
+  datetime: 'datetime',
+}
+
+const formatDisplay = (isoOrDate, mode) => {
+  if (!isoOrDate) return '';
+  const date = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+
+  switch (mode) {
+    case MODES.time:
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    case MODES.datetime:
+      return date.toLocaleString([], {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      });
+    default:
+      return date.toLocaleDateString();
+  }
+};
+
+const DatePickerField = ({
+  value,
+  onChange,
+  mode = MODES.date,
+  label,
+  placeholder = 'Select',
+  error,
+  style,
+  ...restProps
+}) => {
+  const [showPicker, setShowPicker] = useState(false);
+  const [androidPhase, setAndroidPhase] = useState(MODES.date);
+  const [tempDate, setTempDate] = useState(value ? new Date(value) : new Date());
+
+  const openPicker = () => {
+    if (mode === MODES.datetime && Platform.OS === 'android') {
+      setAndroidPhase(MODES.date);
+    } else {
+      setAndroidPhase(mode);
+    }
+    setShowPicker(true);
+  };
+
+  const closePicker = () => setShowPicker(false);
+
+  const handleAndroidChange = (_event, selected) => {
+    if (!_event || _event.type === 'dismissed') {
+      closePicker();
+      return;
+    }
+
+    if (mode === MODES.datetime) {
+      if (androidPhase === MODES.date) {
+        const picked = selected || new Date();
+        setTempDate(picked);
+        setAndroidPhase(MODES.time);
+      } else {
+        const merged = new Date(tempDate);
+        const picked = selected || new Date();
+        merged.setHours(picked.getHours());
+        merged.setMinutes(picked.getMinutes());
+        merged.setSeconds(picked.getSeconds());
+        closePicker();
+        onChange(merged.toISOString());
+      }
+    } else {
+      const picked = selected || new Date();
+      closePicker();
+      onChange(picked.toISOString());
+    }
+  };
+
+  const handleIOSChange = useCallback(
+    (_event, selected) => {
+      if (selected) {
+        onChange(selected.toISOString());
+      }
+    },
+    [onChange]
+  );
+
+  const displayValue = value ? formatDisplay(value, mode) : placeholder;
+  const pickerValue = value ? new Date(value) : new Date();
+  const currentMode = Platform.OS === 'android' ? androidPhase : mode;
+
+  return (
+    <View style={globalStyles.fieldsMarginBottom}>
+      {label && (
+        <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
+          {label}
+        </AppText>
+      )}
+
+      <TouchableOpacity
+        onPress={openPicker}
+        activeOpacity={0.9}
+        style={[
+          globalStyles.inputWrapper,
+          {
+            borderWidth: 1.5,
+            borderColor: showPicker ? colors.primary : colors.black01,
+            shadowColor: showPicker ? colors.primary : 'transparent',
+            shadowOpacity: showPicker ? 0.2 : 0,
+            shadowRadius: showPicker ? 5 : 0,
+            shadowOffset: { width: 0, height: 0 },
+            elevation: showPicker ? 3 : 0,
+            backgroundColor: colors.white,
+            height: hp(6.2)
+          },
+          style,
+        ]}
+      >
+        <AppText color={value ? colors.black : colors.black_3}>
+          {displayValue}
+        </AppText>
+        <VectorIcons
+          iconName="calendar-outline"
+          name={iconLibName.Ionicons}
+          size={wp(5)}
+          color={colors.black}
+        />
+      </TouchableOpacity>
+
+      {error && <AppText style={globalStyles.error}>{error}</AppText>}
+
+      {showPicker && Platform.OS === 'android' && (
+        <DateTimePicker
+          value={pickerValue}
+          mode={currentMode}
+          display="default"
+          onChange={handleAndroidChange}
+          {...restProps}
+        />
+      )}
+
+      {Platform.OS === 'ios' && showPicker && (
+        <Modal transparent animationType="slide">
+          <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' }}>
+            <View style={{ backgroundColor: 'white', paddingVertical: 30, justifyContent: 'center', alignItems: 'center' }}>
+              <DateTimePicker
+                value={pickerValue}
+                mode={mode}
+                display={mode === MODES.time ? 'spinner' : 'spinner'}
+                onChange={handleIOSChange}
+                themeVariant="light"
+                {...restProps}
+              />
+              <TouchableOpacity
+                onPress={closePicker}
+                style={{ padding: 12, alignItems: 'center', }}
+              >
+                <AppText variant={Variant.bodyLargeBold} color={colors.secondary}>Done</AppText>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+      )}
+    </View>
+  );
+};
+
+export default DatePickerField;

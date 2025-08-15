@@ -1,0 +1,212 @@
+import { Image, ImageProps, Platform, Text, View } from "react-native";
+import ImagePicker from "react-native-image-crop-picker";
+import moment from "moment";
+import { requestCameraPermission, requestStoragePermission } from "../permissions/MediaPermissions";
+import { showToast, toastTypes } from "./toastConfig";
+import { colors } from "@/theme";
+import type { JSX } from 'react';
+
+import RNFS from "react-native-fs";
+import { Buffer } from "buffer";
+import images from "@/assets/images";
+import { screenNames } from "@/navigation/screenNames";
+
+export const isIOS: boolean = Platform.OS === "ios";
+
+export const emptyFunction = (): void => {};
+
+// Tab bar icon function
+export const getIconTabBarIcon = (
+  routeName: string,
+  focused: boolean,
+  size: number
+): JSX.Element => {
+  const iconStyle = focused
+    ? { height: size, width: size }
+    : { height: size - 3, width: size - 3, tintColor: colors.secondary };
+
+  const imageProps: ImageProps = {
+    source: images.homeFilled,
+    style: iconStyle,
+    resizeMode: "contain",
+  };
+
+  if (routeName === screenNames.HOME)
+    imageProps.source = focused ? images.homeFilled : images.home;
+  else if (routeName === screenNames.CHAT)
+    imageProps.source = focused ? images.homeFilled : images.home;
+  else if (routeName === screenNames.PROJECTS)
+    imageProps.source = focused ? images.homeFilled : images.home;
+  else if (routeName === screenNames.REPORTS)
+    imageProps.source = focused ? images.homeFilled : images.home;
+  else if (routeName === screenNames.TASKS)
+    imageProps.source = focused ? images.homeFilled : images.home;
+
+  return (
+    <View>
+      <Image {...imageProps} />
+    </View>
+  );
+};
+
+// String helpers
+export const truncateText = (text: string, maxLength: number): string => {
+  if (!text || text === "") return "";
+  return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
+};
+
+export const formatedDate = (isoDateString: string): string => {
+  if (!isoDateString) return "";
+  return moment(isoDateString).format("DD/MM/YYYY");
+};
+
+// Media functions
+export const openCamera = async (options: any = {}): Promise<any> => {
+  try {
+    const cameraPermission = await requestCameraPermission();
+    if (!cameraPermission) {
+      showToast("Camera permission not granted", "Permission Error", toastTypes.error);
+      return;
+    }
+    return ImagePicker.openCamera({
+      height: 400,
+      width: 400,
+      cropping: !options.multiple,
+      mediaType: "photo",
+      ...options,
+    });
+  } catch (error) {
+    console.error("Permission error:", error);
+  }
+};
+
+export const openGallery = async (options: any = {}): Promise<any> => {
+  try {
+    const galleryPermission = await requestStoragePermission();
+    if (!galleryPermission) {
+      showToast("Gallery permission not granted", "Permission Error", toastTypes.error);
+      return;
+    }
+    return ImagePicker.openPicker({
+      multiple: options.multiple ?? false,
+      height: 400,
+      width: 400,
+      cropping: !options.multiple,
+      mediaType: "photo",
+      ...options,
+    });
+  } catch (error: any) {
+    console.log("Error in opening gallery ::: ", error.toString());
+  }
+};
+
+// Cart helpers
+export const formatCartItemCount = (count: number = 0): string => {
+  if (count === 1) return "1 item";
+  return `${count} items`;
+};
+
+export const calculateTotalPrice = (cartItems: Array<{ price: number; quantity: number }> = []): string => {
+  const total = cartItems.reduce((sum, item) => {
+    const price = parseFloat(String(item?.price || 0));
+    const qty = item?.quantity || 0;
+    return sum + price * qty;
+  }, 0);
+  return total.toFixed(2);
+};
+
+// Phone formatting
+export const formatMaskedPhone = (phone: string): string => {
+  const cleaned = phone?.replace(/\D/g, "");
+  if (cleaned.length >= 12 && cleaned.startsWith("92")) {
+    const areaCode = cleaned.slice(2, 5);
+    const nextDigits = cleaned.slice(5, 7);
+    return `+92 ${areaCode} ${nextDigits}*****`;
+  }
+  return phone;
+};
+
+
+export const formatDeliveredDate = (dateString: string): string =>
+  moment(dateString).format("MMM D, YYYY h:mm a");
+
+// export const generatePresignedPutUrl = async (
+//   fileType: string,
+//   folder: string,
+//   token: string
+// ): Promise<{ uploadUrl: string; fileUrl: string }> => {
+//   const res = await axios.get(
+//     `${BASE_URL}s3/generate-presigned-url?fileType=${fileType}&folder=${folder}`,
+//     { headers: { Authorization: `Bearer ${token}` } }
+//   );
+//   const data = res.data?.data;
+//   if (!data?.uploadUrl || !data?.fileUrl) {
+//     throw new Error("Presigned URL or fileUrl is missing in response.");
+//   }
+//   return { uploadUrl: data.uploadUrl, fileUrl: data.fileUrl };
+// };
+
+export const uploadFileToS3WithPut = async (
+  presignedUrl: string,
+  filePath: string
+): Promise<void> => {
+  try {
+    const fileStat = await RNFS.stat(filePath);
+    const file = await RNFS.readFile(fileStat.path, "base64");
+    const buffer = Buffer.from(file, "base64");
+
+    const response = await fetch(presignedUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": buffer.length.toString(),
+      },
+      body: buffer,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Upload failed:", errorText);
+      throw new Error(`Upload failed. Status: ${response.status}`);
+    }
+  } catch (err) {
+    console.error("uploadFileToS3WithPut error:", err);
+    throw err;
+  }
+};
+
+export const uploadSingleFileToS3WithPut = async (
+  presignedUrl: string,
+  filePath: string
+): Promise<boolean> => {
+  try {
+    const fileStat = await RNFS.stat(filePath);
+    const file = await RNFS.readFile(fileStat.path, "base64");
+    const buffer = Buffer.from(file, "base64");
+
+    const response = await fetch(presignedUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": buffer.length.toString(),
+      },
+      body: buffer,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Upload failed:", errorText);
+      throw new Error(`Upload failed. Status: ${response.status}`);
+    }
+    return true;
+  } catch (err) {
+    console.error("uploadFileToS3WithPut error:", err);
+    return false;
+  }
+};
+
+
+export const formatTo12HourTime = (timestamp: string): string => {
+  if (!timestamp) return "";
+  return moment(timestamp).local().format("hh:mm A");
+};
