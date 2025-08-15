@@ -33,8 +33,6 @@ export const iconLibName = {
 } as const;
 
 type IconLibraryName = keyof typeof iconLibName;
-
-// For simplicity, we allow any string for iconName since each library has different sets
 interface VectorIconsProps {
   name: IconLibraryName;
   iconName: string;

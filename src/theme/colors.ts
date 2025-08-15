@@ -1,5 +1,5 @@
 export const colors = {
-  primary: '#C4F50C',
+  primary: '#00428e',
   secondary: '#87A809',
   darkGreen: '#A4CF01',
   borderGreen: "#C4F50C",

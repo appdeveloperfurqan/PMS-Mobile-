@@ -2,6 +2,7 @@ import { Image, ImageProps, Platform, Text, View } from "react-native";
 import ImagePicker from "react-native-image-crop-picker";
 import moment from "moment";
 import { requestCameraPermission, requestStoragePermission } from "../permissions/MediaPermissions";
+import { Home , HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus} from '@/assets/svg';
 import { showToast, toastTypes } from "./toastConfig";
 import { colors } from "@/theme";
 import type { JSX } from 'react';
@@ -10,6 +11,8 @@ import RNFS from "react-native-fs";
 import { Buffer } from "buffer";
 import images from "@/assets/images";
 import { screenNames } from "@/navigation/screenNames";
+import { AppText } from "@/core";
+import { Variant } from "@/core/AppText";
 
 export const isIOS: boolean = Platform.OS === "ios";
 
@@ -21,30 +24,47 @@ export const getIconTabBarIcon = (
   focused: boolean,
   size: number
 ): JSX.Element => {
-  const iconStyle = focused
-    ? { height: size, width: size }
-    : { height: size - 3, width: size - 3, tintColor: colors.secondary };
 
-  const imageProps: ImageProps = {
-    source: images.homeFilled,
-    style: iconStyle,
-    resizeMode: "contain",
-  };
+  let iconComponent;
 
-  if (routeName === screenNames.HOME)
-    imageProps.source = focused ? images.homeFilled : images.home;
-  else if (routeName === screenNames.CHAT)
-    imageProps.source = focused ? images.homeFilled : images.home;
-  else if (routeName === screenNames.PROJECTS)
-    imageProps.source = focused ? images.homeFilled : images.home;
-  else if (routeName === screenNames.REPORTS)
-    imageProps.source = focused ? images.homeFilled : images.home;
-  else if (routeName === screenNames.TASKS)
-    imageProps.source = focused ? images.homeFilled : images.home;
+  if (routeName === screenNames.HOME) {
+    if (focused) {
+      iconComponent = <HomeFocus height={size} width={size} />;
+    } else {
+      iconComponent = <Home height={size - 3} width={size - 3} />;
+    }
+  } else if (routeName === screenNames.CHAT) {
+    if (focused) {
+      iconComponent = <ChatFocus height={size} width={size} />;
+    } else {
+      iconComponent = <Chat height={size - 3} width={size - 3} />;
+    }
+  } else if (routeName === screenNames.PROJECTS) {
+    if (focused) {
+      iconComponent = <ProjectsFocus height={size} width={size} />;
+    } else {
+      iconComponent = <Projects height={size - 3} width={size - 3} />;
+    }
+  } else if (routeName === screenNames.TASKS) {
+    if (focused) {
+      iconComponent = <TasksFocus height={size} width={size} />;
+    } else {
+      iconComponent = <Tasks height={size - 3} width={size - 3} />;
+    }
+  } else if (routeName === screenNames.REPORTS) {
+    if (focused) {
+      iconComponent = <ReportsFocus height={size} width={size} />;
+    } else {
+      iconComponent = <Reports height={size - 3} width={size - 3} />;
+    }
+  }  
 
   return (
     <View>
-      <Image {...imageProps} />
+      {iconComponent}
+      {/* <AppText variant={Variant.smallCaption} style={{ color: focused ? colors.primary : colors.black04 }}>
+        {routeName}
+      </AppText> */}
     </View>
   );
 };

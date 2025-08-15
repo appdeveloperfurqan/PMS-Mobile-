@@ -1,6 +1,15 @@
 import React, { useState, useCallback } from 'react';
-import { Platform, TouchableOpacity, View, Modal } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import {
+  Platform,
+  TouchableOpacity,
+  View,
+  Modal,
+  ViewStyle,
+  StyleProp,
+} from 'react-native';
+import DateTimePicker, {
+  DateTimePickerEvent,
+} from '@react-native-community/datetimepicker';
 import AppText, { Variant } from '@/core/AppText';
 import { colors, hp, wp } from '@/theme';
 import globalStyles from '@/styles/globalStyles';
@@ -10,16 +19,33 @@ const MODES = {
   date: 'date',
   time: 'time',
   datetime: 'datetime',
+} as const;
+
+type Mode = keyof typeof MODES;
+
+interface DatePickerFieldProps {
+  value?: string | Date;
+  onChange: (isoDate: string) => void;
+  mode?: Mode;
+  label?: string;
+  placeholder?: string;
+  error?: string;
+  style?: StyleProp<ViewStyle>;
+  // Allow passing other DateTimePicker props
+  [key: string]: any;
 }
 
-const formatDisplay = (isoOrDate, mode) => {
+const formatDisplay = (isoOrDate: string | Date, mode: Mode): string => {
   if (!isoOrDate) return '';
   const date = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
 
   switch (mode) {
-    case MODES.time:
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    case MODES.datetime:
+    case 'time':
+      return date.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    case 'datetime':
       return date.toLocaleString([], {
         dateStyle: 'short',
         timeStyle: 'short',
@@ -29,10 +55,10 @@ const formatDisplay = (isoOrDate, mode) => {
   }
 };
 
-const DatePickerField = ({
+const DatePickerField: React.FC<DatePickerFieldProps> = ({
   value,
   onChange,
-  mode = MODES.date,
+  mode = 'date',
   label,
   placeholder = 'Select',
   error,
@@ -40,12 +66,14 @@ const DatePickerField = ({
   ...restProps
 }) => {
   const [showPicker, setShowPicker] = useState(false);
-  const [androidPhase, setAndroidPhase] = useState(MODES.date);
-  const [tempDate, setTempDate] = useState(value ? new Date(value) : new Date());
+  const [androidPhase, setAndroidPhase] = useState<Mode>('date');
+  const [tempDate, setTempDate] = useState<Date>(
+    value ? new Date(value) : new Date()
+  );
 
   const openPicker = () => {
-    if (mode === MODES.datetime && Platform.OS === 'android') {
-      setAndroidPhase(MODES.date);
+    if (mode === 'datetime' && Platform.OS === 'android') {
+      setAndroidPhase('date');
     } else {
       setAndroidPhase(mode);
     }
@@ -54,17 +82,20 @@ const DatePickerField = ({
 
   const closePicker = () => setShowPicker(false);
 
-  const handleAndroidChange = (_event, selected) => {
+  const handleAndroidChange = (
+    _event: DateTimePickerEvent,
+    selected?: Date
+  ) => {
     if (!_event || _event.type === 'dismissed') {
       closePicker();
       return;
     }
 
-    if (mode === MODES.datetime) {
-      if (androidPhase === MODES.date) {
+    if (mode === 'datetime') {
+      if (androidPhase === 'date') {
         const picked = selected || new Date();
         setTempDate(picked);
-        setAndroidPhase(MODES.time);
+        setAndroidPhase('time');
       } else {
         const merged = new Date(tempDate);
         const picked = selected || new Date();
@@ -82,7 +113,7 @@ const DatePickerField = ({
   };
 
   const handleIOSChange = useCallback(
-    (_event, selected) => {
+    (_event: DateTimePickerEvent, selected?: Date) => {
       if (selected) {
         onChange(selected.toISOString());
       }
@@ -116,7 +147,7 @@ const DatePickerField = ({
             shadowOffset: { width: 0, height: 0 },
             elevation: showPicker ? 3 : 0,
             backgroundColor: colors.white,
-            height: hp(6.2)
+            height: hp(6.2),
           },
           style,
         ]}
@@ -146,21 +177,39 @@ const DatePickerField = ({
 
       {Platform.OS === 'ios' && showPicker && (
         <Modal transparent animationType="slide">
-          <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' }}>
-            <View style={{ backgroundColor: 'white', paddingVertical: 30, justifyContent: 'center', alignItems: 'center' }}>
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'flex-end',
+              backgroundColor: 'rgba(0,0,0,0.3)',
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: 'white',
+                paddingVertical: 30,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
               <DateTimePicker
                 value={pickerValue}
                 mode={mode}
-                display={mode === MODES.time ? 'spinner' : 'spinner'}
+                display={mode === 'time' ? 'spinner' : 'spinner'}
                 onChange={handleIOSChange}
                 themeVariant="light"
                 {...restProps}
               />
               <TouchableOpacity
                 onPress={closePicker}
-                style={{ padding: 12, alignItems: 'center', }}
+                style={{ padding: 12, alignItems: 'center' }}
               >
-                <AppText variant={Variant.bodyLargeBold} color={colors.secondary}>Done</AppText>
+                <AppText
+                  variant={Variant.bodyLargeBold}
+                  color={colors.secondary}
+                >
+                  Done
+                </AppText>
               </TouchableOpacity>
             </View>
           </View>

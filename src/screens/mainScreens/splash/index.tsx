@@ -8,12 +8,14 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { colors, wp } from '@/theme';
+import { colors, getFontSize, wp } from '@/theme';
 
-import { ScreenWrapper } from '@/core';
+import { AppText, ScreenWrapper } from '@/core';
 import images from '@/assets/images';
 import { RootStackParamList } from '../../../navigation/types';
 import { screenNames } from '@/navigation/screenNames';
+import { Variant } from '@/core/AppText';
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 
 type SplashNavigationProp = NativeStackNavigationProp<
@@ -58,11 +60,7 @@ const Splash: React.FC = () => {
             { transform: [{ translateX: moveAnim }] },
           ]}
         >
-          <Image
-            source={images.AppLogo as ImageSourcePropType}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
+          <AppText style={{ textAlign: 'center', fontSize:getFontSize(50) }} color={colors.white} variant={Variant.title}>PMS</AppText>
         </Animated.View>
       </View>
     </ScreenWrapper>
@@ -76,7 +74,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#d0de27',
+    backgroundColor: colors.primary,
   },
   logoImage: {
     height: wp(80),

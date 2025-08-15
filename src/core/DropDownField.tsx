@@ -1,22 +1,49 @@
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import React, { useRef, useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+  TextStyle,
+} from 'react-native';
 import globalStyles from '@/styles/globalStyles';
 import AppText, { Variant } from './AppText';
 import { colors, hp, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import RbSheetComponet from './RbSheetComponet';
-import { defaultData } from '@/utilities/dummyData';
 
-const DropDownField = ({
-  data = defaultData,
+
+// Shape of dropdown items
+export interface DropDownItem {
+  id: string | number;
+  _id?: string | number;
+  name: string;
+}
+
+// Props interface
+interface DropDownFieldProps {
+  data?: DropDownItem[];
+  value?: DropDownItem | null;
+  onChange: (item: DropDownItem) => void;
+  error?: string;
+  style?: ViewStyle | ViewStyle[];
+  placeholder?: string;
+  label?: string;
+  height?: number;
+}
+
+const DropDownField: React.FC<DropDownFieldProps> = ({
+  data = [],
   value,
   onChange,
   error,
   style,
   placeholder = 'Select',
-  ...restProps
+  label,
+  height,
 }) => {
-  const bottomSheetRef = useRef(null);
+  const bottomSheetRef = useRef<any>(null);
   const [focused, setFocused] = useState(false);
 
   const handleDropDownPress = () => {
@@ -24,7 +51,7 @@ const DropDownField = ({
     bottomSheetRef.current?.open();
   };
 
-  const handleSelectedItem = item => {
+  const handleSelectedItem = (item: DropDownItem) => {
     onChange(item);
     bottomSheetRef.current?.close();
     setFocused(false);
@@ -32,14 +59,15 @@ const DropDownField = ({
 
   const handleCloseSheet = () => {
     setFocused(false);
-    // bottomSheetRef.current?.close();
   };
 
   return (
     <View style={globalStyles.fieldsMarginBottom}>
-      <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
-        {restProps?.label}
-      </AppText>
+      {label && (
+        <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
+          {label}
+        </AppText>
+      )}
 
       <TouchableOpacity onPress={handleDropDownPress} activeOpacity={0.9}>
         <View
@@ -54,7 +82,7 @@ const DropDownField = ({
               shadowOffset: { width: 0, height: 0 },
               elevation: focused ? 3 : 0,
               backgroundColor: colors.white,
-              height: hp(6.2)
+              height: hp(6.2),
             },
             style,
           ]}
@@ -62,14 +90,14 @@ const DropDownField = ({
           <AppText
             style={[
               globalStyles.input,
-              { color: value ? colors.black : colors.placeholderGray },
+              { color: value ? colors.black : colors.borderGray },
             ]}
           >
-            {value ? value?.name : placeholder}
+            {value ? value.name : placeholder}
           </AppText>
 
           <VectorIcons
-            iconName={'chevron-down'}
+            iconName="chevron-down"
             name={iconLibName.Ionicons}
             size={wp(5)}
             color={colors.black}
@@ -81,21 +109,22 @@ const DropDownField = ({
 
       <RbSheetComponet
         ref={bottomSheetRef}
-        height={restProps?.height ?? hp(40)}
+        height={height ?? hp(40)}
         bgColor={colors.white}
         onClose={handleCloseSheet}
-        
       >
         <ScrollView
-          contentContainerStyle={{ paddingVBottom: hp(2), marginBottom: hp(2) }}
+          contentContainerStyle={{
+            paddingBottom: hp(2),
+            marginBottom: hp(2),
+          }}
           showsVerticalScrollIndicator={false}
         >
-
           <AppText variant={Variant.subTitle} style={{ marginLeft: wp(4) }}>
             Filter
           </AppText>
 
-          {data.map(item => (
+          {data.map((item) => (
             <TouchableOpacity
               key={item.id}
               style={{
@@ -103,16 +132,14 @@ const DropDownField = ({
                 padding: hp(1.5),
                 paddingHorizontal: hp(2),
                 backgroundColor:
-                  value?._id === item._id
-                    ? colors.black01
-                    : colors.white,
+                  value?._id === item._id ? colors.black01 : colors.white,
               }}
               onPress={() => handleSelectedItem(item)}
             >
               <AppText variant={Variant.body}>{item.name}</AppText>
               {value?._id === item._id && (
                 <VectorIcons
-                  iconName={'check'}
+                  iconName="check"
                   name={iconLibName.Feather}
                   size={wp(5)}
                   color={colors.primary}

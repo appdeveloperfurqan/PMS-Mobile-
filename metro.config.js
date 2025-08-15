@@ -1,11 +1,16 @@
 const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+// Get the default configuration
+const defaultConfig = getDefaultConfig(__dirname);
 
-/**
- * Metro configuration
- * https://reactnative.dev/docs/metro
- *
- * @type {import('@react-native/metro-config').MetroConfig}
- */
-const config = {};
+// Modify assetExts and sourceExts to support .svg
+defaultConfig.resolver.assetExts = defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg');
+defaultConfig.resolver.sourceExts.push('svg');
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+// Add the transformer for SVG
+defaultConfig.transformer = {
+    ...defaultConfig.transformer,
+    babelTransformerPath: require.resolve('react-native-svg-transformer'),
+};
+
+module.exports = mergeConfig(defaultConfig, {});
+
