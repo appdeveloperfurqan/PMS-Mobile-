@@ -6,7 +6,6 @@ import { screenNames } from './screenNames';
 import * as ui from '../screens';
 import { getIconTabBarIcon } from '@/utilities/helperFunctions';
 import { colors, hp, shadows, wp } from '@/theme';
-import { fonts } from '@/assets/fonts';
 
 type TabNavigatorParamList = {
   [screenNames.HOME]: undefined;
@@ -40,8 +39,8 @@ const TabNavigator: React.FC = () => (
       })}
     >
       <Tab.Screen name={screenNames.HOME} component={ui.Home} />
-      <Tab.Screen name={screenNames.CHAT} component={ui.Chat} />
       <Tab.Screen name={screenNames.PROJECTS} component={ui.Projects} />
+      <Tab.Screen name={screenNames.CHAT} component={ui.Chat} />
       <Tab.Screen name={screenNames.TASKS} component={ui.Tasks} />
       <Tab.Screen name={screenNames.REPORTS} component={ui.Reports} />
     </Tab.Navigator>

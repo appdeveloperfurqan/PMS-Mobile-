@@ -1,22 +1,27 @@
-import { Image, ImageProps, Platform, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import ImagePicker from "react-native-image-crop-picker";
 import moment from "moment";
 import { requestCameraPermission, requestStoragePermission } from "../permissions/MediaPermissions";
-import { Home , HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus} from '@/assets/svg';
+import { Home, HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus } from '@/assets/svg';
 import { showToast, toastTypes } from "./toastConfig";
-import { colors } from "@/theme";
+import { colors, wp } from "@/theme";
 import type { JSX } from 'react';
 
 import RNFS from "react-native-fs";
 import { Buffer } from "buffer";
-import images from "@/assets/images";
 import { screenNames } from "@/navigation/screenNames";
 import { AppText } from "@/core";
 import { Variant } from "@/core/AppText";
 
 export const isIOS: boolean = Platform.OS === "ios";
 
-export const emptyFunction = (): void => {};
+export const emptyFunction = (): void => { };
+export function capitalizeFirstLetter(str: string) {
+  if (str.length === 0) {
+    return "";
+  }
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 
 // Tab bar icon function
 export const getIconTabBarIcon = (
@@ -57,14 +62,14 @@ export const getIconTabBarIcon = (
     } else {
       iconComponent = <Reports height={size - 3} width={size - 3} />;
     }
-  }  
+  }
 
   return (
-    <View>
+    <View style={{ alignItems: "center", width: wp(20) }}>
       {iconComponent}
-      {/* <AppText variant={Variant.smallCaption} style={{ color: focused ? colors.primary : colors.black04 }}>
-        {routeName}
-      </AppText> */}
+      <AppText variant={Variant.smallCaption} style={{ color: focused ? colors.primary : colors.black04, marginTop: wp(0.8) }}>
+        {capitalizeFirstLetter(routeName)}
+      </AppText>
     </View>
   );
 };
@@ -120,11 +125,6 @@ export const openGallery = async (options: any = {}): Promise<any> => {
   }
 };
 
-// Cart helpers
-export const formatCartItemCount = (count: number = 0): string => {
-  if (count === 1) return "1 item";
-  return `${count} items`;
-};
 
 export const calculateTotalPrice = (cartItems: Array<{ price: number; quantity: number }> = []): string => {
   const total = cartItems.reduce((sum, item) => {
@@ -226,7 +226,12 @@ export const uploadSingleFileToS3WithPut = async (
 };
 
 
-export const formatTo12HourTime = (timestamp: string): string => {
-  if (!timestamp) return "";
-  return moment(timestamp).local().format("hh:mm A");
+export const formatTimeAMPM = (timestamp: any) => {
+  if (!timestamp) return ''; // Handle null or undefined timestamp
+  const date = timestamp.toDate(); // Convert Firestore Timestamp to JS Date
+  return date.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true, // Enable 12-hour format with AM/PM
+  });
 };

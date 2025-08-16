@@ -1,0 +1,75 @@
+import React, { useState } from 'react';
+import { FlatList, StyleSheet, View, ListRenderItemInfo } from 'react-native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
+import AppSearch from '@/components/AppSearch';
+import RenderSwipeableItem from '@/components/chat/RenderSwipeableItem';
+import { chatListData } from '@/utilities/dummyData';
+import ChatListItemActions from '@/components/chat/ChatListItemActions';
+import AppWrapper from '@/core/AppWrapper';
+import { RootStackParamList } from '@/navigation/types';
+import { colors, hp, wp } from '@/theme';
+
+// Define the type for a chat item
+interface ChatItem {
+    chatId: string;
+    chatUserId: string;
+    type: string;
+    pinned?: boolean;
+    [key: string]: any; // for other dynamic props
+}
+
+const ChatList: React.FC = () => {
+    const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+    const [search, setSearch] = useState<string>('');
+    const [chatData, setChatData] = useState<ChatItem[]>(chatListData);
+
+    // Function to handle pinning an item
+    const togglePinConversation = (chat_id: string) => {
+        setChatData(prevChatData =>
+            prevChatData.map(item =>
+                item.chatId === chat_id ? { ...item, pinned: !item.pinned } : item
+            )
+        );
+    };
+
+    // Function to delete an item
+    const handleDelete = (chat_id: string) => {
+        setChatData(prevChatData => prevChatData.filter(item => item.chatId !== chat_id));
+    };
+
+    const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
+        <RenderSwipeableItem
+            item={item}
+            onPinToggle={togglePinConversation}
+            onDelete={handleDelete}
+            onPress={() => { }}
+            renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
+
+        />
+    );
+
+    return (
+        <AppWrapper>
+            <View style={styles.container}>
+                <View style={{ marginTop: hp(1.5) }}>
+                    <AppSearch search={search} setSearch={setSearch} />
+                </View>
+                <FlatList
+                    data={chatData}
+                    renderItem={renderItem}
+                    keyExtractor={item => item.chatUserId}
+                />
+            </View>
+        </AppWrapper>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        paddingHorizontal: wp(2),
+        flex: 1,
+        backgroundColor: colors.grayBg,
+    },
+});
+
+export default ChatList;

@@ -4,8 +4,9 @@ import { createStackNavigator } from '@react-navigation/stack'
 import { screenNames } from './screenNames'
 import AuthNavigator from './AuthNavigator'
 import MainNavigator from './MainNavigator'
+import { RootStackParamList } from './types'
 
-const Stack = createStackNavigator()
+const Stack = createStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
     const token = true
 

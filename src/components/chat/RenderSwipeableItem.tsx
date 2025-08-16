@@ -1,0 +1,181 @@
+import React, { memo, useRef } from 'react';
+import { Dimensions, Image, Pressable, StyleSheet, View, ViewStyle, ImageStyle } from 'react-native';
+import Swipeable, { SwipeableProps } from 'react-native-gesture-handler/Swipeable';
+import { Pin, Pinned } from '@/assets/svg';
+import { formatTimeAMPM, truncateText } from '@/utilities/helperFunctions';
+import { AppText } from '@/core';
+import { colors, hp, wp } from '@/theme';
+
+interface ChatItem {
+    id: string | number;
+    chatId?: string | number;
+    chat_id?: string | number;
+    photo?: string;
+    name?: string;
+    lastMessage?: string;
+    timestamp?: number;
+    seen?: boolean;
+    pinned?: boolean;
+}
+
+interface RenderSwipeableItemProps {
+    item: ChatItem;
+    onPinToggle: (chatId?: string | number) => void;
+    onDelete: (chatId?: string | number) => void;
+    renderRightActions?: SwipeableProps['renderRightActions'];
+    onPress: () => void;
+}
+
+const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(({
+    item,
+    onPinToggle,
+    onDelete,
+    renderRightActions,
+    onPress,
+}) => {
+    const swipeableRef = useRef<Swipeable>(null);
+    const screenWidth = Dimensions.get('window').width;
+
+    const closeSwipeable = () => {
+        swipeableRef.current?.close();
+    };
+
+    const rightActions = (progress: any, dragX: any) => {
+        const swipeThreshold = screenWidth * 0.5;
+        let initialTrans = dragX.interpolate({
+            inputRange: [0, screenWidth * 1],
+            outputRange: [0, screenWidth * 1],
+            extrapolate: 'clamp',
+        });
+
+        if (initialTrans.__getValue() > swipeThreshold) {
+            closeSwipeable();
+            onDelete(item.chat_id);
+        }
+
+        return (
+
+            <View style={styles.iconContainer}>
+                <Pin />
+            </View>
+
+        );
+    };
+
+    const leftActions = (progress: any, dragX: any) => {
+        const swipeThreshold = screenWidth * 0.5;
+        let initialTrans = dragX.interpolate({
+            inputRange: [0, screenWidth * 1],
+            outputRange: [0, screenWidth * 1],
+            extrapolate: "clamp"
+        });
+
+        if (initialTrans.__getValue() > swipeThreshold) {
+            closeSwipeable();
+            onDelete(item.chat_id);
+        }
+
+        return (
+
+            <View style={styles.iconContainer}>
+                <Pin />
+            </View>
+
+        );
+    };
+
+    return (
+        <Swipeable
+            ref={swipeableRef}
+            onSwipeableWillOpen={(direction) => {
+                if (direction === 'right' && item?.pinned) {
+                    closeSwipeable();
+                } else if (direction === 'left') {
+                    closeSwipeable();
+                    onPinToggle(item.chatId);
+                }
+            }}
+            renderLeftActions={leftActions}
+            renderRightActions={item?.pinned ? rightActions : renderRightActions}
+            overshootRight={false}
+            key={item.id}
+            containerStyle={{ marginBottom: hp(1) }}
+        >
+            <Pressable onPress={onPress}>
+                <View style={styles.item}>
+                    <View style={styles.row}>
+                        <Image
+                            source={item?.photo ? { uri: item.photo } : require('assets/images/chatImages/Dp.png')}
+                            style={styles.image}
+                        />
+                        <View style={styles.textContainer}>
+                            <View style={styles.header}>
+                                <AppText>{item?.name}</AppText>
+                                <View style={styles.timeContainer}>
+                                    <AppText style={styles.timeText}>
+                                        {item?.timestamp ? formatTimeAMPM(item.timestamp) : "12:00"}
+                                    </AppText>
+                                    {!item?.seen && <View style={{ height: 8, width: 8, backgroundColor: '#2DA1D7', borderRadius: 50 }} />}
+                                    {item.pinned && <Pinned />}
+                                </View>
+                            </View>
+                            <AppText >
+                                {item?.lastMessage === "" ? "media" : truncateText(item?.lastMessage || "", 32)}
+                            </AppText>
+                        </View>
+                    </View>
+                </View>
+            </Pressable>
+        </Swipeable>
+    );
+});
+
+const styles = StyleSheet.create({
+    item: {
+        backgroundColor: colors.secondary,
+        shadowColor: 'black',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: 0.12,
+        shadowRadius: 12,
+        borderRadius: 10,
+        zIndex: 2,
+    } as ViewStyle,
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    } as ViewStyle,
+    image: {
+        width: hp(6.7),
+        height: hp(6.7),
+        borderBottomLeftRadius: 10,
+        borderTopLeftRadius: 10,
+    } as ImageStyle,
+    textContainer: {
+        paddingHorizontal: wp(2),
+        flex: 1,
+    } as ViewStyle,
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    } as ViewStyle,
+    timeContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 10,
+    } as ViewStyle,
+    timeText: {
+        color: colors.gray,
+    } as ViewStyle,
+    actionContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        borderRadius: 11,
+    } as ViewStyle,
+    iconContainer: {
+        paddingHorizontal: wp(4.4),
+        zIndex: 1,
+    } as ViewStyle,
+});
+
+export default RenderSwipeableItem;
