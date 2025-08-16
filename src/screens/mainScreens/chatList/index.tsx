@@ -8,14 +8,16 @@ import ChatListItemActions from '@/components/chat/ChatListItemActions';
 import AppWrapper from '@/core/AppWrapper';
 import { RootStackParamList } from '@/navigation/types';
 import { colors, hp, wp } from '@/theme';
+import { RbSheetComponet } from '@/core';
+import CreateChatSheet from '@/components/bottomSheets/CreateChatSheet';
 
-// Define the type for a chat item
+
 interface ChatItem {
     chatId: string;
     chatUserId: string;
     type: string;
     pinned?: boolean;
-    [key: string]: any; // for other dynamic props
+    [key: string]: any;
 }
 
 const ChatList: React.FC = () => {
@@ -32,7 +34,7 @@ const ChatList: React.FC = () => {
         );
     };
 
-    // Function to delete an item
+
     const handleDelete = (chat_id: string) => {
         setChatData(prevChatData => prevChatData.filter(item => item.chatId !== chat_id));
     };

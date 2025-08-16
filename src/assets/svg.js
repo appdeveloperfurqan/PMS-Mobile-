@@ -13,6 +13,7 @@ import Pin from './svg/pin.svg'
 import Pinned from './svg/pinned.svg'
 import MoveSvg from './svg/out-Door.svg'
 import MuteSvg from './svg/mutevoice.svg'
+import CameraRound from './svg/cameraRound.svg'
 
 export {
     Home,
@@ -28,5 +29,6 @@ export {
     Pin,
     Pinned,
     MoveSvg,
-    MuteSvg
+    MuteSvg,
+    CameraRound
 }

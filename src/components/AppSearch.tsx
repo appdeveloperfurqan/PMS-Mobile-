@@ -2,6 +2,7 @@ import React, { memo } from "react"
 import { View, StyleSheet, ViewStyle } from "react-native"
 import { AppInputField } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
+import { hp } from "@/theme"
 
 
 interface AppSearchProps {
@@ -14,10 +15,11 @@ const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style }) => {
     return (
         <View style={[styles.container, style]}>
             <AppInputField
-                startIcon={<VectorIcons name={iconLibName.Ionicons} iconName="ios-search" size={20} />}
+                startIcon={<VectorIcons name={iconLibName.Feather} iconName="search" size={20} />}
                 style={styles.input}
                 inputStyle={{ marginHorizontal: 8 }}
                 value={search}
+                wrapperStyle={{height: hp(5.8)}}
                 placeholder="Search..."
                 onChangeText={text => setSearch && setSearch(text)}
                 autoCapitalize="sentences"

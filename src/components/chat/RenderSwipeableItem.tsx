@@ -5,6 +5,10 @@ import { Pin, Pinned } from '@/assets/svg';
 import { formatTimeAMPM, truncateText } from '@/utilities/helperFunctions';
 import { AppText } from '@/core';
 import { colors, hp, wp } from '@/theme';
+import images from '@/assets/images';
+import { Images } from '@/assets';
+import { Variant } from '@/core/AppText';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface ChatItem {
     id: string | number;
@@ -54,11 +58,16 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(({
         }
 
         return (
-
-            <View style={styles.iconContainer}>
-                <Pin />
-            </View>
-
+            <LinearGradient
+                colors={[colors.blue, colors.blue]}
+                style={styles.actionContainer}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+            >
+                <View style={[styles.iconContainer, { alignItems: "flex-end" }]}>
+                    <Pin />
+                </View>
+            </LinearGradient>
         );
     };
 
@@ -76,11 +85,16 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(({
         }
 
         return (
-
-            <View style={styles.iconContainer}>
-                <Pin />
-            </View>
-
+            <LinearGradient
+                colors={[colors.blue, '#222222']}
+                style={styles.actionContainer}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+            >
+                <View style={styles.iconContainer}>
+                    <Pin />
+                </View>
+            </LinearGradient>
         );
     };
 
@@ -105,21 +119,21 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(({
                 <View style={styles.item}>
                     <View style={styles.row}>
                         <Image
-                            source={item?.photo ? { uri: item.photo } : require('assets/images/chatImages/Dp.png')}
+                            source={item?.photo ? { uri: item.photo } : images.profilePlaceholder}
                             style={styles.image}
                         />
                         <View style={styles.textContainer}>
                             <View style={styles.header}>
-                                <AppText>{item?.name}</AppText>
+                                <AppText variant={Variant.bodySemiBold}>{item?.name}</AppText>
                                 <View style={styles.timeContainer}>
-                                    <AppText style={styles.timeText}>
+                                    <AppText variant={Variant.smallCaption} style={styles.timeText}>
                                         {item?.timestamp ? formatTimeAMPM(item.timestamp) : "12:00"}
                                     </AppText>
                                     {!item?.seen && <View style={{ height: 8, width: 8, backgroundColor: '#2DA1D7', borderRadius: 50 }} />}
                                     {item.pinned && <Pinned />}
                                 </View>
                             </View>
-                            <AppText >
+                            <AppText color={colors.textGray}>
                                 {item?.lastMessage === "" ? "media" : truncateText(item?.lastMessage || "", 32)}
                             </AppText>
                         </View>
@@ -132,21 +146,20 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(({
 
 const styles = StyleSheet.create({
     item: {
-        backgroundColor: colors.secondary,
-        shadowColor: 'black',
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.12,
-        shadowRadius: 12,
+        backgroundColor: colors.white,
+
         borderRadius: 10,
         zIndex: 2,
-    } as ViewStyle,
+        borderWidth: 1,
+        borderColor: colors.borderGray2,
+    },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-    } as ViewStyle,
+    },
     image: {
-        width: hp(6.7),
-        height: hp(6.7),
+        width: hp(7),
+        height: hp(7),
         borderBottomLeftRadius: 10,
         borderTopLeftRadius: 10,
     } as ImageStyle,
@@ -165,7 +178,7 @@ const styles = StyleSheet.create({
         gap: 10,
     } as ViewStyle,
     timeText: {
-        color: colors.gray,
+        color: colors.textGray,
     } as ViewStyle,
     actionContainer: {
         flex: 1,

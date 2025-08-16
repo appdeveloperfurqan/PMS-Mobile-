@@ -30,6 +30,7 @@ export const iconLibName = {
   Octicons: 'Octicons',
   SimpleLineIcons: 'SimpleLineIcons',
   Zocial: 'Zocial',
+  
 } as const;
 
 type IconLibraryName = keyof typeof iconLibName;

@@ -2,8 +2,16 @@ import { StyleSheet, View } from "react-native"
 import React from "react"
 import TabsView, { TabItem } from "@/components/TabsView"
 import AppWrapper from "@/core/AppWrapper"
+import ChatList from "@/screens/mainScreens/chatList"
+import AppHeader from "@/core/AppHeader"
+import { Pressable, RbSheetComponet } from "@/core"
+import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
+import { colors, hp, wp } from "@/theme"
+import CreateChatSheet from "@/components/bottomSheets/CreateChatSheet"
 
 const Chat: React.FC = () => {
+
+  const createChatRef = React.useRef<any>(null)
   const tabs: TabItem[] = [
     {
       key: "Unread",
@@ -14,7 +22,7 @@ const Chat: React.FC = () => {
       key: "Chat",
       dots: true,
       title: "Chat",
-      component: () => <View />,
+      component: () => <ChatList />,
     },
     {
       key: "Groups",
@@ -22,12 +30,27 @@ const Chat: React.FC = () => {
       title: "Groups",
       component: () => <View />,
     },
-  
+
   ]
 
   return (
     <AppWrapper>
+      <AppHeader title="Chat" leftIcon={
+        <Pressable onPress={() => createChatRef.current?.open()} >
+          <VectorIcons
+            name={iconLibName.MaterialIcons}
+            iconName="add-circle-outline" size={wp(7)}
+            color={colors.primary} />
+        </Pressable>
+      } />
       <TabsView width={92} tabs={tabs} />
+      <RbSheetComponet
+        height={hp(88)}
+        bgColor={colors.grayBg}
+        ref={createChatRef}
+      >
+        <CreateChatSheet onCLose={() => createChatRef.current?.close()} />
+      </RbSheetComponet>
     </AppWrapper>
   )
 }

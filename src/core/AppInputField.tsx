@@ -127,13 +127,13 @@ const renderInputContent = () => {
             ? { ...globalStyles.multilineWrapper }
             : { height: hp(6.2), ...globalStyles.inputWrapper },
           {
-            borderColor: isFocused ? colors.primary : colors.black01,
-            borderWidth: 1.5,
-            shadowColor: isFocused ? colors.primary : 'transparent',
-            shadowOpacity: isFocused ? 0.4 : 0,
-            shadowRadius: isFocused ? 5 : 0,
-            shadowOffset: { width: 0, height: 0 },
-            elevation: isFocused ? 5 : 0,
+            borderColor: isFocused ? colors.primary : colors.borderGray2,
+            borderWidth: 1,
+            // shadowColor: isFocused ? colors.primary : 'transparent',
+            // shadowOpacity: isFocused ? 0.4 : 0,
+            // shadowRadius: isFocused ? 5 : 0,
+            // shadowOffset: { width: 0, height: 0 },
+            // elevation: isFocused ? 5 : 0,
           },
           wrapperStyle,
         ]}

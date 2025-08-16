@@ -138,12 +138,12 @@ const globalStyles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: hp(1.4),
     paddingHorizontal: wp(3),
-    height: hp(10),
+    height: hp(14),
     alignItems: 'flex-start',
     paddingVertical: hp(1),
-    ...shadows.shadowBlurModal,
     borderWidth: 1,
     borderColor: colors.primary,
+    backgroundColor: colors.white
   },
   input: {
     flex: 1,

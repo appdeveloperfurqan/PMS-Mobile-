@@ -1,6 +1,7 @@
 export default Images = {
   //Auth
   AppLogo: require('./images/AppLogo.png'),
-  home:require('./images/home.png'),
-  homeFilled:require('./images/homeFilled.png'),
+  home: require('./images/home.png'),
+  homeFilled: require('./images/homeFilled.png'),
+  profilePlaceholder: require('./images/profilePlaceholder.png'),
 }

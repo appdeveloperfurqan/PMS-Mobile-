@@ -1,5 +1,6 @@
 export const colors = {
   primary: '#00428e',
+  blue: '#2B6DB9',
   secondary: '#87A809',
   darkGreen: '#A4CF01',
   borderGreen: "#C4F50C",
@@ -16,6 +17,8 @@ export const colors = {
   gray: '#535862',
   grayBg: '#F5F6F7',
   borderGray: '#DCDDDE',
+  borderGray2: '#e8e1e1',
+  textGray: "#808080",
   black06: 'rgba(0, 0, 0, 0.6)',
   black04: 'rgba(0, 0, 0, 0.4)',
   black_3: 'rgba(0, 0, 0, 0.3)',

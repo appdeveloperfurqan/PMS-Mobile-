@@ -90,7 +90,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
           <AppText
             style={[
               globalStyles.input,
-              { color: value ? colors.black : colors.borderGray },
+              { color: value ? colors.black : colors.black_3 },
             ]}
           >
             {value ? value.name : placeholder}
