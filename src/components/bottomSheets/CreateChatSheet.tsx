@@ -21,8 +21,7 @@ interface CreateChatSheetProps {
 }
 
 const CreateChatSheet: React.FC<CreateChatSheetProps> = ({ onCLose }) => {
-  const [channelImage, setChannelImage] = useState<any[]>([]);
-
+  const [chatImage, setChatImage] = useState<any>({});
   const {
     control,
     handleSubmit,
@@ -37,14 +36,15 @@ const CreateChatSheet: React.FC<CreateChatSheetProps> = ({ onCLose }) => {
   const handlePickImage = async () => {
     try {
       const imgs = await openGallery();
-      if (imgs) setChannelImage(imgs);
+      console.log("imgs", imgs?.path);
+      if (imgs) setChatImage(imgs);
     } catch (error) {
       console.warn("Image pick error:", error);
     }
   };
 
   const onSubmit = (data: FormValues) => {
-    console.log("Form Submitted:", { ...data, channelImage });
+    console.log("Form Submitted:", { ...data, chatImage });
     onCLose();
   };
 
@@ -67,8 +67,8 @@ const CreateChatSheet: React.FC<CreateChatSheetProps> = ({ onCLose }) => {
 
         {/* Image Picker */}
         <Pressable onPress={handlePickImage} style={styles.imgContainer}>
-          {channelImage?.[0]?.path && (
-            <Image source={{ uri: channelImage[0].path }} style={styles.channelImg} />
+          {chatImage?.path && (
+            <Image source={{ uri: chatImage?.path }} style={styles.channelImg} />
           )}
           <CameraRound height={hp(5)} width={hp(5)} />
         </Pressable>
