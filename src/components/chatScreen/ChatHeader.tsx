@@ -1,20 +1,14 @@
 import React from 'react';
 import { Pressable, TouchableOpacity, StyleSheet, View } from 'react-native';
-import Dp from '../../../assets/images/chatImages/Dp.png';
-import Back from '../../../assets/images/chatImages/Back.svg';
-import VedioIcon from '../../../assets/images/chatImages/VedioIcon.svg';
-import Audio from '../../../assets/images/chatImages/audio.svg';
-import globalStyles from '../../utilities/globalStyles';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
-import CustomTextComp from '../CustomTextComp';
-import ChatHeaderBackground from './ChatHeaderBackground';
-import SafeAreaViewStyle from './SafeAreaViewStyle';
 import { colors, wp } from '@/theme';
+import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
+import globalStyles from '@/styles/globalStyles';
+import { AppText } from '@/core';
 
-// Define the shape of your navigation params if available
 type RootStackParamList = {
     ChatProfile: undefined;
-    [key: string]: any; // fallback for unknown routes
+    [key: string]: any; 
 };
 
 interface ChatHeaderProps {
@@ -26,52 +20,49 @@ interface ChatHeaderProps {
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
     const isPrivate = false;
-    const ContainerView = ChatHeaderBackground;
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
     return (
-        <ContainerView image={Dp}>
-            <View
-                style={[
-                    styles.container,
-                    { backgroundColor: isPrivate ? colors.header : undefined },
-                ]}
+        <View
+            style={[
+                styles.container,
+                { backgroundColor: isPrivate ? colors.offwhite1 : undefined },
+            ]}
+        >
+            <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={styles.backButton}
             >
-                <TouchableOpacity
-                    onPress={() => navigation.goBack()}
-                    style={styles.backButton}
-                >
-                    <Back />
-                </TouchableOpacity>
+                <VectorIcons name={iconLibName.AntDesign} iconName="arrowleft" size={20} color={colors.white} />
+            </TouchableOpacity>
 
-                <Pressable
-                    style={styles.item}
-                    onPress={() => navigation.navigate('ChatProfile')}
-                >
-                    <View style={styles.chatContent}>
-                        <View style={[styles.detail, { marginLeft: 10 }]}>
-                            <View style={styles.nameRow}>
-                                <CustomTextComp
-                                    style={styles.userName}
-                                >
-                                    {data?.name ?? 'joy'}
-                                </CustomTextComp>
-                            </View>
-                            <CustomTextComp style={styles.onlineText}>online</CustomTextComp>
+            <Pressable
+                style={styles.item}
+                onPress={() => navigation.navigate('ChatProfile')}
+            >
+                <View style={styles.chatContent}>
+                    <View style={[styles.detail, { marginLeft: 10 }]}>
+                        <View style={styles.nameRow}>
+                            <AppText
+                                style={styles.userName}
+                            >
+                                {data?.name ?? 'joy'}
+                            </AppText>
                         </View>
-
-                        <View style={styles.callIcons}>
-                            <TouchableOpacity onPress={onPressVideo}>
-                                <VedioIcon />
-                            </TouchableOpacity>
-                            <TouchableOpacity>
-                                <Audio />
-                            </TouchableOpacity>
-                        </View>
+                        <AppText style={styles.onlineText}>online</AppText>
                     </View>
-                </Pressable>
-            </View>
-        </ContainerView>
+
+                    <View style={styles.callIcons}>
+                        <TouchableOpacity onPress={onPressVideo}>
+                            <VectorIcons name={iconLibName.AntDesign} iconName="videocamera" size={20} color={colors.white} />
+                        </TouchableOpacity>
+                        <TouchableOpacity>
+                            <VectorIcons name={iconLibName.AntDesign} iconName="mic" size={20} color={colors.white} />
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Pressable>
+        </View>
     );
 };
 
@@ -95,7 +86,7 @@ const styles = StyleSheet.create({
     chatContent: {
         flex: 1,
         paddingVertical: 15,
-        ...globalStyles.flexRowSpaceBetween,
+        ...globalStyles.rowJustify,
         alignItems: 'center',
     },
     detail: {
@@ -115,11 +106,11 @@ const styles = StyleSheet.create({
     },
     item: {
         flex: 1,
-        ...globalStyles.flexRowSpaceBetween,
+        ...globalStyles.rowJustify,
         alignItems: 'center',
     },
     callIcons: {
-        ...globalStyles.flexRowSpaceBetween,
+        ...globalStyles.rowJustify,
         alignItems: 'center',
         width: wp(16.5),
     },

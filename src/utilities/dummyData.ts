@@ -17,3 +17,10 @@ export const chatListData = [
 	{ chatUserId: "GoOn6IoUTNb9jMOwPqDA", chatId: "fc5c729b-348b-401f-a78c-217ea15322f6", seen: true, lastMessage: "Create a poll", name: "John", type: "pollMessage", photo: image2 },
 
 ];
+
+
+export const mediaOptions = [
+	{ icon: '', title: 'Camera' },
+	{ icon: '', title: 'Library' },
+	{ icon: '', title: 'Document' }
+];

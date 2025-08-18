@@ -235,3 +235,21 @@ export const formatTimeAMPM = (timestamp: any) => {
     hour12: true, // Enable 12-hour format with AM/PM
   });
 };
+const types = {
+  videos: [".mp4", ".avi", ".webm", ".mov"],
+  images: [".jpeg", ".jpg", "png", "gif"],
+  audios: [".wav", ".mp3", ".m4a"]
+}
+export function checkTypeAll(file: any) {
+  // console.log("file >>>",file);
+  // return
+  if (!file) {
+    return null
+  }
+  file = file?.toLowerCase()
+  if (types["videos"].some(x => file?.endsWith(x))) return "video"
+  else if (types["images"].some(x => file?.endsWith(x))) return "image"
+  else if (types["audios"].some(x => file?.endsWith(x))) return "audio"
+  else if (file?.endsWith(".pdf")) return "pdf"
+  else return "file"
+}
