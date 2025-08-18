@@ -1,6 +1,6 @@
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
-   plugins: [
+  plugins: [
     [
       'module-resolver',
       {
@@ -10,5 +10,6 @@ module.exports = {
         },
       },
     ],
+    'react-native-reanimated/plugin',
   ],
 };

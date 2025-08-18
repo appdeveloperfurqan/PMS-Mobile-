@@ -1,6 +1,7 @@
 import { Platform, Text, View } from "react-native";
-import ImagePicker from "react-native-image-crop-picker";
 import moment from "moment";
+import ImagePicker from "react-native-image-crop-picker";
+import DocumentPicker from 'react-native-document-picker'
 import { requestCameraPermission, requestStoragePermission } from "../permissions/MediaPermissions";
 import { Home, HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus } from '@/assets/svg';
 import { showToast, toastTypes } from "./toastConfig";
@@ -240,6 +241,8 @@ const types = {
   images: [".jpeg", ".jpg", "png", "gif"],
   audios: [".wav", ".mp3", ".m4a"]
 }
+
+
 export function checkTypeAll(file: any) {
   // console.log("file >>>",file);
   // return
@@ -252,4 +255,41 @@ export function checkTypeAll(file: any) {
   else if (types["audios"].some(x => file?.endsWith(x))) return "audio"
   else if (file?.endsWith(".pdf")) return "pdf"
   else return "file"
+}
+export const extractDocumentData = (documents: any) => {
+  return documents.map(({ uri, name }: any) => ({
+    mediaUrl: uri.replace('file://', ''),
+    filename: name,
+  }));
+};
+export const selectDocument = async () => {
+  try {
+    const selectedDocuments = await DocumentPicker.pick({
+      type: [DocumentPicker.types.allFiles],
+    });
+    console.log('Selected Documents:', selectedDocuments);
+
+    const documentData = extractDocumentData(selectedDocuments);
+    console.log('Extracted Document Data:', documentData);
+    return documentData;
+  } catch (err) {
+    if (DocumentPicker.isCancel(err)) {
+      console.log('User canceled document picker');
+    } else {
+      console.error('Document picker error:', err);
+    }
+  }
+};
+
+export const openGalleryVideo = (options = {}) => {
+  return new Promise((resolve, reject) => {
+    ImagePicker.openPicker({
+      height: 400,
+      width: 400,
+      mediaType: "video",
+      ...options,
+    })
+      .then((images) => resolve(images))
+      .catch((err) => reject(err))
+  })
 }

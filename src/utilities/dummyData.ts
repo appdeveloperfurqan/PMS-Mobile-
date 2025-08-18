@@ -1,4 +1,4 @@
-const image1 = `https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?_gl=1*1sy15tb*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzc5MjAkajQ4JGwwJGgw`
+export const image1 = `https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?_gl=1*1sy15tb*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzc5MjAkajQ4JGwwJGgw`
 const image2 = `https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?_gl=1*1cfg8k3*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzc5OTAkajU0JGwwJGgw`
 const image3 = `https://images.pexels.com/photos/2169434/pexels-photo-2169434.jpeg?_gl=1*1899au1*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwMTAkajM0JGwwJGgw`
 const image4 = `https://images.pexels.com/photos/6762862/pexels-photo-6762862.jpeg?_gl=1*fxej0d*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwNTUkajUyJGwwJGgw`
@@ -18,9 +18,22 @@ export const chatListData = [
 
 ];
 
-
+export const dummyVideo = `https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4`
 export const mediaOptions = [
 	{ icon: '', title: 'Camera' },
 	{ icon: '', title: 'Library' },
 	{ icon: '', title: 'Document' }
+];
+
+export const DummyMessages = [
+	{ id: "dummyId1", delivered: false, mediaType: "image", senderId: "dummySender1", seen: false, mediaUrl: ["https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png", "https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png", "https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png", "https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png", "https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png"], text: "This is a sample message with an image.", type: "send" },
+	{ id: "dummyId2", delivered: false, mediaType: "image", senderId: "dummySender1", seen: false, mediaUrl: ["https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png"], text: "Another sample image message.", type: "send" },
+	{ id: "dummyId2", delivered: false, mediaType: "image", senderId: "dummySender1", seen: false, mediaUrl: ["https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png"], text: "Another sample image message.", type: "recieved" },
+	{ id: "dummyId3", delivered: false, mediaType: null, senderId: "dummySender1", seen: false, mediaUrl: null, reply_for: true, paid_reply: false, text: "Text message without media.", type: "send" },
+	{ id: "dummyId4", delivered: false, mediaType: null, senderId: "dummySender1", seen: false, mediaUrl: null, reply_for: false, paid_reply: false, text: "Another text message.", type: "recieved" },
+	{ id: "dummyId4", delivered: false, mediaType: null, senderId: "dummySender1", seen: false, mediaUrl: null, reply_for: false, paid_reply: true, text: "Phasellus rhoncus sapien vitae dolor fermentum ultrices. Integer viverra odio eget dolor mollis, vitae elementum massa lobortis. Nullam euismod mauris sit amet vehicula dictum.", type: "send" },
+	{ id: "dummyId4", delivered: false, mediaType: null, senderId: "dummySender1", seen: false, mediaUrl: null, reply_for: false, paid_reply: false, locked: true, text: "Phasellus rhoncus sapien vitae dolor fermentum ultrices. Integer viverra odio eget dolor mollis, vitae elementum massa lobortis. Nullam euismod mauris sit amet vehicula dictum.", type: "recieved" },
+	{ id: "dummyId5", delivered: false, mediaType: "image", senderId: "dummySender2", seen: false, mediaUrl: ["https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png", "https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png", "https://www.iforium.com/wp-content/uploads/Placeholder-Image-400.png"], text: "Sample image sent by another user.", type: "recieved" },
+	{ id: "dummyId6", delivered: false, mediaType: null, senderId: "dummySender2", seen: false, mediaUrl: null, reply_for: false, text: "A simple text message.", type: "send" },
+	{ id: "dummyId9", delivered: false, mediaType: null, senderId: "dummySender2", seen: false, mediaUrl: null, reply_for: true, text: "Just a text message.", type: "recieved" }
 ];

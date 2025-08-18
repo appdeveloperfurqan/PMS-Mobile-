@@ -5,10 +5,11 @@ import { colors, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import globalStyles from '@/styles/globalStyles';
 import { AppText } from '@/core';
+import { Variant } from '@/core/AppText';
 
 type RootStackParamList = {
     ChatProfile: undefined;
-    [key: string]: any; 
+    [key: string]: any;
 };
 
 interface ChatHeaderProps {
@@ -23,18 +24,16 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
     return (
+
         <View
-            style={[
-                styles.container,
-                { backgroundColor: isPrivate ? colors.offwhite1 : undefined },
-            ]}
+            style={styles.container}
         >
-            <TouchableOpacity
+            <Pressable
                 onPress={() => navigation.goBack()}
                 style={styles.backButton}
             >
-                <VectorIcons name={iconLibName.AntDesign} iconName="arrowleft" size={20} color={colors.white} />
-            </TouchableOpacity>
+                <VectorIcons name={iconLibName.Ionicons} iconName="chevron-back" size={20} color={colors.gray} />
+            </Pressable>
 
             <Pressable
                 style={styles.item}
@@ -45,6 +44,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
                         <View style={styles.nameRow}>
                             <AppText
                                 style={styles.userName}
+                                color={colors.black}
+                                variant={Variant.bodySemiBold}
                             >
                                 {data?.name ?? 'joy'}
                             </AppText>
@@ -54,10 +55,10 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
 
                     <View style={styles.callIcons}>
                         <TouchableOpacity onPress={onPressVideo}>
-                            <VectorIcons name={iconLibName.AntDesign} iconName="videocamera" size={20} color={colors.white} />
+                            <VectorIcons name={iconLibName.AntDesign} iconName="videocamera" size={20} color={colors.blue} />
                         </TouchableOpacity>
                         <TouchableOpacity>
-                            <VectorIcons name={iconLibName.AntDesign} iconName="mic" size={20} color={colors.white} />
+                            <VectorIcons name={iconLibName.Feather} iconName="phone" size={20} color={colors.blue} />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -70,7 +71,7 @@ export default ChatHeader;
 
 const styles = StyleSheet.create({
     container: {
-        paddingRight: 15,
+        // paddingRight: 15,
         flexDirection: 'row',
         alignItems: 'center',
         width: '100%',
@@ -78,14 +79,22 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: -4 },
         shadowOpacity: 0.12,
         shadowRadius: 12,
+        borderBottomColor: colors.offwhite3,
+        borderBottomWidth: 1,
+
     },
     backButton: {
-        paddingVertical: 10,
-        paddingHorizontal: wp(4.2),
+        padding: 5,
+        borderRadius: 8,
+        marginHorizontal: wp(4.2),
+        // backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: colors.borderGray2,
+        marginBottom: 15
     },
     chatContent: {
         flex: 1,
-        paddingVertical: 15,
+        paddingBottom: 15,
         ...globalStyles.rowJustify,
         alignItems: 'center',
     },
@@ -97,8 +106,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     userName: {
-        color: colors.white,
-        fontWeight: '500',
         fontSize: 14,
     },
     onlineText: {
@@ -112,6 +119,7 @@ const styles = StyleSheet.create({
     callIcons: {
         ...globalStyles.rowJustify,
         alignItems: 'center',
-        width: wp(16.5),
+        width: wp(15.5),
+        marginRight: wp(4),
     },
 });

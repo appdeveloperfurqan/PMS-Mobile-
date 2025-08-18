@@ -11,7 +11,8 @@ const MainNavigator = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name={screenNames.Tab_NAVIGATION} component={TabNavigator} />
-  
+      <Stack.Screen name={screenNames.CHATSCREEN} component={ui.ChatScreen} />
+
     </Stack.Navigator>
   )
 }

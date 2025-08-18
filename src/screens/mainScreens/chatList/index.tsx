@@ -10,6 +10,7 @@ import { RootStackParamList } from '@/navigation/types';
 import { colors, hp, wp } from '@/theme';
 import { RbSheetComponet } from '@/core';
 import CreateChatSheet from '@/components/bottomSheets/CreateChatSheet';
+import { screenNames } from '@/navigation/screenNames';
 
 
 interface ChatItem {
@@ -44,7 +45,7 @@ const ChatList: React.FC = () => {
             item={item}
             onPinToggle={togglePinConversation}
             onDelete={handleDelete}
-            onPress={() => { }}
+            onPress={() => navigation.navigate(screenNames.CHATSCREEN)}
             renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
 
         />

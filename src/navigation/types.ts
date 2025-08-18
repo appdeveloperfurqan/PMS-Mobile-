@@ -11,7 +11,7 @@ export type RootStackParamList = {
   [screenNames.SIGN_IN]: undefined;
   [screenNames.FORGOT_PASSWORD]: undefined;
   [screenNames.CHANGE_PASSWORD]: undefined;
-  
+
   // Tab Screens
   [screenNames.HOME]: undefined;
   [screenNames.CHAT]: {
@@ -32,4 +32,5 @@ export type RootStackParamList = {
   [screenNames.PRODUCT_DETAILSPAGE]: { productId: string };
   [screenNames.HELP_CENTER]: undefined;
   [screenNames.NOTIFICATION]: undefined;
+  [screenNames.CHATSCREEN]: undefined;
 };
