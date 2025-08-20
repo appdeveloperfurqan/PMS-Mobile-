@@ -159,14 +159,22 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             <KeyboardAvoidingView behavior="padding"
                 keyboardVerticalOffset={keyboardVerticalOffset}
                 onMagicTap={Keyboard.dismiss}
-                style={{ flex: 1}}>
+                style={{ flex: 1 }}>
                 <ChatHeader data={chatData} onPressVideo={() => messageInfoRef.current?.open()} />
                 <View style={styles.chatContainer}>
                     <View style={styles.messagesContainer}>
                         <FlatList
                             data={messages}
                             renderItem={({ item }) =>
-                                <RenderChatItem item={item} user={userInfo} senderData={chatData} {...messageProps} />
+                                <Swipeable
+                                    ref={(ref) => (swipeableRefs.current[item.id] = ref)} // Assign ref for each message
+                                    renderLeftActions={renderLeftActions} // Render custom left swipe action
+                                    onSwipeableWillOpen={() => handleSwipe(item.id, item)} // Handle swipe and log message details
+                                    leftThreshold={swipeThreshold} // Set swipe threshold
+                                >
+
+                                    <RenderChatItem item={item} user={userInfo} senderData={chatData} {...messageProps} />
+                                </Swipeable>
                             }
                             keyExtractor={(item) => item?.id?.toString()}
                             showsVerticalScrollIndicator={false}
@@ -210,16 +218,16 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                 {/* Chat Action Sheet */}
 
                 <RbSheetComponet
-                    ref={messageInfoRef}
-                    height={hp(95)}
-                    bgColor={colors.secondary}
+                    ref={mediaSheetRef}
+                    height={hp(24)}
+                    bgColor={colors.grayBg}
 
                     children={<ChatActionSheet ref={mediaSheetRef} data={mediaOptions} handleSendData={handleSendMessage} />}
                 />
                 <RbSheetComponet
                     ref={messageInfoRef}
                     height={hp(95)}
-                    bgColor={colors.secondary}
+                    bgColor={colors.grayBg}
 
                     children={<MessageInfo ref={messageInfoRef} item={''} />}
                 />
@@ -235,7 +243,7 @@ const styles = StyleSheet.create({
     },
     messagesContainer: {
         flex: 1,
-        paddingHorizontal: wp(1.2),
+        paddingHorizontal: wp(2.2),
     },
     senderContainer: {
 

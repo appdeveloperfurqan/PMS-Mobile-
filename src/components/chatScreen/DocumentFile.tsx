@@ -6,6 +6,7 @@ import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { AppText } from '@/core';
 import images from '@/assets/images';
 import { colors, getFontSize, hp, wp } from '@/theme';
+import { Variant } from '@/core/AppText';
 
 interface DocumentFileProps {
     item: {
@@ -70,10 +71,10 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                     </View>
 
                     <LinearGradient
-                        colors={isSent ? ['#2C4957', '#16252C'] : ['#454545', '#222222']}
+                        colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.whiteF2]}
                         style={styles.gradient}
                     >
-                        <View style={styles.txtContainer}>
+                        <View style={[styles.txtContainer, { borderBottomColor: isSent ? colors.blue : colors.borderGray2 }]}>
                             <View
                                 style={{
                                     alignItems: 'center',
@@ -85,12 +86,12 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                     name={iconLibName.MaterialCommunityIcons}
                                     iconName="file-document-outline"
                                     size={30}
-                                    color={colors.white}
+                                    color={isSent ? colors.white : colors.black}
                                 />
                                 <View style={{ marginLeft: wp(1.5) }}>
                                     <AppText
                                         style={{ fontSize: getFontSize(14) }}
-                                        color={colors.white}
+                                        color={isSent ? colors.white : colors.black}
                                     >
                                         {item?.text}
                                     </AppText>
@@ -99,21 +100,20 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                         </View>
 
                         <View style={styles.bottomRight}>
-                            <AppText variant="caption" color={colors.gray}>
-                                {/* {formatTimeAMPM(item?.timestamp)} */}
-                                12:00
+                            <AppText color={isSent ? colors.white : colors.gray} variant={Variant.smallCaption}>
+                                22:23
                             </AppText>
-                            <VectorIcons name={iconLibName.Ionicons} iconName="ios-checkmark-circle" size={20} color={colors.primary} />
+                            {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
                         </View>
                     </LinearGradient>
                 </View>
             ) : (
                 <View style={styles.secondCard}>
                     <LinearGradient
-                        colors={isSent ? ['#2C4957', '#16252C'] : ['#454545', '#222222']}
+                        colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.offwhite1]}
                         style={styles.gradient}
                     >
-                        <View style={styles.txtContainer}>
+                        <View style={[styles.txtContainer, { borderBottomColor: isSent ? colors.blue : colors.borderGray2 }]}>
                             <View
                                 style={{
                                     alignItems: 'center',
@@ -130,7 +130,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                 <View style={{ marginLeft: wp(1.5) }}>
                                     <AppText
                                         style={{ fontSize: getFontSize(14) }}
-                                        color={colors.white}
+                                        color={isSent ? colors.white : colors.black}
                                     >
                                         {item?.text}
                                     </AppText>
@@ -139,11 +139,10 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                         </View>
 
                         <View style={styles.bottomRight}>
-                            <AppText variant="caption" color={colors.gray}>
-                                {/* {formatTimeAMPM(item?.timestamp)} */}
-                                12:00
+                            <AppText color={isSent ? colors.white : colors.gray} variant={Variant.smallCaption}>
+                                22:23
                             </AppText>
-                            <VectorIcons name={iconLibName.Ionicons} iconName="ios-checkmark-circle" size={20} color={colors.primary} />
+                            {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
                         </View>
                     </LinearGradient>
                 </View>
@@ -185,11 +184,12 @@ const styles = StyleSheet.create({
     bottomRight: {
         position: 'absolute',
         bottom: hp(0.7),
-        right: wp(3),
+        right: wp(1),
+        gap: wp(2),
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        width: wp(14.5),
+        // width: wp(14.5),
     },
     tickIcon: {
         width: hp(2.1),
@@ -197,8 +197,9 @@ const styles = StyleSheet.create({
         resizeMode: 'contain',
     },
     txtContainer: {
-        backgroundColor: '#00000026',
         height: hp(7.5),
         paddingHorizontal: wp(2),
+        borderBottomWidth: 1,
+
     },
 });

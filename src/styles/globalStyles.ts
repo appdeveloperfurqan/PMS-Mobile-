@@ -7,7 +7,7 @@ const globalStyles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: wp(4),
-    backgroundColor: colors.bgColor,
+    backgroundColor: colors.grayBg,
   },
   center: {
     justifyContent: 'center',
@@ -59,22 +59,6 @@ const globalStyles = StyleSheet.create({
   flexRowStart: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-  },
-  flexRowGap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: hp(1),
-  },
-  flexRowGap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: hp(1),
-  },
-  flexRowWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
   },
   flexColumn: {
     flexDirection: 'column',

@@ -1,18 +1,14 @@
-import { View, TouchableOpacity, StyleSheet, Alert, Pressable } from 'react-native';
-import React, { forwardRef, useRef, useState } from 'react';
-import { colors, getFontSize, hp, wp } from '@/theme';
-import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
-import { AppText, RbSheetComponet } from '@/core';
-import MediaPickerRBSheet from './MediaPickerRBSheet';
-import globalStyles from '@/styles/globalStyles';
-import { isIOS, openCamera, openGalleryVideo, selectDocument } from '@/utilities/helperFunctions';
+import React, { forwardRef, useRef, useState } from "react";
+import { View, TouchableOpacity, StyleSheet, Alert, Pressable } from "react-native";
+import { colors, getFontSize, hp, wp } from "@/theme";
+import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
+import { AppText, RbSheetComponet } from "@/core";
+import MediaPickerRBSheet, { MediaItem } from "./MediaPickerRBSheet";
+import globalStyles from "@/styles/globalStyles";
+import { openCamera, openGalleryVideo, selectDocument } from "@/utilities/helperFunctions";
+import { CameraIcon } from "@/assets/svg";
 
 // ---------- Types ----------
-interface MediaItem {
-    path: string;
-    filename?: string;
-}
-
 interface DocumentItem {
     uri?: string;
     type?: string;
@@ -40,64 +36,63 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const pollRef = useRef<any>(null);
         const librarySheetRef = useRef<any>(null);
         const pickerSheetRef = useRef<any>(null);
-        const [mainImage, setMainImage] = useState<MediaItem | undefined>(undefined);
+
+        const [mainImage, setMainImage] = useState<MediaItem | undefined>();
         const [selectedImages, setSelectedImages] = useState<MediaItem[]>([]);
         const [selectedDoc, setSelectedDoc] = useState<DocumentItem[] | null>(null);
-        const [selectLibrary, setSelectLibrary] = useState<boolean>(false);
-        const [mediaType, setMediaType] = useState<string>("");
+        const [selectLibrary, setSelectLibrary] = useState(false);
+        const [mediaType, setMediaType] = useState("");
 
-        const handleSendMedia = async (message?: string) => {
+        // ---------- Handlers ----------
+        const handleSendMedia = (message?: string) => {
+            if (selectedImages.length === 0) {
+                return Alert.alert("Error", "No media selected!");
+            }
+            const payload = selectedImages.map(({ path, filename }) => ({
+                mediaUrl: path,
+                filename,
+            }));
+            handleSendData(mediaType, payload, message);
+        };
+
+        const handleOpenGallery = async () => {
             try {
-                if (selectedImages?.length > 0) {
-                    const payload = selectedImages.map(({ path, filename }) => ({
-                        mediaUrl: path,
-                        filename,
-                    }));
-                    handleSendData(mediaType, payload, message);
-                } else {
-                    Alert.alert("Error", "No media selected!");
-                }
+                const { openGallery } = await import("@/utilities/helperFunctions");
+                const images = await openGallery();
+                setSelectedImages([images]);
+                setMainImage(images);
+                setMediaType("image");
+                // return
+                setTimeout(() => {
+                    librarySheetRef?.current?.open();
+                }, 400);
             } catch (error) {
-                console.log("Error sending media:", error);
-                Alert.alert("Error", "Failed to send media. Please try again.");
+                console.error("Gallery error:", error);
             }
         };
 
-        const handleOpenGallery = () => {
-            openGallery().then((images: MediaItem[]) => {
-                setSelectedImages(images);
-                setMainImage(images[0]);
-                setMediaType("image");
-                setTimeout(() => {
-                    librarySheetRef.current?.open();
-                }, 400);
-            });
-        };
-
-        const handleVideoSelection = () => {
-            openGalleryVideo().then((video: MediaItem) => {
+        const handleVideoSelection = async () => {
+            try {
+                const video = await openGalleryVideo() as MediaItem;
                 setMediaType("video");
                 setSelectedImages([video]);
                 setMainImage(video);
-                setTimeout(() => {
-                    librarySheetRef.current?.open();
-                }, 400);
-            });
+                librarySheetRef.current?.open();
+            } catch (error) {
+                console.error("Video selection error:", error);
+            }
         };
 
-        const handleOpenCamera = () => {
-            openCamera()
-                .then((image: MediaItem) => {
-                    setSelectedImages([image]);
-                    setMainImage(image);
-                    setMediaType("image");
-                    setTimeout(() => {
-                        librarySheetRef.current?.open();
-                    }, 400);
-                })
-                .catch((error: unknown) => {
-                    console.error("Camera error:", error);
-                });
+        const handleOpenCamera = async () => {
+            try {
+                const image = await openCamera();
+                setSelectedImages([image]);
+                setMainImage(image);
+                setMediaType("image");
+                librarySheetRef.current?.open();
+            } catch (error) {
+                console.error("Camera error:", error);
+            }
         };
 
         const handleDocumentPick = async () => {
@@ -106,115 +101,85 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 setSelectedDoc(document);
                 handleSendData("document", document, document?.[0]?.filename);
             } catch (error) {
-                console.log("Document selection error:", error);
+                console.error("Document selection error:", error);
             }
         };
 
         const handleTabPress = (title: string) => {
-            switch (title) {
-                case "Camera":
-                    handleOpenCamera();
-                    break;
-                case "Library":
-                case "Images":
-                    handleOpenGallery();
-                    break;
-                case "Videos":
-                    handleVideoSelection();
-                    break;
-                case "Document":
-                    handleDocumentPick();
-                    break;
-                case "Poll":
-                    pollRef?.current?.open();
-                    break;
-                default:
-                    console.log("Component not found for:", title);
-            }
+            const actions: Record<string, () => void> = {
+                Camera: handleOpenCamera,
+                Library: () => setSelectLibrary(true),
+                Images: handleOpenGallery,
+                Videos: handleVideoSelection,
+                Document: handleDocumentPick,
+                Poll: () => pollRef?.current?.open(),
+            };
+            actions[title]?.() ?? console.log("No handler found for:", title);
         };
 
+        // ---------- Reusable Button ----------
+        const ActionButton = ({
+            title,
+            icon,
+            onPress,
+        }: {
+            title: string;
+            icon: React.ReactNode;
+            onPress: () => void;
+        }) => (
+            <Pressable onPress={onPress}>
+                <View style={styles.icon}>{icon}</View>
+                <AppText style={styles.buttonTitle}>{title}</AppText>
+            </Pressable>
+        );
+
         return (
-            <View>
+            <View style={styles.wrapper}>
                 {selectLibrary ? (
-                    <View style={{ flexDirection: "row", margin: hp(3) }}>
-                        {/* Back Button */}
-                        <View style={styles.libIconContainer}>
-                            <Pressable
-                                onPress={() => setSelectLibrary(false)}
-                                style={styles.libraryIcons}
-                            >
+                    <View style={styles.container}>
+                        <ActionButton
+                            title="Back"
+                            icon={
                                 <VectorIcons
                                     name={iconLibName.AntDesign}
                                     iconName="back"
                                     size={wp(5)}
                                     color={colors.white}
                                 />
-                            </Pressable>
-                            <AppText style={styles.buttonTitle}>Back</AppText>
-                        </View>
-
-                        {/* Images */}
-                        <View style={styles.libIconContainer}>
-                            <Pressable
-                                onPress={() => handleTabPress("Images")}
-                                style={[styles.libraryIcons, { backgroundColor: colors.secondary }]}
-                            >
-                                <VectorIcons
-                                    name={iconLibName.Entypo}
-                                    iconName="images"
-                                    size={wp(4.5)}
-                                    color={colors.white}
-                                />
-                            </Pressable>
-                            <AppText style={styles.buttonTitle}>Images</AppText>
-                        </View>
-
-                        {/* Videos */}
-                        <View style={styles.libIconContainer}>
-                            <Pressable
-                                onPress={() => handleTabPress("Videos")}
-                                style={[styles.libraryIcons, { backgroundColor: colors.blue }]}
-                            >
+                            }
+                            onPress={() => setSelectLibrary(false)}
+                        />
+                        <ActionButton title="Images" icon={<CameraIcon />} onPress={() => handleTabPress("Images")} />
+                        <ActionButton
+                            title="Videos"
+                            icon={
                                 <VectorIcons
                                     name={iconLibName.Entypo}
                                     iconName="video"
                                     size={wp(4.5)}
                                     color={colors.white}
                                 />
-                            </Pressable>
-                            <AppText style={styles.buttonTitle}>Videos</AppText>
-                        </View>
+                            }
+                            onPress={() => handleTabPress("Videos")}
+                        />
                     </View>
                 ) : (
                     <View style={styles.container}>
-                        {data.map((item, index) => (
+                        {data.map(({ title, icon }, index) => (
                             <TouchableOpacity
                                 key={index}
-                                style={styles.iconContainer}
-                                onPress={() => {
-                                    if (item?.title === "Library") {
-                                        setSelectLibrary(true);
-                                    } else {
-                                        handleTabPress(item?.title);
-                                    }
-                                }}
+                                style={{ alignItems: "center" }}
+                                onPress={() => (title === "Library" ? setSelectLibrary(true) : handleTabPress(title))}
                             >
-                                <View>{item?.icon}</View>
-                                <AppText style={styles.buttonTitle}>
-                                    {item?.title}
-                                </AppText>
+                                <View style={styles.icon}>{icon}</View>
+                                <AppText style={styles.buttonTitle}>{title}</AppText>
                             </TouchableOpacity>
                         ))}
                     </View>
                 )}
 
-                <RbSheetComponet
-                    height={hp(88)}
-                    bgColor={colors.grayBg}
-                    ref={pickerSheetRef}
-                >
+                <RbSheetComponet height={hp(88)} bgColor={colors.grayBg} ref={librarySheetRef}>
                     <MediaPickerRBSheet
-                        ref={librarySheetRef}
                         handleSendData={handleSendMedia}
                         selectedImages={selectedImages}
                         mainImage={mainImage}
@@ -230,35 +195,26 @@ export default ChatActionSheet;
 
 // ---------- Styles ----------
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        ...globalStyles.rowJustify,
-        flexWrap: "wrap",
-        paddingTop: hp(2.5),
+    wrapper: {
+        paddingVertical: hp(4),
+        paddingHorizontal: wp(4),
     },
-    iconContainer: {
-        alignItems: "center",
-        justifyContent: "space-between",
-        width: isIOS ? wp(24.5) : wp(25),
-        marginTop: hp(3),
-        height: hp(8.8),
+    container: {
+        ...globalStyles.rowJustify,
+        width: "100%",
+        paddingHorizontal: hp(2),
     },
     buttonTitle: {
         fontSize: getFontSize(13),
+        textAlign: "center",
     },
-    libIconContainer: {
-        alignItems: "center",
-        justifyContent: "center",
-        marginRight: wp(12),
-        marginTop: hp(1),
-    },
-    libraryIcons: {
-        backgroundColor: colors.primary,
-        height: hp(5),
-        width: hp(5),
+    icon: {
+        backgroundColor: colors.blue,
+        height: hp(6),
+        width: hp(6),
         alignItems: "center",
         justifyContent: "center",
         borderRadius: hp(5),
-        marginBottom: hp(2),
+        marginBottom: hp(1),
     },
 });

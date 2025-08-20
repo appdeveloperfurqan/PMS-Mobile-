@@ -45,12 +45,12 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
                             <AppText
                                 style={styles.userName}
                                 color={colors.black}
-                                variant={Variant.bodySemiBold}
+                                variant={Variant.regularFontSemiBold}
                             >
-                                {data?.name ?? 'joy'}
+                                {data?.name ?? 'Furqan Hameed'}
                             </AppText>
                         </View>
-                        <AppText style={styles.onlineText}>online</AppText>
+                        <AppText variant={Variant.caption} style={styles.onlineText}>online</AppText>
                     </View>
 
                     <View style={styles.callIcons}>

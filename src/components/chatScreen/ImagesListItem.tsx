@@ -51,11 +51,13 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
 
     return (
         <View>
-            <LinearGradient
-                colors={isSent ? [colors.primary, colors.blue, colors.primary] : [colors.primary, colors.blue, colors.primary]}
+            <View
                 style={[
                     styles.mainContainer,
-                    { minHeight: imagesData?.length === 2 ? hp(22.5) : hp(32.5) },
+                    {
+                        minHeight: imagesData?.length === 2 ? hp(22.5) : hp(32.5),
+                        backgroundColor: isSent ? colors.primary : colors.whiteF2
+                    },
                 ]}
             >
                 <Pressable
@@ -92,20 +94,20 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                 </Pressable>
 
                 {item?.text && (
-                    <AppText color={colors.offwhite1} style={styles.textContainer}>{item?.text}</AppText>
+                    <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
                 )}
 
                 <View style={styles.bottomRight}>
-                    <AppText variant="caption" color={colors.offwhite1}>
-                        12:00  {/* {formatTimeAMPM(item?.timestamp)} */}
+                    <AppText variant="caption" color={isSent ? colors.offwhite1 : colors.textGray}>
+                        12:00 {/* {formatTimeAMPM(item?.timestamp)} */}
                     </AppText>
-                    <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />
+                    {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
                 </View>
-            </LinearGradient>
+            </View>
             <RbSheetComponet
                 ref={pnfSheetRef}
-                height={hp(92)}
-                bgColor={colors.secondary}
+                height={hp(77)}
+                bgColor={colors.whiteF2}
                 children={
                     <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
                 }

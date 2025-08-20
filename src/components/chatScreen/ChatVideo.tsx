@@ -21,14 +21,12 @@ interface ChatVideoProps {
 const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur }) => {
     const pnfSheetRef = useRef(null);
     const dummyVideo = 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+    console.log("file?.mediaTypeee", item?.mediaType)
     return (
-        <LinearGradient
-            colors={
-                item?.type === 'send'
-                    ? [colors.blue, colors.blue, '#16252C']
-                    : [colors.gray, colors.gray, '#222222']
-            }
-            style={styles.gradientContainer}
+        <View
+            style={[styles.gradientContainer, {
+                backgroundColor: item?.type === 'send' ? colors.primary : colors.whiteF2
+            }]}
         >
             <Pressable
                 disabled={disableBlur}
@@ -38,7 +36,7 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                 <View style={styles.videoContainer}>
                     <Video
                         style={styles.video}
-                        source={{ uri: dummyVideo }}
+                        source={{ uri: item.mediaUrl?.[0] ?? dummyVideo }}
                         useNativeControls
                         paused
                         muted
@@ -61,26 +59,26 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
             </Pressable>
 
             {item?.text && (
-                <AppText style={styles.textContainer}>{item?.text}</AppText>
+                <AppText color={item?.type === 'send' ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
             )}
 
             <View style={styles.bottomRight}>
-                <AppText variant="caption" color={colors.gray}>
+                <AppText color={item?.type === 'send' ? colors.white : colors.gray} variant="caption">
                     22:23
                 </AppText>
-                <VectorIcons name={iconLibName.Ionicons} iconName="ios-checkmark-circle" size={20} color={colors.primary} />
+                {item?.type === 'send' && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
             </View>
 
             <RbSheetComponet
                 ref={pnfSheetRef}
-                height={hp(92)}
-                bgColor={colors.secondary}
+                height={hp(84)}
+                bgColor={colors.whiteF2}
                 children={
                     <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
                 }
             />
 
-        </LinearGradient>
+        </View>
     );
 };
 
@@ -90,7 +88,7 @@ const styles = StyleSheet.create({
     gradientContainer: {
         minHeight: hp(31),
         width: hp(30),
-        borderRadius: hp(1),
+        borderRadius: hp(1.4),
         overflow: 'hidden',
     },
     videoContainer: {
@@ -121,10 +119,11 @@ const styles = StyleSheet.create({
     bottomRight: {
         position: 'absolute',
         bottom: hp(0.7),
-        right: wp(3),
+        right: wp(2),
+        gap: wp(1),
         flexDirection: 'row',
         alignItems: 'center',
-        width: wp(14.5),
+        // width: wp(14.5),
     },
     tickIcon: {
         width: hp(2.1),

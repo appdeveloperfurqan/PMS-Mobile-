@@ -38,15 +38,15 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
 
     return (
 
-        <View style={{ margin: 10, backgroundColor: colors.secondary }}>
+        <View style={{ marginHorizontal: 10, backgroundColor: colors.whiteF2 }}>
             {/* Header Close Button */}
-            <View style={{ alignItems: "flex-end", padding: 10 }}>
+            <View style={{ alignItems: "flex-end", paddingHorizontal: 10 }}>
                 <Pressable onPress={() => { sheetRef?.current?.close(); }}>
                     <VectorIcons
                         name={iconLibName.Feather}
                         iconName={'x'}
                         size={26}
-                        color={colors.white}
+                        color={colors.black}
                     />
                 </Pressable>
             </View>
@@ -57,7 +57,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                     <View style={styles.videoContainer}>
                         <Video
                             style={styles.videoStyle}
-                            source={dummyVideo}
+                            source={{ uri: file.mediaUrl?.[0] ?? dummyVideo }}
                             useNativeControls
                             paused={false}
                             repeat
@@ -68,7 +68,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                 ) : (
                     <View>
                         {mainImage && (
-                            <Image source={image1} style={styles.mainImage} />
+                            <Image source={{ uri: image1 }} style={styles.mainImage} />
                         )}
                         <View style={styles.imagesContainer}>
                             <ScrollView
@@ -82,14 +82,12 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                                         onPress={() => handleImageSelect(image, index)}
                                     >
                                         <Image
-                                            source={image1}
+                                            source={{ uri: image1 }}
                                             style={[
                                                 styles.allImage,
                                                 {
                                                     borderWidth: 1,
-                                                    borderColor: selectedImageIndex === index
-                                                        ? colors.white
-                                                        : 'transparent',
+                                                    borderColor: colors.white,
                                                 },
                                             ]}
                                         />
@@ -125,7 +123,7 @@ const styles = StyleSheet.create({
     mainImage: {
         width: wp(92),
         height: hp(50),
-        marginTop: hp(3),
+        marginTop: hp(2),
         borderRadius: hp(1),
         resizeMode: "cover",
         marginHorizontal: hp(0.5),
@@ -135,7 +133,7 @@ const styles = StyleSheet.create({
         height: "70%",
         borderRadius: hp(1),
         overflow: "hidden",
-        marginTop: hp(2),
+        marginTop: hp(1),
     },
     videoStyle: {
         width: "100%",
@@ -149,14 +147,14 @@ const styles = StyleSheet.create({
     scrollContainer: {
         alignItems: "center",
         justifyContent: "center",
-        alignSelf: 'center',
         flex: 1,
+        gap: hp(1),
     },
     allImage: {
         height: hp(8),
         width: hp(8),
         borderRadius: hp(1),
-        marginLeft: wp(2),
+        // marginLeft: wp(2),
         resizeMode: "cover",
     },
     overlay: {

@@ -152,38 +152,30 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
                         placeholderTextColor="#666666"
                         onChangeText={text => setMessage(text)}
                     />
-                    <View
-                        style={{
-                            // width: wp(10),
-                            alignItems: "center",
-                            paddingHorizontal: wp(3.5),
-                            marginLeft: wp(1.5)
-                        }}
-                    >
-                        <Pressable onPress={() => handleSendMesssage()}>
-                            <VectorIcons name={iconLibName.Feather} iconName="send" size={wp(5)} color={colors.blue} />
-                        </Pressable>
-                    </View>
+
+                    <Pressable style={styles.sendBtn} onPress={() => handleSendMesssage()}>
+                        <VectorIcons name={iconLibName.Octicons} iconName="paper-airplane" size={wp(3.8)} color={colors.white} />
+                    </Pressable>
+
                 </View>
                 <View
                     style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        // marginLeft: 5
+                        // marginLeft: 5,
+                        gap: wp(2)
                     }}
                 >
-                    <View style={{ height: hp(4), justifyContent: "center", alignItems: "center" }}>
-                        <Animated.View style={[styles.circle]}>
-                            <TouchableOpacity onPress={() => {
-                                setRecord(!record);
-                                handlePressOut();
-                            }} style={styles.microphone}>
-                                <VectorIcons name={iconLibName.Feather} iconName="mic" size={wp(5)} color={colors.blue} />
-                            </TouchableOpacity>
-                        </Animated.View>
-                    </View>
-                </View>
+
+                    <TouchableOpacity onPress={() => {
+                        setRecord(!record);
+                        handlePressOut();
+                    }} style={styles.microphone}>
+                        <VectorIcons name={iconLibName.Feather} iconName="mic" size={wp(5)} color={colors.blue} />
+                    </TouchableOpacity>
+
                 <VectorIcons name={iconLibName.Feather} iconName="camera" size={wp(5)} color={colors.blue} />
+                </View>
             </View>
             {
                 record &&
@@ -220,7 +212,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         paddingTop: hp(1.5),
         borderTopWidth: 1,
-        borderTopColor:colors.offwhite3
+        borderTopColor: colors.offwhite3
     },
     container1: {
         flexDirection: "row",
@@ -242,9 +234,18 @@ const styles = StyleSheet.create({
     },
     inputStyle: {
         paddingHorizontal: 10,
-        color: colors.grayBg,
+        color: colors.black,
         width: "80%",
         flex: 1,
+    },
+    sendBtn: {
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.blue,
+        height: hp(3.5),
+        width: hp(3.5),
+        borderRadius: hp(4),
+        marginHorizontal: wp(1.5),
     },
     maxView: {
         height: hp(5.5),

@@ -28,4 +28,7 @@ export const colors = {
   black01: 'rgba(0, 0, 0, 0.1)',
   orange: '#ff9800',
   orangeBg: "#FFF9EF",
+  grayOverlay: 'rgba(139, 136, 136, 0.5)',
+  grayOverlay2: 'rgba(139, 136, 136, 0.2)',
+  grayBlur:'#66666688'
 };

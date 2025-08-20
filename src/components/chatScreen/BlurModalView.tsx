@@ -13,8 +13,9 @@ import globalStyles from '@/styles/globalStyles';
 import { colors, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { AppText } from '@/core';
-import RenderChatItem from './RenderChatItem';
-
+import RenderChatItem, { ChatItem } from '@/components/chatScreen/RenderChatItem';
+import { Variant } from '@/core/AppText';
+import { CopyIcon, EditIcon, ForwardIcon, InfoIcon, ReplyIcon } from '@/assets/svg';
 interface BlurModalViewProps {
     visible: boolean;
     onClose: () => void;
@@ -58,14 +59,14 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
         () => [
             {
                 text: alreadyStarred ? 'Remove Star' : 'Mark with Star',
-                icon: <VectorIcons name={iconLibName.Feather} iconName='star' size={wp(4)} />,
+                icon: <VectorIcons color={colors.white} name={iconLibName.Feather} iconName='star' size={wp(4)} />,
                 call: starredmsg,
             },
-            { text: 'Forward', icon: <VectorIcons name={iconLibName.Ionicons} iconName='return-up-forward-outline' size={wp(4)} />, call: undefined },
-            { text: 'Copy', icon: <VectorIcons name={iconLibName.Ionicons} iconName='copy-outline' size={wp(4)} />, call: undefined },
-            { text: 'Reply', icon: <VectorIcons name={iconLibName.Ionicons} iconName='copy-outline' size={wp(4)} />, call: undefined },
-            ...(editEnable ? [{ text: 'Edit', icon: <VectorIcons name={iconLibName.Octicons} iconName='reply' size={wp(4)} />, call: onEdit }] : []),
-            { text: 'Info', icon: <VectorIcons name={iconLibName.MaterialIcons} iconName='info-outline' size={wp(4)} />, call: undefined },
+            { text: 'Forward', icon: <ForwardIcon />, call: undefined },
+            { text: 'Copy', icon: <CopyIcon />, call: undefined },
+            { text: 'Reply', icon: <ReplyIcon />, call: undefined },
+            ...(editEnable ? [{ text: 'Edit', icon: <EditIcon />, call: onEdit }] : []),
+            { text: 'Info', icon: <InfoIcon />, call: undefined },
         ],
         [editEnable, alreadyStarred, onEdit, starredmsg],
     );
@@ -80,7 +81,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                     style={styles.blurViewStyle}
                     blurRadius={10}
                     blurAmount={10}
-                    blurType={isIOS ? 'ultraThicMaterialDark' : 'dark'}
+                    blurType={'dark'}
                     overlayColor={colors.blue}
                 />
 
@@ -106,12 +107,12 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                                 </Pressable>
                             ))}
                             <Pressable style={styles.addEmojiButton}>
-                                <VectorIcons name={iconLibName.Ionicons} iconName='add-circle-outline' size={wp(4)} />
+                                <VectorIcons name={iconLibName.Ionicons} iconName='add-circle-outline' size={wp(5)} color={colors.white} />
                             </Pressable>
                         </View>
                     </View>
 
-                    <RenderChatItem item={item} disableBlur />
+                    <RenderChatItem item={item} disableBlur={true} />
 
                     <View
                         style={[
@@ -123,7 +124,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                             <View key={index} style={styles.option}>
                                 <Pressable style={styles.optionButton} onPress={call}>
                                     {Icon}
-                                    <AppText variant="caption" style={styles.optionText}>
+                                    <AppText color={colors.white} variant={Variant.caption} style={styles.optionText}>
                                         {text}
                                     </AppText>
                                 </Pressable>
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
     emojiContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#6E6E6E66',
+        backgroundColor: colors.grayBlur,
         padding: 5,
         borderRadius: 10,
         overflow: 'hidden',
@@ -166,11 +167,11 @@ const styles = StyleSheet.create({
         fontSize: 18,
     },
     addEmojiButton: {
-        paddingHorizontal: 10,
+        // paddingHorizontal: 10,
     },
     optionsContainer: {
         alignItems: 'center',
-        backgroundColor: '#6E6E6E66',
+        backgroundColor: colors.grayBlur,
         padding: 5,
         borderRadius: 10,
         width: wp(42),
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
     optionDivider: {
         height: 1,
         width: '100%',
-        backgroundColor: colors.gray,
+        backgroundColor: colors.whiteF2,
         opacity: 0.5,
     },
 });

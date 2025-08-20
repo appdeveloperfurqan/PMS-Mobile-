@@ -39,34 +39,32 @@ interface SenderData {
 interface ModalPosition {
     x: number;
     y: number;
-    height?: number;
+    width: number;
+    height: number;
 }
 
 interface RenderChatItemProps {
     item: ChatItem;
-    user: User;
-    senderData: SenderData;
     disableBlur?: boolean;
     onPressPaidReply?: () => void;
 }
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
-    user,
-    senderData,
     disableBlur,
     onPressPaidReply,
 }) => {
-    const seenBySender = item?.seenBy?.includes(senderData?.id.toString());
     const isSender = item?.type !== 'send';
     const [showModal, setShowModal] = useState(false);
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
     const itemRef = useRef<View>(null);
     const mediaPreviewRef = useRef<RbSheetRef>(null);
     const handleLongPress = () => {
+
         itemRef.current?.measure?.((fx, fy, width, height, px, py) => {
-            setModalPosition({ x: px, y: py, height });
+            setModalPosition({ x: px, y: py, height, width: width });
             setShowModal(true);
+            console.log("fscxsfdgfsdgfds", fx, py)
         });
     };
 

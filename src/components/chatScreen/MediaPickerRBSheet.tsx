@@ -2,26 +2,23 @@ import {
     StyleSheet,
     Image,
     View,
-    Platform,
-    KeyboardAvoidingView,
     ScrollView,
     Pressable,
-    TouchableOpacity
+    TouchableOpacity,
+    TextInput
 } from 'react-native';
 import React, { forwardRef, useState } from 'react';
-// import Video from 'react-native-video';
-
 import { checkTypeAll } from '@/utilities/helperFunctions';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import globalStyles from '@/styles/globalStyles';
 import { fonts } from '@/assets/fonts';
 import { colors, hp, wp } from '@/theme';
-import { AppInputField, AppText } from '@/core';
+import { AppText, Scrollable } from '@/core';
 import { Variant } from '@/core/AppText';
+import Video from 'react-native-video';
 
-// ✅ Types
-interface MediaItem {
-    path: string;
+export interface MediaItem {
+    path?: string;
     filename?: string;
 }
 
@@ -45,12 +42,10 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
         };
 
         return (
-            <View style={globalStyles.container}>
-                <KeyboardAvoidingView
-                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    style={{ flex: 1 }}>
+            <View style={styles.container}>
+                <Scrollable hasInput containerStyle={{ flex: 1 }}>
 
-                    <View style={{ paddingHorizontal: wp(4) }}>
+                    <View style={{ paddingHorizontal: wp(4) }} >
                         <View style={styles.container_Top}>
                             <AppText variant={Variant.subTitle} color={colors.gray}>To</AppText>
                             <Pressable onPress={() => ref && (ref as any)?.current?.close()}>
@@ -58,12 +53,11 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                             </Pressable>
                         </View>
 
-                        <AppText style={styles.usersname} color={colors.white}>
+                        <AppText style={styles.usersname} color={colors.black}>
                             John Travis, Carlos Gomes
                         </AppText>
 
-                        {/* ✅ Main Media */}
-                        {/* {mainImage && (
+                        {mainImage && (
                             mainImageType === 'video' ? (
                                 <View style={styles.mainVideoContainer}>
                                     <Video
@@ -80,55 +74,28 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                                     style={styles.mainImage}
                                 />
                             )
-                        )} */}
-                        {mainImage && (
-                            <Image
-                                source={{ uri: mainImage?.path }}
-                                style={styles.mainImage}
-                            />
                         )}
 
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                            <View style={styles.imagesContainer}>
-                                {selectedImages?.map((media, index) => {
-                                    const type = checkTypeAll(media?.path);
-                                    return (
-                                        <TouchableOpacity
-                                            key={index}
-                                            onPress={() => handleMediaSelect(index)}
-                                        >
-                                            {type === 'video' ? (
-                                                <View style={[
-                                                    styles.videoThumbnailContainer,
-                                                    {
-                                                        borderWidth: 1,
-                                                        borderColor: selectedImageIndex === index
-                                                            ? colors.white
-                                                            : 'transparent',
-                                                    }
-                                                ]}>
-                                                    <Image
-                                                        source={{ uri: media?.path }}
-                                                        style={[
-                                                            styles.mediaThumbnail,
-                                                            {
-                                                                borderWidth: 1,
-                                                                borderColor: selectedImageIndex === index
-                                                                    ? colors.white
-                                                                    : 'transparent',
-                                                            }
-                                                        ]}
-                                                    />
-                                                    <View style={styles.playIcon}>
-                                                        <VectorIcons
-                                                            name={iconLibName.Ionicons}
-                                                            iconName="play"
-                                                            size={20}
-                                                            color={colors.white}
-                                                        />
-                                                    </View>
-                                                </View>
-                                            ) : (
+
+                        <ScrollView contentContainerStyle={{ alignItems: 'center', justifyContent: "center", flex: 1, marginVertical: hp(1) }} horizontal showsHorizontalScrollIndicator={false}>
+
+                            {selectedImages?.map((media, index) => {
+                                const type = checkTypeAll(media?.path);
+                                return (
+                                    <TouchableOpacity
+                                        key={index}
+                                        onPress={() => handleMediaSelect(index)}
+                                    >
+                                        {type === 'video' ? (
+                                            <View style={[
+                                                styles.videoThumbnailContainer,
+                                                {
+                                                    borderWidth: 1,
+                                                    borderColor: selectedImageIndex === index
+                                                        ? colors.white
+                                                        : 'transparent',
+                                                }
+                                            ]}>
                                                 <Image
                                                     source={{ uri: media?.path }}
                                                     style={[
@@ -141,30 +108,58 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                                                         }
                                                     ]}
                                                 />
-                                            )}
-                                            {selectedImageIndex !== index && (
-                                                <View style={styles.overlay} />
-                                            )}
-                                        </TouchableOpacity>
-                                    )
-                                })}
-                            </View>
+                                                <View style={styles.playIcon}>
+                                                    <VectorIcons
+                                                        name={iconLibName.Ionicons}
+                                                        iconName="play"
+                                                        size={20}
+                                                        color={colors.white}
+                                                    />
+                                                </View>
+                                            </View>
+                                        ) : (
+                                            <Image
+                                                source={{ uri: media?.path }}
+                                                style={[
+                                                    styles.mediaThumbnail,
+                                                    {
+                                                        borderWidth: 1,
+                                                        borderColor: selectedImageIndex === index
+                                                            ? colors.white
+                                                            : 'transparent',
+                                                    }
+                                                ]}
+                                            />
+                                        )}
+                                        {selectedImageIndex !== index && (
+                                            <View style={styles.overlay} />
+                                        )}
+                                    </TouchableOpacity>
+                                )
+                            })}
+
                         </ScrollView>
                     </View>
 
-                    {/* ✅ Bottom Bar */}
                     <View style={styles.bottomContainer}>
-                        <VectorIcons name={iconLibName.Feather} iconName="file" size={20} color={colors.white} />
-                        <AppInputField
-                            placeholder="Write something..."
-                            style={styles.inputStyle}
-                            onChangeText={setMesssage}
-                        />
-                        <Pressable onPress={() => handleSendData(message)}>
-                            <VectorIcons name={iconLibName.Feather} iconName="send" size={20} color={colors.white} />
+
+                        <View style={styles.inputContainer}>
+
+                            <TextInput
+                                autoCapitalize="sentences"
+                                placeholder="Write something "
+                                multiline={true}
+                                style={styles.inputStyle}
+                                value={message}
+                                placeholderTextColor="#666666"
+
+                            />
+                        </View>
+                        <Pressable style={styles.sendButton} onPress={() => handleSendData(message)}>
+                            <VectorIcons name={iconLibName.Octicons} iconName="paper-airplane" size={wp(3.8)} color={colors.white} />
                         </Pressable>
                     </View>
-                </KeyboardAvoidingView>
+                </Scrollable>
             </View>
         );
     }
@@ -173,6 +168,9 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
 export default MediaPickerRBSheet;
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
     container_Top: {
         ...globalStyles.rowJustify,
         alignItems: 'center',
@@ -233,15 +231,17 @@ const styles = StyleSheet.create({
         marginLeft: wp(2),
     },
     bottomContainer: {
-        ...globalStyles.rowJustify,
+        ...globalStyles.flexRowGap,
         alignItems: 'center',
+        justifyContent: "center",
         position: 'absolute',
         bottom: 0,
-        height: hp(9.5),
-        paddingBottom: hp(2),
-        backgroundColor: colors.gray,
-        width: wp(100),
-        paddingHorizontal: wp(2)
+        height: hp(9),
+        backgroundColor: colors.white,
+        width: '100%',
+        paddingHorizontal: wp(2),
+        borderTopWidth: 1,
+        borderTopColor: colors.offwhite3
     },
     overlay: {
         ...StyleSheet.absoluteFillObject,
@@ -251,8 +251,28 @@ const styles = StyleSheet.create({
         borderRadius: hp(1),
         marginLeft: wp(2)
     },
+    sendButton: {
+        height: hp(4),
+        width: hp(4),
+        borderRadius: hp(5),
+        backgroundColor: colors.blue,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     inputStyle: {
-        width: wp(75),
-        marginBottom: hp(-1.5),
+        paddingHorizontal: 10,
+        color: colors.black,
+        width: "100%",
+        flex: 1,
+    },
+    inputContainer: {
+        flexDirection: "row",
+        width: "82%",
+        borderWidth: 1,
+        alignItems: "center",
+        height: hp(4.8),
+        borderColor: colors.borderGray2,
+        borderRadius: 30,
+        backgroundColor: colors.grayBg
     }
 });

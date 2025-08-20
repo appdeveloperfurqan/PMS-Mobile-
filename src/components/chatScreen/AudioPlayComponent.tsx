@@ -8,9 +8,10 @@ import {
 } from "react-native";
 import Sound from "react-native-sound";
 import { Slider } from "react-native-elements";
-import LinearGradient from "react-native-linear-gradient";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { colors, getFontSize, hp } from "@/theme";
+import { colors, getFontSize, hp, wp } from "@/theme";
+import { AppText } from "@/core";
+import { Variant } from "@/core/AppText";
 
 interface AudioPlayComponentProps {
   item: {
@@ -90,31 +91,27 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
 
   return (
     <View style={isSent ? styles.send : styles.receive}>
-      <LinearGradient
-        colors={
-          isSent
-            ? ["#2C4957", "#2C4957", "#16252C"]
-            : ["#454545", "#454545", "#222222"]
-        }
+      <View
+
         style={[styles.chatItemCommon, isSent ? styles.send1 : styles.receive1]}
       >
         <View style={styles.audioContainer}>
-          <Pressable onPress={handlePlayPause} disabled={!sound}>
+          <Pressable style={{}} onPress={handlePlayPause} disabled={!sound}>
             {!sound ? (
               <ActivityIndicator size="large" />
             ) : !isPlaying ? (
               <VectorIcons
-                name={iconLibName.Entypo}
-                iconName="controller-play"
-                size={36}
-                color={colors.textGray}
+                name={iconLibName.FontAwesome6}
+                iconName="play"
+                size={wp(7)}
+                color={isSent ? colors.borderGray : colors.black}
               />
             ) : (
               <VectorIcons
-                name={iconLibName.Entypo}
-                iconName="controller-paus"
-                size={36}
-                color={colors.textGray}
+                name={iconLibName.FontAwesome6}
+                iconName="pause"
+                size={wp(7)}
+                color={isSent ? colors.borderGray : colors.black}
               />
             )}
           </Pressable>
@@ -122,17 +119,23 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
             style={styles.slider}
             step={0.001}
             maximumValue={duration}
+          
             value={currentTime}
             onSlidingComplete={handleSliderChange}
             disabled={!sound}
-            thumbStyle={styles.thumbStyle}
+            thumbStyle={[styles.thumbStyle, { backgroundColor: isSent ? colors.borderGray : colors.black }]}
+            minimumTrackTintColor={isSent ?  colors.whiteF2 : colors.black}
+            maximumTrackTintColor={isSent ? colors.grayOverlay  : colors.grayOverlay}
+            trackStyle={{ height: 4}}
+            
+
           />
         </View>
-        <Text>
+        <AppText color={isSent ? colors.borderGray : colors.black} variant={Variant.captionMedium}>
           {isPlaying
             ? formatDuration(Math.ceil(currentTime))
             : formatDuration(duration)}
-        </Text>
+        </AppText>
         <View style={styles.footer}>
           {item.starred && (
             <VectorIcons
@@ -142,9 +145,9 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
               color="grey"
             />
           )}
-          <Text style={styles.timestampText}>12:00</Text>
+          <AppText color={isSent ? colors.borderGray : colors.gray} variant={Variant.smallCaption} style={styles.timestampText}>12:00</AppText>
         </View>
-      </LinearGradient>
+      </View>
     </View>
   );
 };
@@ -177,6 +180,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 10,
+    backgroundColor: colors.primary,
   },
   receive1: {
     alignSelf: "flex-start",
@@ -184,10 +188,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 10,
+    backgroundColor: colors.whiteF2,
   },
   audioContainer: {
     flexDirection: "row",
     width: "100%",
+    alignItems: "center",
+    height:hp(4)
   },
   slider: {
     flex: 1,
@@ -200,14 +207,12 @@ const styles = StyleSheet.create({
   },
   timestampText: {
     textAlign: "left",
-    color: colors.textGray,
-    marginTop: hp(1),
     fontSize: getFontSize(12),
   },
   thumbStyle: {
-    height: 20,
-    width: 20,
-    backgroundColor: colors.gray,
+    height: 15,
+    width: 15,
+    marginBottom: 2.5,
   },
   chatItemCommon: {
     borderRadius: 10,

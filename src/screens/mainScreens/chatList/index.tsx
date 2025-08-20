@@ -3,7 +3,7 @@ import { FlatList, StyleSheet, View, ListRenderItemInfo } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import AppSearch from '@/components/AppSearch';
 import RenderSwipeableItem from '@/components/chat/RenderSwipeableItem';
-import { chatListData } from '@/utilities/dummyData';
+import { chatListData, DummyMessages, DummyPdfMessages, DummyVideoMessage, DummyVoiceMessages } from '@/utilities/dummyData';
 import ChatListItemActions from '@/components/chat/ChatListItemActions';
 import AppWrapper from '@/core/AppWrapper';
 import { RootStackParamList } from '@/navigation/types';
@@ -45,7 +45,14 @@ const ChatList: React.FC = () => {
             item={item}
             onPinToggle={togglePinConversation}
             onDelete={handleDelete}
-            onPress={() => navigation.navigate(screenNames.CHATSCREEN)}
+            onPress={() => navigation.navigate(screenNames.CHATSCREEN,
+                {
+                    item: { ...chatData, id: item?.chatUserId },
+                    data: item.type === "text" ?
+                        DummyMessages :
+                        item.type === "video" ? DummyVideoMessage : item.type === "audio" ? DummyVoiceMessages : item.type === "pdf" ? DummyPdfMessages : []
+                }
+            )}
             renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
 
         />
