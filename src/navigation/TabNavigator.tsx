@@ -19,6 +19,7 @@ type TabNavigatorParamList = {
   [screenNames.PROJECTS]: undefined;
   [screenNames.TASKS]: undefined;
   [screenNames.REPORTS]: undefined;
+  [screenNames.PROFILE]: undefined;
 };
 
 const Tab = createBottomTabNavigator<TabNavigatorParamList>();
@@ -41,8 +42,7 @@ const TabNavigator: React.FC = () => (
       <Tab.Screen name={screenNames.HOME} component={ui.Home} />
       <Tab.Screen name={screenNames.PROJECTS} component={ui.Projects} />
       <Tab.Screen name={screenNames.CHAT} component={ui.Chat} />
-      <Tab.Screen name={screenNames.TASKS} component={ui.Tasks} />
-      <Tab.Screen name={screenNames.REPORTS} component={ui.Reports} />
+      <Tab.Screen name={screenNames.PROFILE} component={ui.Profile} />
     </Tab.Navigator>
   </View>
 );

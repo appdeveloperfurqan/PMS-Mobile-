@@ -15,6 +15,7 @@ export const screenNames = {
   PROJECTS: 'projects',
   TASKS: 'tasks',
   REPORTS: 'reports',
+  PROFILE: 'profile',
 
 
   // Main

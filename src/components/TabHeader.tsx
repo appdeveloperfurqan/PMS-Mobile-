@@ -1,0 +1,68 @@
+import React from "react";
+import { View, StyleSheet, Image } from "react-native";
+import { AppText, Pressable } from "@/core";
+import globalStyles from "@/styles/globalStyles";
+import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
+import { Variant } from "@/core/AppText";
+import { colors, wp, hp } from "@/theme";
+import { BarIcon, BellIcon } from "@/assets/svg";
+import { useNavigation } from "@react-navigation/native";
+import images from "@/assets/images";
+
+interface Props {
+    title?: string;
+    onNotificationPress?: () => void;
+    home?: boolean;
+}
+
+const TabHeader = ({ title = "Projects", onNotificationPress, home = false }: Props) => {
+    const navigation = useNavigation();
+    return (
+        <View
+            style={[
+                globalStyles.rowJustify,
+                { marginBottom: hp(2), alignItems: "center" },
+            ]}
+        >
+            {/* Back + Title */}
+            <View style={globalStyles.flexRowGap}>
+                {home &&
+                    <View >
+                        <Image source={images.profilePlaceholder} style={{ height: 40, width: 40, borderRadius: 20 }} />
+                    </View> 
+                }
+                <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
+                    {title}
+                </AppText>
+            </View>
+
+            <View style={globalStyles.flexRowGap}>
+                {/* Notifications */}
+                <Pressable onPress={onNotificationPress}>
+                    <BellIcon height={wp(6)} width={wp(6)} />
+                    <View style={styles.notificationDot} />
+                </Pressable>
+                {home &&
+                    <Pressable onPress={onNotificationPress}>
+                        <BarIcon height={wp(6)} width={wp(6)} />
+                        
+                    </Pressable>
+                }
+            </View>
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    notificationDot: {
+        backgroundColor: colors.red,
+        height: hp(1.1),
+        width: hp(1.1),
+        borderRadius: hp(1),
+        position: "absolute",
+        top: 0,
+        right: 2,
+    },
+});
+
+export default TabHeader;

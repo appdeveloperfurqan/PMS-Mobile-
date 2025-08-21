@@ -9,6 +9,8 @@ import Tasks from './svg/tabIcons/Tasks.svg'
 import TasksFocus from './svg/tabIcons/TasksFocus.svg'
 import Reports from './svg/tabIcons/Reports.svg'
 import ReportsFocus from './svg/tabIcons/ReportsFocus.svg'
+import User from './svg/tabIcons/user.svg'
+import UserFocus from './svg/tabIcons/userFocus.svg'
 import Pin from './svg/pin.svg'
 import Pinned from './svg/pinned.svg'
 import MoveSvg from './svg/out-Door.svg'
@@ -23,6 +25,17 @@ import EditIcon from './svg/editIcon.svg'
 import GalleryIcon from './svg/galleryIcon.svg'
 import CameraIcon from './svg/cameraIcon.svg'
 import DocIcon from './svg/docIcon.svg'
+import InputCamera from './svg/inputCamera.svg'
+import InputPlus from './svg/inputPlus.svg'
+import Send from './svg/send.svg'
+import BellIcon from './svg/notificationBell.svg'
+import SearchIcon from './svg/search.svg'
+import FilterIcon from './svg/filterIcon.svg'
+import CalendarIcon from './svg/calendarIcon.svg'
+import BarIcon from './svg/barIcon.svg'
+
+
+
 
 export {
     Home,
@@ -35,6 +48,8 @@ export {
     TasksFocus,
     Reports,
     ReportsFocus,
+    User,
+    UserFocus,
     Pin,
     Pinned,
     MoveSvg,
@@ -48,5 +63,13 @@ export {
     EditIcon,
     GalleryIcon,
     CameraIcon,
-    DocIcon
+    DocIcon,
+    InputCamera,
+    InputPlus,
+    Send,
+    BellIcon,
+    SearchIcon,
+    FilterIcon,
+    CalendarIcon,
+    BarIcon,
 }

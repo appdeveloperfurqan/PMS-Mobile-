@@ -3,7 +3,7 @@ import moment from "moment";
 import ImagePicker from "react-native-image-crop-picker";
 import DocumentPicker from 'react-native-document-picker'
 import { requestCameraPermission, requestStoragePermission } from "../permissions/MediaPermissions";
-import { Home, HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus } from '@/assets/svg';
+import { Home, HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus, User, UserFocus } from '@/assets/svg';
 import { showToast, toastTypes } from "./toastConfig";
 import { colors, wp } from "@/theme";
 import type { JSX } from 'react';
@@ -13,6 +13,7 @@ import { Buffer } from "buffer";
 import { screenNames } from "@/navigation/screenNames";
 import { AppText } from "@/core";
 import { Variant } from "@/core/AppText";
+import { color } from "react-native-elements/dist/helpers";
 
 export const isIOS: boolean = Platform.OS === "ios";
 
@@ -51,11 +52,11 @@ export const getIconTabBarIcon = (
     } else {
       iconComponent = <Projects height={size - 3} width={size - 3} />;
     }
-  } else if (routeName === screenNames.TASKS) {
+  } else if (routeName === screenNames.PROFILE) {
     if (focused) {
-      iconComponent = <TasksFocus height={size} width={size} />;
+      iconComponent = <UserFocus height={size} width={size} />;
     } else {
-      iconComponent = <Tasks height={size - 3} width={size - 3} />;
+      iconComponent = <User height={size - 3} width={size - 3} />;
     }
   } else if (routeName === screenNames.REPORTS) {
     if (focused) {
@@ -293,3 +294,33 @@ export const openGalleryVideo = (options = {}) => {
       .catch((err) => reject(err))
   })
 }
+
+export const getStatusColor = (status: string) => {
+  switch (status) {
+    case "high":
+      return {
+        backgroundColor: colors.lightRed,
+        color: colors.red,
+      };
+    case "urgent":
+      return {
+        backgroundColor: colors.lightRed,
+        color: colors.red,
+      };
+    case "medium":
+      return {
+        backgroundColor: colors.orangeBg,
+        color: colors.orange,
+      };
+    case "critical":
+      return {
+        backgroundColor: colors.lightBlue,
+        color: colors.primary,
+      };
+    default:
+      return {
+        backgroundColor: colors.whiteF2,
+        color: "black",
+      };
+  }
+};

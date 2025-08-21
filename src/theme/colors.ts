@@ -1,6 +1,7 @@
 export const colors = {
   primary: '#00428e',
   blue: '#2B6DB9',
+  lightBlue: '#2B6DB933',
   secondary: '#87A809',
   darkGreen: '#A4CF01',
   borderGreen: "#C4F50C",
@@ -8,6 +9,9 @@ export const colors = {
   darkNeon: '#323F00',
   green: '#4CAF50',
   red: '#FF0000',
+  red2: '#9a3412',
+  lightRed: '#ffedd5',
+
   black: '#000000',
   white: '#FFFFFF',
   offWhite: '#F5F6F7',
@@ -27,8 +31,9 @@ export const colors = {
   black_3: 'rgba(0, 0, 0, 0.3)',
   black01: 'rgba(0, 0, 0, 0.1)',
   orange: '#ff9800',
+  lightOrange: '#ff980033',
   orangeBg: "#FFF9EF",
   grayOverlay: 'rgba(139, 136, 136, 0.5)',
   grayOverlay2: 'rgba(139, 136, 136, 0.2)',
-  grayBlur:'#66666688'
+  grayBlur: '#66666688'
 };

@@ -86,10 +86,9 @@ const styles = StyleSheet.create({
     backButton: {
         padding: 5,
         borderRadius: 8,
-        marginHorizontal: wp(4.2),
+        marginLeft: wp(2.2),
         // backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: colors.borderGray2,
+      
         marginBottom: 15
     },
     chatContent: {

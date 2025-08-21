@@ -225,3 +225,376 @@ export const DummyPdfMessages = [
   { id: "dummyId7", delivered: false, mediaType: "document", senderId: "dummySender1", seen: false, mediaUrl: ["https://example.com/media/document.csv"], text: "Here's a PDF document.", type: "send" },
   { id: "dummyId7", delivered: false, mediaType: "document", senderId: "dummySender1", seen: false, mediaUrl: ["https://example.com/media/document.pdf"], text: "Here's a PDF document.", type: "recieved" }
 ];
+
+
+// Mock data
+export const mockProjects = [
+  {
+    id: "PROJ-001",
+    title: "E-commerce Platform Development",
+    description: "A comprehensive e-commerce platform with user management, product catalog, shopping cart, and payment integration.",
+    status: "Design",
+    platForm:"Web",
+    backend:"Node.js",
+    priority: "high",
+    startDate: "2024-01-15T00:00:00.000Z",
+    endDate: "2024-06-30T00:00:00.000Z",
+    clientName: "TechCorp Solutions",
+    clientEmail: "contact@techcorp.com",
+    budget: 50000,
+    progress: 35,
+    team: [
+      {
+        id: "assign-1",
+        userId: "EMP-001",
+        userName: "Mike Chen",
+        userRole: "dev",
+        assignedAt: "2024-01-15T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-2",
+        userId: "EMP-002",
+        userName: "Sarah Wilson",
+        userRole: "pm",
+        assignedAt: "2024-01-15T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-3",
+        userId: "EMP-003",
+        userName: "Emily Davis",
+        userRole: "dev",
+        assignedAt: "2024-01-20T00:00:00.000Z",
+        status: "active"
+      }
+    ],
+    tasks: [
+      {
+        id: "TASK-001",
+        title: "Implement user authentication system",
+        description: "Create JWT-based authentication with login, logout, and password reset functionality",
+        status: "done",
+        priority: "high",
+        assigneeId: "EMP-001",
+        assigneeName: "Mike Chen",
+        estimatedHours: 40,
+        actualHours: 38,
+        dueDate: "2024-02-15T00:00:00.000Z",
+        createdAt: "2024-01-16T00:00:00.000Z",
+        updatedAt: "2024-02-10T00:00:00.000Z"
+      },
+      {
+        id: "TASK-002",
+        title: "Design product catalog UI",
+        description: "Create responsive product listing with filters, search, and pagination",
+        status: "done",
+        priority: "medium",
+        assigneeId: "EMP-001",
+        assigneeName: "Mike Chen",
+        estimatedHours: 32,
+        actualHours: 30,
+        dueDate: "2024-02-20T00:00:00.000Z",
+        createdAt: "2024-01-18T00:00:00.000Z",
+        updatedAt: "2024-02-12T00:00:00.000Z"
+      },
+      {
+        id: "TASK-003",
+        title: "Setup payment gateway integration",
+        description: "Integrate Stripe payment gateway for secure online transactions",
+        status: "in-progress",
+        priority: "high",
+        assigneeId: "EMP-003",
+        assigneeName: "Emily Davis",
+        estimatedHours: 48,
+        actualHours: 20,
+        dueDate: "2024-03-15T00:00:00.000Z",
+        createdAt: "2024-01-25T00:00:00.000Z",
+        updatedAt: "2024-02-08T00:00:00.000Z"
+      }
+    ],
+    reports: [
+      {
+        id: "REP-001",
+        title: "Sprint 1 Completion Report",
+        description: "Summary of completed tasks and progress in Sprint 1",
+        type: "weekly",
+        status: "approved",
+        submittedBy: "EMP-002",
+        submittedAt: "2024-02-10T00:00:00.000Z",
+        createdAt: "2024-02-10T00:00:00.000Z",
+        updatedAt: "2024-02-10T00:00:00.000Z"
+      }
+    ],
+    comments: [
+      {
+        id: "comment-1",
+        content: "Authentication system is working perfectly. Great job Mike!",
+        authorId: "EMP-002",
+        authorName: "Sarah Wilson",
+        createdAt: "2024-02-10T00:00:00.000Z",
+        updatedAt: "2024-02-10T00:00:00.000Z"
+      }
+    ],
+    documents: [
+      {
+        id: "doc-1",
+        name: "Project Requirements.pdf",
+        type: "pdf",
+        url: "/documents/requirements.pdf",
+        uploadedBy: "EMP-002",
+        uploadedAt: "2024-01-15T00:00:00.000Z",
+        size: 2048576
+      }
+    ],
+    tags: ["e-commerce", "web-app", "payment", "authentication"],
+    createdAt: "2024-01-15T09:00:00.000Z",
+    updatedAt: "2024-02-12T16:30:00.000Z"
+  },
+  {
+    id: "PROJ-002",
+    title: "Mobile Banking App",
+    description: "A secure mobile banking application with biometric authentication, transaction history, and fund transfer capabilities.",
+    status: "planning",
+    platForm:"Mobile",
+    backend:"Django",
+    priority: "urgent",
+    startDate: "2024-03-01T00:00:00.000Z",
+    endDate: "2024-09-30T00:00:00.000Z",
+    clientName: "BankSecure Inc",
+    clientEmail: "projects@banksecure.com",
+    budget: 75000,
+    progress: 15,
+    team: [
+      {
+        id: "assign-4",
+        userId: "EMP-004",
+        userName: "David Brown",
+        userRole: "dev",
+        assignedAt: "2024-02-15T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-5",
+        userId: "EMP-005",
+        userName: "Linda Grey",
+        userRole: "pm",
+        assignedAt: "2024-02-15T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-6",
+        userId: "EMP-006",
+        userName: "Tom Lee",
+        userRole: "dev",
+        assignedAt: "2024-02-20T00:00:00.000Z",
+        status: "active"
+      }
+    ],
+    tasks: [
+      {
+        id: "TASK-004",
+        title: "Design onboarding flow",
+        description: "Create user-friendly onboarding experience with KYC verification",
+        status: "in-progress",
+        priority: "high",
+        assigneeId: "EMP-006",
+        assigneeName: "Tom Lee",
+        estimatedHours: 56,
+        actualHours: 24,
+        dueDate: "2024-04-15T00:00:00.000Z",
+        createdAt: "2024-02-25T00:00:00.000Z",
+        updatedAt: "2024-02-08T00:00:00.000Z"
+      },
+      {
+        id: "TASK-005",
+        title: "Implement biometric authentication",
+        description: "Integrate fingerprint and face recognition for secure login",
+        status: "todo",
+        priority: "high",
+        assigneeId: "EMP-004",
+        assigneeName: "David Brown",
+        estimatedHours: 64,
+        actualHours: 0,
+        dueDate: "2024-05-15T00:00:00.000Z",
+        createdAt: "2024-02-28T00:00:00.000Z",
+        updatedAt: "2024-02-28T00:00:00.000Z"
+      }
+    ],
+    reports: [
+      {
+        id: "REP-002",
+        title: "Project Planning Report",
+        description: "Initial project planning and requirement analysis",
+        type: "monthly",
+        status: "draft",
+        submittedBy: "EMP-005",
+        submittedAt: "2024-02-28T00:00:00.000Z",
+        createdAt: "2024-02-28T00:00:00.000Z",
+        updatedAt: "2024-02-28T00:00:00.000Z"
+      }
+    ],
+    comments: [
+      {
+        id: "comment-2",
+        content: "Security requirements are very strict. We need to ensure compliance with banking regulations.",
+        authorId: "EMP-005",
+        authorName: "Linda Grey",
+        createdAt: "2024-02-28T00:00:00.000Z",
+        updatedAt: "2024-02-28T00:00:00.000Z"
+      }
+    ],
+    documents: [
+      {
+        id: "doc-2",
+        name: "Security Requirements.docx",
+        type: "doc",
+        url: "/documents/security-requirements.docx",
+        uploadedBy: "EMP-005",
+        uploadedAt: "2024-02-28T00:00:00.000Z",
+        size: 1536000
+      }
+    ],
+    tags: ["mobile", "banking", "security", "biometric"],
+    createdAt: "2024-02-15T10:00:00.000Z",
+    updatedAt: "2024-02-28T14:15:00.000Z"
+  },
+  {
+    id: "PROJ-003",
+    title: "AI-Powered Analytics Dashboard",
+    description: "An intelligent dashboard that provides real-time analytics and predictive insights using machine learning algorithms.",
+    status: "Frontend Dev",
+    priority: "medium",
+    backend:"Node.js",
+    platForm:"Web + Mobile",
+    startDate: "2024-02-01T00:00:00.000Z",
+    endDate: "2024-08-31T00:00:00.000Z",
+    clientName: "DataInsight Corp",
+    clientEmail: "dev@datainsight.com",
+    budget: 60000,
+    progress: 25,
+    team: [
+      {
+        id: "assign-7",
+        userId: "EMP-007",
+        userName: "Alex Turner",
+        userRole: "dev",
+        assignedAt: "2024-02-01T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-8",
+        userId: "EMP-008",
+        userName: "Rachel Green",
+        userRole: "pm",
+        assignedAt: "2024-02-01T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-9",
+        userId: "EMP-009",
+        userName: "Marcus Johnson",
+        userRole: "dev",
+        assignedAt: "2024-02-05T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-10",
+        userId: "EMP-010",
+        userName: "Sophie Chen",
+        userRole: "dev",
+        assignedAt: "2024-02-10T00:00:00.000Z",
+        status: "active"
+      },
+      {
+        id: "assign-11",
+        userId: "EMP-011",
+        userName: "Lucas Mendes",
+        userRole: "dev",
+        assignedAt: "2024-02-15T00:00:00.000Z",
+        status: "active"
+      }
+    ],
+    tasks: [
+      {
+        id: "TASK-006",
+        title: "Setup machine learning pipeline",
+        description: "Configure ML infrastructure and data processing pipeline",
+        status: "done",
+        priority: "high",
+        assigneeId: "EMP-007",
+        assigneeName: "Alex Turner",
+        estimatedHours: 48,
+        actualHours: 45,
+        dueDate: "2024-03-01T00:00:00.000Z",
+        createdAt: "2024-02-01T00:00:00.000Z",
+        updatedAt: "2024-02-28T00:00:00.000Z"
+      },
+      {
+        id: "TASK-007",
+        title: "Design data filters UI",
+        description: "Create interactive filters for data visualization and analysis",
+        status: "in-progress",
+        priority: "medium",
+        assigneeId: "EMP-011",
+        assigneeName: "Lucas Mendes",
+        estimatedHours: 40,
+        actualHours: 18,
+        dueDate: "2024-03-15T00:00:00.000Z",
+        createdAt: "2024-02-10T00:00:00.000Z",
+        updatedAt: "2024-02-08T00:00:00.000Z"
+      },
+      {
+        id: "TASK-008",
+        title: "Implement real-time data streaming",
+        description: "Create WebSocket connections for live data updates",
+        status: "todo",
+        priority: "high",
+        assigneeId: "EMP-009",
+        assigneeName: "Marcus Johnson",
+        estimatedHours: 56,
+        actualHours: 0,
+        dueDate: "2024-04-01T00:00:00.000Z",
+        createdAt: "2024-02-15T00:00:00.000Z",
+        updatedAt: "2024-02-15T00:00:00.000Z"
+      }
+    ],
+    reports: [
+      {
+        id: "REP-003",
+        title: "ML Pipeline Setup Report",
+        description: "Machine learning infrastructure setup completion report",
+        type: "weekly",
+        status: "approved",
+        submittedBy: "EMP-007",
+        submittedAt: "2024-02-28T00:00:00.000Z",
+        createdAt: "2024-02-28T00:00:00.000Z",
+        updatedAt: "2024-02-28T00:00:00.000Z"
+      }
+    ],
+    comments: [
+      {
+        id: "comment-3",
+        content: "ML pipeline is working great! Data processing is much faster now.",
+        authorId: "EMP-008",
+        authorName: "Rachel Green",
+        createdAt: "2024-02-28T00:00:00.000Z",
+        updatedAt: "2024-02-28T00:00:00.000Z"
+      }
+    ],
+    documents: [
+      {
+        id: "doc-3",
+        name: "ML Architecture.pdf",
+        type: "pdf",
+        url: "/documents/ml-architecture.pdf",
+        uploadedBy: "EMP-007",
+        uploadedAt: "2024-02-28T00:00:00.000Z",
+        size: 3145728
+      }
+    ],
+    tags: ["AI", "analytics", "dashboard", "machine-learning"],
+    createdAt: "2024-02-01T11:00:00.000Z",
+    updatedAt: "2024-02-28T15:45:00.000Z"
+  }
+];

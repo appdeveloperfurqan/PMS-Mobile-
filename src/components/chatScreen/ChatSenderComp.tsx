@@ -12,6 +12,7 @@ import { requestRecordingPermission } from '@/permissions/requestRecordingPermis
 import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { colors, hp, wp } from '@/theme';
 import { Pressable } from '@/core';
+import { InputCamera, InputPlus, Send } from '@/assets/svg';
 
 const MAX_TRANSLATE_Y = -120;
 
@@ -138,7 +139,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
         <>
             <View style={[styles.bottom]}>
                 <Pressable onPress={onPressAddIcon}>
-                    <VectorIcons name={iconLibName.Feather} iconName="plus-circle" size={wp(6)} color={colors.blue} />
+                    <InputPlus height={hp(3)} width={hp(3)} />
                 </Pressable>
                 <View
                     style={[styles.container1, { width: "72%", }]}
@@ -154,7 +155,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
                     />
 
                     <Pressable style={styles.sendBtn} onPress={() => handleSendMesssage()}>
-                        <VectorIcons name={iconLibName.Octicons} iconName="paper-airplane" size={wp(3.8)} color={colors.white} />
+                       <Send height={hp(2.5)} width={hp(2.5)} />
                     </Pressable>
 
                 </View>
@@ -174,7 +175,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
                         <VectorIcons name={iconLibName.Feather} iconName="mic" size={wp(5)} color={colors.blue} />
                     </TouchableOpacity>
 
-                <VectorIcons name={iconLibName.Feather} iconName="camera" size={wp(5)} color={colors.blue} />
+                    <InputCamera height={hp(3.2)} width={hp(3.2)} />
                 </View>
             </View>
             {

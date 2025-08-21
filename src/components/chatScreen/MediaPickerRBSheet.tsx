@@ -16,6 +16,7 @@ import { colors, hp, wp } from '@/theme';
 import { AppText, Scrollable } from '@/core';
 import { Variant } from '@/core/AppText';
 import Video from 'react-native-video';
+import { Send } from '@/assets/svg';
 
 export interface MediaItem {
     path?: string;
@@ -156,7 +157,7 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                             />
                         </View>
                         <Pressable style={styles.sendButton} onPress={() => handleSendData(message)}>
-                            <VectorIcons name={iconLibName.Octicons} iconName="paper-airplane" size={wp(3.8)} color={colors.white} />
+                            <Send height={hp(3)} width={hp(3)} />
                         </Pressable>
                     </View>
                 </Scrollable>

@@ -1,30 +1,36 @@
 import React, { memo } from "react"
-import { View, StyleSheet, ViewStyle } from "react-native"
+import { View, StyleSheet, ViewStyle, TextInput } from "react-native"
 import { AppInputField } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
-import { hp } from "@/theme"
+import { colors, hp, wp } from "@/theme"
+import { FilterIcon, SearchIcon } from "@/assets/svg"
+import globalStyles from "@/styles/globalStyles"
 
 
 interface AppSearchProps {
     search: string
     setSearch?: (text: string) => void
     style?: ViewStyle | ViewStyle[]
+    filter?: boolean
 }
 
-const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style }) => {
+const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, filter }) => {
     return (
         <View style={[styles.container, style]}>
-            <AppInputField
-                startIcon={<VectorIcons name={iconLibName.Feather} iconName="search" size={20} />}
-                style={styles.input}
-                inputStyle={{ marginHorizontal: 8 }}
-                value={search}
-                wrapperStyle={{height: hp(5.8)}}
-                placeholder="Search..."
-                onChangeText={text => setSearch && setSearch(text)}
+
+            <SearchIcon height={wp(5)} width={wp(5)} />
+            <TextInput
                 autoCapitalize="sentences"
-                placeholderTextColor="#666666"
+                placeholder="Search projects..."
+                style={styles.input}
+                placeholderTextColor={colors.grayOverlay}
+                onChangeText={text => setSearch && setSearch(text)}
+                value={search}
             />
+            {filter && <View style={globalStyles.flexRowGap}>
+                <View style={styles.divider} />
+                <FilterIcon height={wp(5)} width={wp(5)} />
+            </View>}
         </View>
     )
 }
@@ -35,8 +41,22 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: "row",
         alignItems: "center",
-    } as ViewStyle,
+        width: "100%",
+        height: hp(4.8),
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: colors.borderGray2,
+        borderRadius: 30,
+        paddingHorizontal: wp(2),
+        marginBottom: hp(1.5),
+        gap: wp(2),
+    },
     input: {
         flex: 1,
-    } as ViewStyle,
+    },
+    divider: {
+        height: hp(2.5),
+        width: 1.5,
+        backgroundColor: colors.borderGray,
+    },
 })

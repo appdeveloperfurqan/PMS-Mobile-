@@ -1,12 +1,100 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import React, { useState } from "react";
+import { View, FlatList, StyleSheet } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { colors, hp, wp } from "@/theme";
+import { mockProjects } from "@/utilities/dummyData";
+import AppWrapper from "@/core/AppWrapper";
+import globalStyles from "@/styles/globalStyles";
+import AppSearch from "@/components/AppSearch";
+import TabHeader from "@/components/TabHeader";
+import ProjectCard from "@/components/ProjectCard";
+import { AppText, Pressable, Scrollable } from "@/core";
+import { Variant } from "@/core/AppText";
+
+const FILTERS = ["Frontend", "Backend", "Planning", "Design"];
 
 const Projects = () => {
-  return (
-    <View>
-      <Text>Projects</Text>
-    </View>
-  )
-}
+  const navigation = useNavigation<any>();
+  const [search, setSearch] = useState("");
+  const [activeFilter, setActiveFilter] = useState("Frontend");
 
-export default Projects
+  const handlePressProject = (project: any) => {
+    console.log(`Pressed Project: ${project.id} - ${project.title}`);
+    // navigation.navigate("ProjectDetailScreen", { item: project });
+  };
+
+  return (
+    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+      <View style={globalStyles.container}>
+        {/* Header */}
+        <TabHeader
+          title="Projects"
+          onNotificationPress={() => console.log("Notification Pressed")}
+        />
+
+        {/* Search */}
+        <AppSearch search={search} setSearch={setSearch} filter />
+
+        {/* Scrollable Filters */}
+        <Scrollable horizontal containerStyle={styles.filterContainer}>
+          {FILTERS.map((filter) => {
+            const isActive = activeFilter === filter;
+            return (
+              <Pressable
+                key={filter}
+                onPress={() => setActiveFilter(filter)}
+                style={[
+                  styles.filterButton,
+                  isActive ? styles.filterButtonActive : styles.filterButtonInactive,
+                ]}
+              >
+                <AppText
+                  color={isActive ? colors.white : colors.black}
+                  variant={Variant.bodyMedium}
+                >
+                  {filter}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </Scrollable>
+
+        {/* Projects List */}
+        <FlatList
+          data={mockProjects}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ProjectCard project={item} onPress={handlePressProject} />
+          )}
+          showsVerticalScrollIndicator={false}
+        />
+      </View>
+    </AppWrapper>
+  );
+};
+
+export default Projects;
+
+// ---------- Styles ----------
+const styles = StyleSheet.create({
+  filterContainer: {
+    marginTop: hp(1),
+    marginBottom: hp(3.5),
+    gap: wp(2),
+  },
+  filterButton: {
+    paddingHorizontal: wp(4),
+    height: hp(3.6),
+    borderRadius: hp(2),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterButtonActive: {
+    backgroundColor: colors.primary,
+  },
+  filterButtonInactive: {
+    backgroundColor: colors.grayBg,
+    borderWidth: 1,
+    borderColor: colors.borderGray,
+  },
+});
