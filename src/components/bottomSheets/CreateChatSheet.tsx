@@ -14,6 +14,7 @@ interface FormValues {
   description: string;
   project?: string;
   chatType?: string;
+  role?: string;
 }
 
 interface CreateChatSheetProps {
@@ -99,6 +100,15 @@ const CreateChatSheet: React.FC<CreateChatSheetProps> = ({ onCLose }) => {
             name="chatType"
             label="Chat Type"
             placeholder="Chat Type"
+            rules={{ required: "Chat type is required" }}
+            error={errors.chatType?.message}
+          />
+          <FormField
+            type="dropdown"
+            control={control}
+            name="role"
+            label="Role"
+            placeholder="Role"
             rules={{ required: "Chat type is required" }}
             error={errors.chatType?.message}
           />

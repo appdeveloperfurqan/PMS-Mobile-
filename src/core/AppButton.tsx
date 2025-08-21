@@ -52,7 +52,7 @@ const AppButton: React.FC<AppButtonProps> = ({
         <AppText
           style={[
             styles.buttonLabel,
-            { color: isSecondary ? colors.secondary : colors.white },
+            { color: isSecondary ? colors.primary : colors.white },
             textStyle,
           ]}
         >
@@ -71,7 +71,7 @@ const AppButton: React.FC<AppButtonProps> = ({
         isSecondary
           ? {
               backgroundColor: colors.white,
-              borderColor: colors.secondary,
+              borderColor: colors.primary,
               borderWidth: 1,
             }
           : {

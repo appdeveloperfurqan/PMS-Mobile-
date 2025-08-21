@@ -6,7 +6,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { Variant } from "@/core/AppText";
 import { colors, wp, hp } from "@/theme";
 import { BarIcon, BellIcon } from "@/assets/svg";
-import { useNavigation } from "@react-navigation/native";
+import { DrawerActions, useNavigation } from "@react-navigation/native";
 import images from "@/assets/images";
 
 interface Props {
@@ -36,14 +36,14 @@ const TabHeader = ({ title = "Projects", onNotificationPress, home = false }: Pr
                 </AppText>
             </View>
 
-            <View style={globalStyles.flexRowGap}>
+            <View style={[globalStyles.flexRowGap, {gap: wp(4)}]}>
                 {/* Notifications */}
                 <Pressable onPress={onNotificationPress}>
                     <BellIcon height={wp(6)} width={wp(6)} />
                     <View style={styles.notificationDot} />
                 </Pressable>
                 {home &&
-                    <Pressable onPress={onNotificationPress}>
+                    <Pressable onPress={() => navigation.dispatch(DrawerActions.openDrawer())}>
                         <BarIcon height={wp(6)} width={wp(6)} />
                         
                     </Pressable>

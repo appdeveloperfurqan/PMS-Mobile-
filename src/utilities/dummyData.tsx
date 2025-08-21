@@ -598,3 +598,9 @@ export const mockProjects = [
     updatedAt: "2024-02-28T15:45:00.000Z"
   }
 ];
+export const projectsFIlter = [
+  { id: 1, title: 'All Priorities', value: 'aLL' },
+  { id: 2, title: 'High', value: 'high' },
+  { id: 3, title: 'Critical', value: 'critical' },
+  { id: 4, title: 'Medium', value: 'medium' }
+];

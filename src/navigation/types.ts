@@ -8,6 +8,7 @@ export type RootStackParamList = {
   [screenNames.AUTH_NAVIGATION]: undefined;
   [screenNames.MAIN_NAVIGATION]: undefined;
   [screenNames.Tab_NAVIGATION]: undefined;
+  [screenNames.DRAWER_NAVIGATION]: undefined;
   [screenNames.SIGN_IN]: undefined;
   [screenNames.FORGOT_PASSWORD]: undefined;
   [screenNames.CHANGE_PASSWORD]: undefined;
@@ -22,6 +23,12 @@ export type RootStackParamList = {
     chatItemId: string;
   };
   [screenNames.PROJECTS]: undefined;
+  
+  // Drawer Screens
+  [screenNames.ANALYTICS]: undefined;
+  [screenNames.CONTRACTS]: undefined;
+  [screenNames.SETTINGS]: undefined;
+  [screenNames.TEAM]: undefined;
   [screenNames.TASKS]: undefined;
   [screenNames.REPORTS]: undefined;
 

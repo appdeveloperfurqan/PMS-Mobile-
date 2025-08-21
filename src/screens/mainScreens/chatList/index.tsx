@@ -8,9 +8,8 @@ import ChatListItemActions from '@/components/chat/ChatListItemActions';
 import AppWrapper from '@/core/AppWrapper';
 import { RootStackParamList } from '@/navigation/types';
 import { colors, hp, wp } from '@/theme';
-import { RbSheetComponet } from '@/core';
-import CreateChatSheet from '@/components/bottomSheets/CreateChatSheet';
 import { screenNames } from '@/navigation/screenNames';
+import { styles } from './styles';
 
 
 interface ChatItem {
@@ -74,12 +73,6 @@ const ChatList: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: wp(2),
-        flex: 1,
-        backgroundColor: colors.grayBg,
-    },
-});
+
 
 export default ChatList;

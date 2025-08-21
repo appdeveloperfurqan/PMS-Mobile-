@@ -4,6 +4,7 @@ export const screenNames = {
   ROOT_NAVIGATION: 'root_navigation',
   AUTH_NAVIGATION: 'auth_navigation',
   MAIN_NAVIGATION: 'main_navigation',
+  DRAWER_NAVIGATION: 'drawer_navigation',
   Tab_NAVIGATION: 'tab_navigation',
   SIGN_IN: 'sign_in',
   FORGOT_PASSWORD: 'forgot_password',
@@ -13,10 +14,16 @@ export const screenNames = {
   HOME: 'home',
   CHAT: 'chat',
   PROJECTS: 'projects',
-  TASKS: 'tasks',
-  REPORTS: 'reports',
   PROFILE: 'profile',
 
+
+  // Drawer
+  ANALYTICS: 'analytics',
+  CONTRACTS: 'contracts',
+  SETTINGS: 'settings',
+  REPORTS : 'reports',
+  TASKS: 'tasks',
+  TEAM: 'team',
 
   // Main
   EDIT_PROFILE: 'edit_profile',

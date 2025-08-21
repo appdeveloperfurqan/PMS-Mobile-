@@ -33,7 +33,10 @@ import SearchIcon from './svg/search.svg'
 import FilterIcon from './svg/filterIcon.svg'
 import CalendarIcon from './svg/calendarIcon.svg'
 import BarIcon from './svg/barIcon.svg'
-
+import AnalyticsIcon from './svg/analyticsIcon.svg'
+import ContractIcon from './svg/contractIcon.svg'
+import SettingsIcon from './svg/settingsIcon.svg'
+import TeamIcon from './svg/teamIcon.svg'
 
 
 
@@ -72,4 +75,8 @@ export {
     FilterIcon,
     CalendarIcon,
     BarIcon,
+    AnalyticsIcon,
+    ContractIcon,
+    SettingsIcon,
+    TeamIcon
 }

@@ -1,6 +1,6 @@
 import React, { memo } from "react"
 import { View, StyleSheet, ViewStyle, TextInput } from "react-native"
-import { AppInputField } from "@/core"
+import { AppInputField, Pressable } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { colors, hp, wp } from "@/theme"
 import { FilterIcon, SearchIcon } from "@/assets/svg"
@@ -11,10 +11,10 @@ interface AppSearchProps {
     search: string
     setSearch?: (text: string) => void
     style?: ViewStyle | ViewStyle[]
-    filter?: boolean
+    onPressFilter?: () => void
 }
 
-const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, filter }) => {
+const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPressFilter }) => {
     return (
         <View style={[styles.container, style]}>
 
@@ -27,10 +27,13 @@ const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, filter 
                 onChangeText={text => setSearch && setSearch(text)}
                 value={search}
             />
-            {filter && <View style={globalStyles.flexRowGap}>
-                <View style={styles.divider} />
-                <FilterIcon height={wp(5)} width={wp(5)} />
-            </View>}
+            {onPressFilter &&
+                <View style={globalStyles.flexRowGap}>
+                    <View style={styles.divider} />
+                    <Pressable onPress={onPressFilter}>
+                        <FilterIcon height={wp(5)} width={wp(5)} />
+                    </Pressable>
+                </View>}
         </View>
     )
 }

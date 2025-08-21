@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
     KeyboardAvoidingView,
-    StyleSheet,
     View,
     Platform,
     FlatList,
@@ -16,13 +15,14 @@ import { AppText, RbSheetComponet } from '@/core';
 import ReplyCard from '@/components/chatScreen/ReplyCard';
 import ChatSenderComp from '@/components/chatScreen/ChatSenderComp';
 import AppWrapper from '@/core/AppWrapper';
-import { colors, getFontSize, hp, wp } from '@/theme';
+import { colors, hp, wp } from '@/theme';
 import globalStyles from '@/styles/globalStyles';
 import MessageInfo from '@/components/chatScreen/MessageInfo';
 import ChatActionSheet from '@/components/chatScreen/ChatActionSheet';
 import { DummyMessages, mediaOptions } from '@/utilities/dummyData';
 import { Variant } from '@/core/AppText';
 import RenderChatItem from '@/components/chatScreen/RenderChatItem';
+import { styles } from './styles';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -236,35 +236,5 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     );
 };
 
-const styles = StyleSheet.create({
-    chatContainer: {
-        flex: 1,
-        backgroundColor: colors.whiteFA,
-    },
-    messagesContainer: {
-        flex: 1,
-        paddingHorizontal: wp(2.2),
-    },
-    senderContainer: {
-
-    },
-    inputStyle: {
-        ...globalStyles.rowCenter,
-        width: wp(92),
-        alignSelf: 'center',
-        paddingRight: wp(1.2),
-        backgroundColor: colors.secondary,
-    },
-    bluredView: {
-        ...StyleSheet.absoluteFillObject,
-    },
-    leftAction: {
-        justifyContent: 'center',
-    },
-    actionText: {
-        fontSize: getFontSize(14),
-        color: colors.white,
-    },
-});
 
 export default ChatScreen;

@@ -4,13 +4,15 @@ import * as ui from '../screens'
 import { screenNames } from './screenNames'
 import TabNavigator from './TabNavigator'
 import { RootStackParamList } from './types'
+import DrawerNavigator from './DrawerNavigator'
 
 const Stack = createStackNavigator<RootStackParamList>();
 
 const MainNavigator = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name={screenNames.Tab_NAVIGATION} component={TabNavigator} />
+      <Stack.Screen name={screenNames.DRAWER_NAVIGATION} component={DrawerNavigator} />
+     
       <Stack.Screen name={screenNames.CHATSCREEN} component={ui.ChatScreen} />
 
     </Stack.Navigator>
