@@ -1,12 +1,12 @@
 import { CameraIcon, DocIcon, GalleryIcon } from "@/assets/svg"
 
 export const image1 = `https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?_gl=1*1sy15tb*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzc5MjAkajQ4JGwwJGgw`
-const image2 = `https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?_gl=1*1cfg8k3*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzc5OTAkajU0JGwwJGgw`
-const image3 = `https://images.pexels.com/photos/2169434/pexels-photo-2169434.jpeg?_gl=1*1899au1*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwMTAkajM0JGwwJGgw`
-const image4 = `https://images.pexels.com/photos/6762862/pexels-photo-6762862.jpeg?_gl=1*fxej0d*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwNTUkajUyJGwwJGgw`
-const image5 = `https://images.pexels.com/photos/5589950/pexels-photo-5589950.jpeg?_gl=1*1jh8b4r*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwODIkajI1JGwwJGgw`
-const image6 = `https://images.pexels.com/photos/27243650/pexels-photo-27243650.jpeg?_gl=1*e35b80*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgxMDMkajQkbDAkaDA.`
-const image7 = `https://images.pexels.com/photos/30720960/pexels-photo-30720960.jpeg?_gl=1*vig5m6*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgxMzIkajU5JGwwJGgw`
+export const image2 = `https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?_gl=1*1cfg8k3*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzc5OTAkajU0JGwwJGgw`
+export const image3 = `https://images.pexels.com/photos/2169434/pexels-photo-2169434.jpeg?_gl=1*1899au1*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwMTAkajM0JGwwJGgw`
+export const image4 = `https://images.pexels.com/photos/6762862/pexels-photo-6762862.jpeg?_gl=1*fxej0d*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwNTUkajUyJGwwJGgw`
+export const image5 = `https://images.pexels.com/photos/5589950/pexels-photo-5589950.jpeg?_gl=1*1jh8b4r*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgwODIkajI1JGwwJGgw`
+export const image6 = `https://images.pexels.com/photos/27243650/pexels-photo-27243650.jpeg?_gl=1*e35b80*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgxMDMkajQkbDAkaDA.`
+export const image7 = `https://images.pexels.com/photos/30720960/pexels-photo-30720960.jpeg?_gl=1*vig5m6*_ga*MTUyNjU3NTc0LjE3NTIwNDQ2NDM.*_ga_8JE65Q40S6*czE3NTUzMzc5MDgkbzQkZzEkdDE3NTUzMzgxMzIkajU5JGwwJGgw`
 
 
 export const chatListData = [
@@ -234,8 +234,8 @@ export const mockProjects = [
     title: "E-commerce Platform Development",
     description: "A comprehensive e-commerce platform with user management, product catalog, shopping cart, and payment integration.",
     status: "Design",
-    platForm:"Web",
-    backend:"Node.js",
+    platForm: "Web",
+    backend: "Node.js",
     priority: "high",
     startDate: "2024-01-15T00:00:00.000Z",
     endDate: "2024-06-30T00:00:00.000Z",
@@ -356,8 +356,8 @@ export const mockProjects = [
     title: "Mobile Banking App",
     description: "A secure mobile banking application with biometric authentication, transaction history, and fund transfer capabilities.",
     status: "planning",
-    platForm:"Mobile",
-    backend:"Django",
+    platForm: "Mobile",
+    backend: "Django",
     priority: "urgent",
     startDate: "2024-03-01T00:00:00.000Z",
     endDate: "2024-09-30T00:00:00.000Z",
@@ -465,8 +465,8 @@ export const mockProjects = [
     description: "An intelligent dashboard that provides real-time analytics and predictive insights using machine learning algorithms.",
     status: "Frontend Dev",
     priority: "medium",
-    backend:"Node.js",
-    platForm:"Web + Mobile",
+    backend: "Node.js",
+    platForm: "Web + Mobile",
     startDate: "2024-02-01T00:00:00.000Z",
     endDate: "2024-08-31T00:00:00.000Z",
     clientName: "DataInsight Corp",

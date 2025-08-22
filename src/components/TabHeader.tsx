@@ -5,7 +5,7 @@ import globalStyles from "@/styles/globalStyles";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { Variant } from "@/core/AppText";
 import { colors, wp, hp } from "@/theme";
-import { BarIcon, BellIcon } from "@/assets/svg";
+import { BarIcon, BellIcon, EditIconBlack } from "@/assets/svg";
 import { DrawerActions, useNavigation } from "@react-navigation/native";
 import images from "@/assets/images";
 
@@ -13,9 +13,11 @@ interface Props {
     title?: string;
     onNotificationPress?: () => void;
     home?: boolean;
+    backButton?: boolean;
+    editIcon?: boolean
 }
 
-const TabHeader = ({ title = "Projects", onNotificationPress, home = false }: Props) => {
+const TabHeader = ({ title = "Projects", onNotificationPress, home = false, backButton = false, editIcon = false }: Props) => {
     const navigation = useNavigation();
     return (
         <View
@@ -29,25 +31,37 @@ const TabHeader = ({ title = "Projects", onNotificationPress, home = false }: Pr
                 {home &&
                     <View >
                         <Image source={images.profilePlaceholder} style={{ height: 40, width: 40, borderRadius: 20 }} />
-                    </View> 
+                    </View>
+                }
+                {
+                    backButton &&
+                    <Pressable onPress={() => navigation.goBack()}>
+                        <VectorIcons name={iconLibName.Ionicons} iconName="chevron-back" size={wp(6)} color={colors.gray} />
+                    </Pressable>
                 }
                 <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
                     {title}
                 </AppText>
             </View>
 
-            <View style={[globalStyles.flexRowGap, {gap: wp(4)}]}>
+            <View style={[globalStyles.flexRowGap, { gap: wp(4) }]}>
                 {/* Notifications */}
-                <Pressable onPress={onNotificationPress}>
-                    <BellIcon height={wp(6)} width={wp(6)} />
-                    <View style={styles.notificationDot} />
-                </Pressable>
+                {editIcon ? <Pressable onPress={onNotificationPress}>
+                    
+                </Pressable> :
+
+                    <Pressable onPress={onNotificationPress}>
+                        <BellIcon height={wp(6)} width={wp(6)} />
+                        <View style={styles.notificationDot} />
+                    </Pressable>
+                }
                 {home &&
                     <Pressable onPress={() => navigation.dispatch(DrawerActions.openDrawer())}>
                         <BarIcon height={wp(6)} width={wp(6)} />
-                        
+
                     </Pressable>
                 }
+
             </View>
         </View>
     );

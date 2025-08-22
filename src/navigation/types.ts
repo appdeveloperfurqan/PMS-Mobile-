@@ -36,7 +36,7 @@ export type RootStackParamList = {
   // Main Screens
   [screenNames.EDIT_PROFILE]: undefined;
   [screenNames.RESET_PASSWORD]: undefined;
-  [screenNames.PRODUCT_DETAILSPAGE]: { productId: string };
+  [screenNames.PROJECT_DETAILS]: undefined;
   [screenNames.HELP_CENTER]: undefined;
   [screenNames.NOTIFICATION]: undefined;
   [screenNames.CHATSCREEN]: undefined;

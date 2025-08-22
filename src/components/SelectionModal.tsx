@@ -46,7 +46,7 @@ const SelectionModal: React.FC<SelectionModalProps> = ({
 
                         <AppText
                             color={colors.black}
-                            variant={Variant.bodyLargeBold}
+                            variant={Variant.subTitle}
                             style={styles.title}
                         >
                             {title}
@@ -68,7 +68,7 @@ const SelectionModal: React.FC<SelectionModalProps> = ({
                                 ]}
                                 onPress={() => onPress(option)}
                             >
-                                <AppText color={colors.black} style={styles.optionText}>
+                                <AppText variant={Variant.bodyMedium} color={colors.black} style={styles.optionText}>
                                     {option?.title}
                                 </AppText>
                                 <View
@@ -136,8 +136,8 @@ const styles = StyleSheet.create({
         width: "100%",
     },
     optionText: {
-        fontSize: getFontSize(16),
-        fontFamily: fonts.semiBold,
+        // fontSize: getFontSize(16),
+        // fontFamily: fonts.semiBold,
     },
     radioCircle: {
         height: hp(3),

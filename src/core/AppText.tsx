@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
   },
   regularFontSemiBold: {
-    fontSize: getFontSize(18),
+    fontSize: getFontSize(17),
     fontFamily: fonts.semiBold,
   },
   bodyLargeBold: {

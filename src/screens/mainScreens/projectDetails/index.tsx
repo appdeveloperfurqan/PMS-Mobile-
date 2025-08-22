@@ -12,81 +12,74 @@ import { AppText, Pressable, Scrollable } from "@/core";
 import { Variant } from "@/core/AppText";
 import { styles } from "./styles";
 import SelectionModal from "@/components/SelectionModal";
+import TabsView, { TabItem } from "@/components/TabsView";
+import OverViewTab from "@/components/projectDetails/OverViewTab";
+import TeamTab from "@/components/projectDetails/TeamTab";
+import TasksTab from "@/components/projectDetails/TasksTab";
+import ReportsTab from "@/components/projectDetails/ReportsTab";
+import DocumentTab from "@/components/projectDetails/DocumentTab";
 
 const FILTERS = ["Frontend", "Backend", "Planning", "Design"];
 
 const ProjectDetails = () => {
-  const navigation = useNavigation<any>();
-  const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState("Frontend");
-  const [showFilterModal, setShowFilterModal] = useState(false);
-  const [selectionType, setSelectionType] = useState({});
-  const handlePressProject = (project: any) => {
-    console.log(`Pressed Project: ${project.id} - ${project.title}`);
-    // navigation.navigate("ProjectDetailScreen", { item: project });
-  };
+    const navigation = useNavigation<any>();
+    const [search, setSearch] = useState("");
+    const [activeFilter, setActiveFilter] = useState("Frontend");
+    const [showFilterModal, setShowFilterModal] = useState(false);
+    const [selectionType, setSelectionType] = useState({});
+    const handlePressProject = (project: any) => {
+        console.log(`Pressed Project: ${project.id} - ${project.title}`);
+        // navigation.navigate("ProjectDetailScreen", { item: project });
+    };
+    const tabs: TabItem[] = [
+        {
+            key: "OverView",
+            title: "OverView",
+            component: () => <OverViewTab />,
+        },
+        {
+            key: "Team",
+            dots: true,
+            title: "Team",
+            component: () => <TeamTab />,
+        },
+        {
+            key: "Tasks",
+            dots: true,
+            title: "Tasks",
+            component: () => <TasksTab />,
+        },
+        {
+            key: "Reports",
+            dots: true,
+            title: "Reports",
+            component: () => <ReportsTab />,
+        },
+        {
+            key: "Document",
+            dots: true,
+            title: "Documents",
+            component: () => <DocumentTab />,
+        },
 
-  return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
-      <View style={globalStyles.container}>
-        {/* Header */}
-        <TabHeader
-          title="Projects"
-          onNotificationPress={() => console.log("Notification Pressed")}
-        />
+    ]
 
-        {/* Search */}
-        <AppSearch search={search} setSearch={setSearch} onPressFilter={() => setShowFilterModal(true)} />
+    return (
+        <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+            <View style={globalStyles.container}>
+                <TabHeader
+                    backButton
+                    editIcon
+                    title="Project Details"
+                    onNotificationPress={() => console.log("Notification Pressed")}
+                />
+                <TabsView width={92} tabs={tabs} scrollEnabled />
+            </View>
 
-        {/* Scrollable Filters */}
-        <Scrollable horizontal containerStyle={styles.filterContainer}>
-          {FILTERS.map((filter) => {
-            const isActive = activeFilter === filter;
-            return (
-              <Pressable
-                key={filter}
-                onPress={() => setActiveFilter(filter)}
-                style={[
-                  styles.filterButton,
-                  isActive ? styles.filterButtonActive : styles.filterButtonInactive,
-                ]}
-              >
-                <AppText
-                  color={isActive ? colors.white : colors.black}
-                  variant={Variant.bodyMedium}
-                >
-                  {filter}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </Scrollable>
-
-        {/* Projects List */}
-        <FlatList
-          data={mockProjects}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ProjectCard project={item} onPress={handlePressProject} />
-          )}
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
-      <SelectionModal
-        isVisible={showFilterModal}
-        title="Filter"
-        buttonText="Save"
-        onClose={() => setShowFilterModal(false)}
-        data={projectsFIlter}
-        onPressSave={() => { setSelectionType(activeFilter), setShowFilterModal(false) }}
-        selectedOption={activeFilter}
-        onPress={(option) => setActiveFilter(option)}
-      />
-    </AppWrapper>
-  );
+        </AppWrapper>
+    );
 };
 
 export default ProjectDetails;
 
-// ---------- Styles ----------
 

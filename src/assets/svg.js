@@ -29,6 +29,8 @@ import InputCamera from './svg/inputCamera.svg'
 import InputPlus from './svg/inputPlus.svg'
 import Send from './svg/send.svg'
 import BellIcon from './svg/notificationBell.svg'
+
+// Project Details
 import SearchIcon from './svg/search.svg'
 import FilterIcon from './svg/filterIcon.svg'
 import CalendarIcon from './svg/calendarIcon.svg'
@@ -37,7 +39,19 @@ import AnalyticsIcon from './svg/analyticsIcon.svg'
 import ContractIcon from './svg/contractIcon.svg'
 import SettingsIcon from './svg/settingsIcon.svg'
 import TeamIcon from './svg/teamIcon.svg'
-
+import EditIconBlack from './svg/editIconBlack.svg'
+import CheckGreen from './svg/checkGreen.svg'
+import CalendarWhite from './svg/claendarWhite.svg'
+import LaoderIcon from './svg/laoderIcon.svg'
+import UsersWhite from './svg/usersWhite.svg'
+import CalendarBlack from './svg/calendarBlack.svg'
+import CheckCurved from './svg/checkCurved.svg'
+import PasueCurved from './svg/pasueCurved.svg'
+import CalendarGray from './svg/calendarGray.svg'
+import SprintIcon from './svg/sprintIcon.svg'
+import ClockGray from './svg/clockGray.svg'
+import UserGray from './svg/userGray.svg'
+import CheckGray from './svg/checkGray.svg'
 
 
 export {
@@ -78,5 +92,18 @@ export {
     AnalyticsIcon,
     ContractIcon,
     SettingsIcon,
-    TeamIcon
+    TeamIcon,
+    EditIconBlack,
+    CheckGreen,
+    CalendarWhite,
+    CalendarBlack,
+    LaoderIcon,
+    UsersWhite,
+    CheckCurved,
+    PasueCurved,
+    CalendarGray,
+    SprintIcon,
+    ClockGray,
+    UserGray,
+    CheckGray,
 }

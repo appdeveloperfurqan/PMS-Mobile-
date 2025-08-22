@@ -155,6 +155,18 @@ const globalStyles = StyleSheet.create({
     paddingVertical: hp(2.5),
     gap: hp(2.8),
   },
+  progressBg: {
+    // marginTop: hp(0.5),
+    height: hp(0.8),
+    backgroundColor: colors.grayD8,
+    borderRadius: wp(2),
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    backgroundColor: colors.primary,
+    borderRadius: wp(2),
+  },
 });
 
 export default globalStyles;

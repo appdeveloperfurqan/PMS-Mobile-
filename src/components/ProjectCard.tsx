@@ -1,12 +1,14 @@
 import React from "react";
 import { StyleSheet, View, TouchableOpacity } from "react-native";
-import { AppText } from "@/core";
+import { AppText, Pressable } from "@/core";
 import { colors, wp, hp, getFontSize } from "@/theme";
 import { getStatusColor } from "@/utilities/helperFunctions";
 import globalStyles from "@/styles/globalStyles";
 import { CalendarIcon } from "@/assets/svg";
 import { Variant } from "@/core/AppText";
 import moment from "moment";
+import { useNavigation } from "@react-navigation/native";
+import { screenNames } from "@/navigation/screenNames";
 
 // ---------- Reusable Subcomponents ----------
 
@@ -24,12 +26,12 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
   const statusColor = getStatusColor(project.priority);
   const startDate = moment(project.startDate).format("MMM D, YYYY");
   const endDate = moment(project.endDate).format("MMM D, YYYY");
-
+  const navigation = useNavigation<any>();
   return (
-    <TouchableOpacity
+    <Pressable
       style={styles.card}
       activeOpacity={0.8}
-      onPress={() => onPress(project)}
+      onPress={() => navigation.navigate(screenNames.PROJECT_DETAILS, { project })}
     >
       {/* Header */}
       <View style={styles.rowBetween}>
@@ -78,13 +80,13 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
         <Tag label={project.status} borderColor={colors?.orange} />
         <Tag label={project.platForm} />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 export default ProjectCard;
 
-// ---------- Styles ----------
+
 
 const styles = StyleSheet.create({
   card: {

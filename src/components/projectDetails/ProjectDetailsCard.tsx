@@ -1,0 +1,62 @@
+import { View, Text, StyleSheet } from 'react-native'
+import React from 'react'
+import { colors, hp, wp } from '@/theme'
+import { AppText } from '@/core'
+import { Variant } from '@/core/AppText'
+import globalStyles from '@/styles/globalStyles'
+const cartSummary = [
+    { label: 'Platform', detail: 'web-mobile' },
+    { label: 'Backend', detail: 'Priority' },
+    { label: 'Phase', detail: 'frontend' },
+    { label: 'Priority', detail: 'high' },
+];
+const ProjectDetailsCard = () => {
+    return (
+        <View style={styles.cardContainer}>
+            <AppText color={colors.black} variant={Variant.regularFontBold}>
+                Project Details
+            </AppText>
+            {cartSummary.map((item, index) => (
+                <View
+                    key={index}
+                    style={[globalStyles.rowJustify, styles.summaryRow]}
+                >
+                    <AppText variant={Variant.body}>{item.label}</AppText>
+                    <AppText color={colors.textGray} variant={Variant.body}>{item.detail}</AppText>
+                </View>
+            ))}
+            <View style={styles.divider} />
+            <View style={[globalStyles.rowJustify, styles.summaryRow]}>
+                <AppText variant={Variant.body}>Success Rate</AppText>
+                <AppText color={colors.green} variant={Variant.body}>85%</AppText>
+            </View>
+            <View style={[globalStyles.rowJustify, styles.summaryRow]}>
+                <AppText variant={Variant.body}>Failure Rate</AppText>
+                <AppText color={colors.red} variant={Variant.body}>15%</AppText>
+            </View>
+        </View>
+    )
+}
+
+export default ProjectDetailsCard
+
+const styles = StyleSheet.create({
+    cardContainer: {
+        borderWidth: 1,
+        borderColor: colors.borderGray2,
+        borderRadius: wp(4),
+        marginTop: hp(2),
+        gap: hp(1),
+        padding: wp(3),
+    },
+    summaryRow: {
+        width: '100%',
+        marginTop: hp(0.2),
+    },
+     divider: {
+        height: 1,
+        backgroundColor: colors.borderGray2,
+        marginTop: hp(1.5),
+        marginBottom: hp(.5),
+    },
+})

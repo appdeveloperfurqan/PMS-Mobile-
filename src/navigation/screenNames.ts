@@ -28,10 +28,10 @@ export const screenNames = {
   // Main
   EDIT_PROFILE: 'edit_profile',
   RESET_PASSWORD: 'reset_password',
-  PRODUCT_DETAILSPAGE: 'product_detailspage',
   HELP_CENTER: 'help_center',
   NOTIFICATION: 'notification',
   CHATSCREEN: 'chatscreen',
+  PROJECT_DETAILS: 'projectDetails',
 } as const;
 
 

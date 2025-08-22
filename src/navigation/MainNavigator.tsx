@@ -14,6 +14,7 @@ const MainNavigator = () => {
       <Stack.Screen name={screenNames.DRAWER_NAVIGATION} component={DrawerNavigator} />
      
       <Stack.Screen name={screenNames.CHATSCREEN} component={ui.ChatScreen} />
+      <Stack.Screen name={screenNames.PROJECT_DETAILS} component={ui.ProjectDetails} />
 
     </Stack.Navigator>
   )
