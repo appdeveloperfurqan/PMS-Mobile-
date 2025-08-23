@@ -21,7 +21,7 @@ export const screenNames = {
   ANALYTICS: 'analytics',
   CONTRACTS: 'contracts',
   SETTINGS: 'settings',
-  REPORTS : 'reports',
+  REPORTS: 'reports',
   TASKS: 'tasks',
   TEAM: 'team',
 
@@ -32,6 +32,9 @@ export const screenNames = {
   NOTIFICATION: 'notification',
   CHATSCREEN: 'chatscreen',
   PROJECT_DETAILS: 'projectDetails',
+  ADD_PROJECT: 'addProject',
+  ADD_MEMBER: 'addMember',
+  TASK_MANAGEMENT: 'taskManagment',
 } as const;
 
 

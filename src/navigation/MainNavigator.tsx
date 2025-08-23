@@ -12,9 +12,12 @@ const MainNavigator = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name={screenNames.DRAWER_NAVIGATION} component={DrawerNavigator} />
-     
+
       <Stack.Screen name={screenNames.CHATSCREEN} component={ui.ChatScreen} />
       <Stack.Screen name={screenNames.PROJECT_DETAILS} component={ui.ProjectDetails} />
+      <Stack.Screen name={screenNames.ADD_PROJECT} component={ui.AddProject} />
+      <Stack.Screen name={screenNames.ADD_MEMBER} component={ui.AddMember} />
+    
 
     </Stack.Navigator>
   )

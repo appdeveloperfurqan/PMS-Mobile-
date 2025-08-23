@@ -9,6 +9,7 @@ import { Variant } from "@/core/AppText";
 import moment from "moment";
 import { useNavigation } from "@react-navigation/native";
 import { screenNames } from "@/navigation/screenNames";
+import TagCard from "./projectDetails/TagCard";
 
 // ---------- Reusable Subcomponents ----------
 
@@ -36,16 +37,7 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
       {/* Header */}
       <View style={styles.rowBetween}>
         <AppText style={styles.title}>{project.title}</AppText>
-        <View
-          style={[
-            styles.tag,
-            { backgroundColor: statusColor?.backgroundColor, borderWidth: 0 },
-          ]}
-        >
-          <AppText color={statusColor.color} variant="caption">
-            {project.priority.toUpperCase()}
-          </AppText>
-        </View>
+        <TagCard label={project.priority} borderColor={statusColor.color} bgColor={statusColor.backgroundColor} />
       </View>
 
       {/* Description */}
@@ -90,12 +82,12 @@ export default ProjectCard;
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
-    borderRadius: wp(3),
-    padding: wp(4),
-    marginBottom: hp(1.5),
     borderWidth: 1,
     borderColor: colors.borderGray,
+    borderRadius: wp(4),
+    // marginTop: hp(2),
+    gap: hp(1),
+    padding: wp(3),
   },
   rowBetween: {
     flexDirection: "row",

@@ -604,3 +604,17 @@ export const projectsFIlter = [
   { id: 3, title: 'Critical', value: 'critical' },
   { id: 4, title: 'Medium', value: 'medium' }
 ];
+
+export const projectStatus = [
+  { _id: 'allStatuses', name: 'All Statuses' },
+  { _id: 'frontend', name: 'Frontend' },
+  { _id: 'planning', name: 'Planning' },
+  { _id: 'backend', name: 'Backend' },
+  { _id: 'design', name: 'Design' },
+]
+export const prioritiesData = [
+  { _id: 'all', name: 'All Priorities' },
+  { _id: 'high', name: 'High' },
+  { _id: 'medium', name: 'Medium' },
+  { _id: 'low', name: 'Low' },
+] 

@@ -52,7 +52,11 @@ import SprintIcon from './svg/sprintIcon.svg'
 import ClockGray from './svg/clockGray.svg'
 import UserGray from './svg/userGray.svg'
 import CheckGray from './svg/checkGray.svg'
-
+import UploadIcon from './svg/uploadIcon.svg'
+import DocGray from './svg/docGray.svg'
+import DownloadCurved from './svg/downloadCurved.svg'
+import RedAlert from './svg/redAlert.svg'
+import AnalyticArrow from './svg/analyticArrow.svg'
 
 export {
     Home,
@@ -106,4 +110,9 @@ export {
     ClockGray,
     UserGray,
     CheckGray,
+    UploadIcon,
+    DocGray,
+    DownloadCurved,
+    RedAlert,
+    AnalyticArrow
 }

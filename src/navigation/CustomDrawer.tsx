@@ -10,6 +10,7 @@ import images from "@/assets/images";
 import { colors, hp, wp } from "@/theme";
 import { AnalyticsIcon, ContractIcon, Reports, SettingsIcon, Tasks, TeamIcon } from "@/assets/svg";
 import AppWrapper from "@/core/AppWrapper";
+import { screenNames } from "./screenNames";
 
 // ---------- Types ----------
 interface RootState {
@@ -92,7 +93,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         name={iconLibName.Ionicons}
                         iconName="chevron-forward"
                         size={20}
-                        color={colors.gray07}
+                        color={colors.gray}
                     />
                 </Pressable>
 
@@ -124,7 +125,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         iconName="star-circle-outline"
                         label="Tasks"
                         icon={<Tasks />}
-                        onPress={() => navigation.navigate("ReviewsScreen")}
+                        onPress={() => navigation.navigate(screenNames.TASK_MANAGEMENT)}
                     />
                     <CustomDrawerItem
                         library={iconLibName.FontAwesome}

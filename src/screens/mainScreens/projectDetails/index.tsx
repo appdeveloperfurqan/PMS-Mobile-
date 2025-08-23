@@ -18,6 +18,8 @@ import TeamTab from "@/components/projectDetails/TeamTab";
 import TasksTab from "@/components/projectDetails/TasksTab";
 import ReportsTab from "@/components/projectDetails/ReportsTab";
 import DocumentTab from "@/components/projectDetails/DocumentTab";
+import ChatTab from "@/components/projectDetails/ChatTab";
+import AiSummaryTab from "@/components/projectDetails/AiSummaryTab";
 
 const FILTERS = ["Frontend", "Backend", "Planning", "Design"];
 
@@ -60,6 +62,18 @@ const ProjectDetails = () => {
             dots: true,
             title: "Documents",
             component: () => <DocumentTab />,
+        },
+        {
+            key: "Chat",
+            dots: true,
+            title: "Chats",
+            component: () => <ChatTab />,
+        },
+        {
+            key: "AiSummary",
+            dots: true,
+            title: "AI Summary",
+            component: () => <AiSummaryTab />,
         },
 
     ]

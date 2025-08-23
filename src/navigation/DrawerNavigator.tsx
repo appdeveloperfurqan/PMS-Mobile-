@@ -41,11 +41,13 @@ const DrawerNavigator: React.FC = () => {
     return (
         <Drawer.Navigator
             backBehavior='history'
+            
             screenOptions={{
                 drawerStatusBarAnimation: 'fade',
                 headerShown: false,
                 drawerStyle: { width: "70%" },
                 drawerType: "front",
+                 drawerPosition: "right",
             }}
             drawerContent={(props: DrawerContentComponentProps) => (
                 <CustomDrawer {...props} />
@@ -58,6 +60,7 @@ const DrawerNavigator: React.FC = () => {
             <Drawer.Screen name={screenNames.CONTRACTS} component={ui.Contracts} />
             <Drawer.Screen name={screenNames.TASKS} component={ui.Tasks} />
             <Drawer.Screen name={screenNames.TEAM} component={ui.Team} />
+              <Stack.Screen name={screenNames.TASK_MANAGEMENT} component={ui.TaskManagment} />
         </Drawer.Navigator>
     );
 };

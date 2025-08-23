@@ -15,9 +15,10 @@ interface Props {
     home?: boolean;
     backButton?: boolean;
     editIcon?: boolean
+    notification?: boolean;
 }
 
-const TabHeader = ({ title = "Projects", onNotificationPress, home = false, backButton = false, editIcon = false }: Props) => {
+const TabHeader = ({ title = "Projects", onNotificationPress, home = false, backButton = false, editIcon = false, notification = true }: Props) => {
     const navigation = useNavigation();
     return (
         <View
@@ -46,14 +47,13 @@ const TabHeader = ({ title = "Projects", onNotificationPress, home = false, back
 
             <View style={[globalStyles.flexRowGap, { gap: wp(4) }]}>
                 {/* Notifications */}
-                {editIcon ? <Pressable onPress={onNotificationPress}>
-                    
-                </Pressable> :
+                {editIcon && <Pressable onPress={onNotificationPress}>
 
-                    <Pressable onPress={onNotificationPress}>
-                        <BellIcon height={wp(6)} width={wp(6)} />
-                        <View style={styles.notificationDot} />
-                    </Pressable>
+                </Pressable>}
+                {notification && <Pressable onPress={onNotificationPress}>
+                    <BellIcon height={wp(6)} width={wp(6)} />
+                    <View style={styles.notificationDot} />
+                </Pressable>
                 }
                 {home &&
                     <Pressable onPress={() => navigation.dispatch(DrawerActions.openDrawer())}>

@@ -111,12 +111,13 @@ const globalStyles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: hp(1.4),
+    borderRadius: hp(1),
     paddingHorizontal: wp(3),
-    backgroundColor: colors.white,
-    borderColor: colors.primary,
+    backgroundColor: colors.transparent,
+    borderColor: colors.borderGray,
     borderWidth: 1,
     justifyContent: 'space-between',
+    height: hp(6.2)
   },
   multilineWrapper: {
     flexDirection: 'row',
@@ -127,7 +128,7 @@ const globalStyles = StyleSheet.create({
     paddingVertical: hp(1),
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: colors.white
+    backgroundColor: colors.transparent
   },
   input: {
     flex: 1,

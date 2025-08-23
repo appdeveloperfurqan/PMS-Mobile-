@@ -40,4 +40,7 @@ export type RootStackParamList = {
   [screenNames.HELP_CENTER]: undefined;
   [screenNames.NOTIFICATION]: undefined;
   [screenNames.CHATSCREEN]: undefined;
+  [screenNames.ADD_PROJECT]: undefined;
+  [screenNames.ADD_MEMBER]: undefined;
+  [screenNames.TASK_MANAGEMENT]: undefined;
 };

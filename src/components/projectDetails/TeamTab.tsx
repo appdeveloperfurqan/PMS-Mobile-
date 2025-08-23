@@ -5,6 +5,8 @@ import { colors, wp, hp } from "@/theme";
 import { Variant } from "@/core/AppText";
 import images from "@/assets/images";
 import { image1, image4 } from "@/utilities/dummyData";
+import globalStyles from "@/styles/globalStyles";
+import TagCard from "./TagCard";
 
 const teamsData = [
   {
@@ -13,6 +15,7 @@ const teamsData = [
     designation: "Mobile App Developer",
     time: "full-day",
     days: 60,
+
   },
   {
     name: "Jane Smith",
@@ -20,6 +23,7 @@ const teamsData = [
     designation: "Frontend Lead",
     time: "full-day",
     days: 60,
+    tag: true
   },
   {
     name: "Michael Johnson",
@@ -46,9 +50,14 @@ const TeamTab = ({
             style={styles.image}
           />
           <View style={styles.textContainer}>
-            <AppText color={colors.black} variant={Variant.bodySemiBold}>
-              {item?.name}
-            </AppText>
+            <View style={globalStyles.flexRowGap}>
+              <AppText color={colors.black} variant={Variant.body}>
+                {item?.name}
+              </AppText>
+              {item?.tag &&
+                <TagCard label="Lead" bgColor={colors.lightBlue} textColor={colors.blue} />
+              }
+            </View>
             <AppText variant={Variant.caption} color={colors.textGray}>
               {item?.designation}
             </AppText>

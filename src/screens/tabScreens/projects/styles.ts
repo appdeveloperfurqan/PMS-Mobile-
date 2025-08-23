@@ -22,4 +22,23 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderGray,
   },
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: hp(1.5),
+
+  },
+  btnContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "27%",
+    height: hp(4.8),
+    borderWidth: 1,
+    borderColor: colors.borderGray2,
+    borderRadius: 8,
+    paddingHorizontal: wp(2),
+    marginBottom: hp(1.5),
+    gap: wp(2),
+  }
 });

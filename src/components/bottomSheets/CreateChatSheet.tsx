@@ -61,7 +61,7 @@ const CreateChatSheet: React.FC<CreateChatSheetProps> = ({ onCLose }) => {
               name={iconLibName.Feather}
               iconName="x"
               size={26}
-              color={colors.white}
+              color={colors.gray}
             />
           </Pressable>
         </View>

@@ -11,9 +11,12 @@ interface ProjectProgressProps {
     users?: boolean;
     calendar?: boolean
     check?: boolean
+    bar?: boolean
+    Icon?: React.ReactNode;
 }
 
-const ProjectProgress: React.FC<ProjectProgressProps> = ({ item, progress, users, calendar, check }) => {
+const ProjectProgress: React.FC<ProjectProgressProps> = ({ item, check, bar, Icon }) => {
+    console.log("ICONSADS", Icon)
     return (
         <View style={styles.container}>
             <View style={styles.innerBox}>
@@ -25,22 +28,13 @@ const ProjectProgress: React.FC<ProjectProgressProps> = ({ item, progress, users
                         </AppText>
                     </View>
                     <View style={[styles.iconCircle, { backgroundColor: check ? colors.bgGreen : colors.blue }]} >
-                        {
-                            progress ?
-                                <LaoderIcon height={wp(5)} width={wp(5)} /> :
-                                users ?
-                                    <UsersWhite height={wp(5)} width={wp(5)} /> :
-                                    calendar ?
-                                        <CalendarWhite height={wp(5)} width={wp(5)} /> :
-                                        check ?
-                                            <CheckGreen height={wp(5)} width={wp(5)} /> :
-                                            null
-                        }
+                        {check && <CheckGreen height={wp(5)} width={wp(5)} />  }
+                        {Icon && Icon}
                     </View>
                 </View>
                 {
-                    progress &&
-                    <View style={globalStyles.progressBg}>
+                    bar &&
+                    <View style={[globalStyles.progressBg, {marginTop: hp(.5)}]}>
                         <View style={[globalStyles.progressFill, { width: `${item?.progress || 65}%` }]} />
                     </View>
 
@@ -77,5 +71,5 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
-    
+
 });

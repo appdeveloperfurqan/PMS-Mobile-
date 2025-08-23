@@ -10,12 +10,12 @@ const cartSummary = [
     { label: 'Phase', detail: 'frontend' },
     { label: 'Priority', detail: 'high' },
 ];
-const ProjectDetailsCard = () => {
+const ProjectDetailsCard = ({ label, divider }: { label?: string, divider?: boolean }) => {
     return (
         <View style={styles.cardContainer}>
-            <AppText color={colors.black} variant={Variant.regularFontBold}>
+            {label && <AppText color={colors.black} variant={Variant.regularFontBold}>
                 Project Details
-            </AppText>
+            </AppText>}
             {cartSummary.map((item, index) => (
                 <View
                     key={index}
@@ -25,15 +25,17 @@ const ProjectDetailsCard = () => {
                     <AppText color={colors.textGray} variant={Variant.body}>{item.detail}</AppText>
                 </View>
             ))}
-            <View style={styles.divider} />
-            <View style={[globalStyles.rowJustify, styles.summaryRow]}>
-                <AppText variant={Variant.body}>Success Rate</AppText>
-                <AppText color={colors.green} variant={Variant.body}>85%</AppText>
-            </View>
-            <View style={[globalStyles.rowJustify, styles.summaryRow]}>
-                <AppText variant={Variant.body}>Failure Rate</AppText>
-                <AppText color={colors.red} variant={Variant.body}>15%</AppText>
-            </View>
+           {divider && <>
+                <View style={styles.divider} />
+                <View style={[globalStyles.rowJustify, styles.summaryRow]}>
+                    <AppText variant={Variant.body}>Success Rate</AppText>
+                    <AppText color={colors.green} variant={Variant.body}>85%</AppText>
+                </View>
+                <View style={[globalStyles.rowJustify, styles.summaryRow]}>
+                    <AppText variant={Variant.body}>Failure Rate</AppText>
+                    <AppText color={colors.red} variant={Variant.body}>15%</AppText>
+                </View>
+            </>}
         </View>
     )
 }
@@ -53,7 +55,7 @@ const styles = StyleSheet.create({
         width: '100%',
         marginTop: hp(0.2),
     },
-     divider: {
+    divider: {
         height: 1,
         backgroundColor: colors.borderGray2,
         marginTop: hp(1.5),

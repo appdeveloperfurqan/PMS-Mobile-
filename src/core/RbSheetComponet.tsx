@@ -43,7 +43,7 @@ const RbSheetComponentBase: ForwardRefRenderFunction<
 
       <RBSheet
         ref={ref}
-        // closeOnDragDown={true}
+        closeOnDragDown={true}
         closeOnPressMask={true}
         onOpen={() => setIsVisible(true)}
         onClose={onClose ?? (() => setIsVisible(false))}

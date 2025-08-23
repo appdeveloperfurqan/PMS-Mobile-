@@ -7,6 +7,7 @@ import ProjectProgress from "../ProjectProgress";
 import globalStyles from "@/styles/globalStyles";
 import ProjectTimeline from "./ProjectTimeline";
 import ProjectDetailsCard from "./ProjectDetailsCard";
+import { CalendarWhite, LaoderIcon, UsersWhite } from "@/assets/svg";
 
 // ---------- Main Card ----------
 const OverViewTab = ({
@@ -49,13 +50,13 @@ const OverViewTab = ({
 
       {/* Progress rows */}
       <View style={styles.rowBetween}>
-        <ProjectProgress progress item={project} />
-        <ProjectProgress item={project} users />
+        <ProjectProgress bar Icon={<LaoderIcon height={wp(5)} width={wp(5)} />} progress item={project} />
+        <ProjectProgress Icon={<UsersWhite height={wp(5)} width={wp(5)} />} item={project} users />
       </View>
 
       <View style={styles.rowBetween}>
         <ProjectProgress item={project} check />
-        <ProjectProgress item={project} calendar />
+        <ProjectProgress Icon={<CalendarWhite height={wp(5)} width={wp(5)} />} item={project} calendar />
       </View>
 
       {/* Requirements */}
@@ -74,7 +75,7 @@ const OverViewTab = ({
       </View>
 
       {/* Project Details (separate component) */}
-      <ProjectDetailsCard project={project} />
+      <ProjectDetailsCard label="Project Details" project={project} divider />
 
       {/* Project Dates */}
       <View style={styles.cardContainer}>

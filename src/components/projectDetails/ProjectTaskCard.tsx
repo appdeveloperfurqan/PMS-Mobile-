@@ -13,17 +13,8 @@ import {
     UserGray,
 } from "@/assets/svg";
 import TagCard from "./TagCard";
-
-// ---------- Subcomponents ---------- //
-
-const InfoRow = ({ icon: Icon, label }: { icon: React.FC<any>; label: string }) => (
-    <View style={styles.iconRow}>
-        <Icon height={wp(4)} width={wp(4)} />
-        <AppText color={colors.textGray} variant={Variant.smallCaption}>
-            {label}
-        </AppText>
-    </View>
-);
+import InfoRow from "../InfoRow";
+import ProgressBar from "../ProgressBar";
 
 const TagRow = ({ tags }: { tags: { label: string; bgColor: string; textColor: string }[] }) => (
     <View style={[globalStyles.flexRowGap, { gap: wp(1) }]}>
@@ -32,21 +23,6 @@ const TagRow = ({ tags }: { tags: { label: string; bgColor: string; textColor: s
         ))}
     </View>
 );
-
-const ProgressBar = ({ progress }: { progress: string | number }) => (
-    <>
-        <View style={[globalStyles.rowJustify, styles.summaryRow]}>
-            <AppText variant={Variant.caption}>Overall Progress</AppText>
-            <AppText color={colors.black} variant={Variant.caption}>
-                {progress}%
-            </AppText>
-        </View>
-        <View style={globalStyles.progressBg}>
-            <View style={[globalStyles.progressFill, { width: `${65}%` }]} />
-        </View>
-    </>
-);
-
 // ---------- Main Card ---------- //
 
 interface Task {

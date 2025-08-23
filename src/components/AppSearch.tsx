@@ -1,39 +1,48 @@
 import React, { memo } from "react"
 import { View, StyleSheet, ViewStyle, TextInput } from "react-native"
-import { AppInputField, Pressable } from "@/core"
+import { AppInputField, AppText, Pressable } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { colors, hp, wp } from "@/theme"
 import { FilterIcon, SearchIcon } from "@/assets/svg"
 import globalStyles from "@/styles/globalStyles"
+import { Variant } from "@/core/AppText"
 
 
 interface AppSearchProps {
     search: string
     setSearch?: (text: string) => void
     style?: ViewStyle | ViewStyle[]
-    onPressFilter?: () => void
+    onPressBtn?: () => void
+    label?: string
+
 }
 
-const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPressFilter }) => {
+const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style , onPressBtn, label}) => {
     return (
-        <View style={[styles.container, style]}>
+        <View style={globalStyles.flexRowGap}>
 
-            <SearchIcon height={wp(5)} width={wp(5)} />
-            <TextInput
-                autoCapitalize="sentences"
-                placeholder="Search projects..."
-                style={styles.input}
-                placeholderTextColor={colors.grayOverlay}
-                onChangeText={text => setSearch && setSearch(text)}
-                value={search}
-            />
-            {onPressFilter &&
-                <View style={globalStyles.flexRowGap}>
-                    <View style={styles.divider} />
-                    <Pressable onPress={onPressFilter}>
-                        <FilterIcon height={wp(5)} width={wp(5)} />
-                    </Pressable>
-                </View>}
+            <View style={[styles.container, style]}>
+
+                <SearchIcon height={wp(5)} width={wp(5)} />
+                <TextInput
+                    autoCapitalize="sentences"
+                    placeholder="Search projects..."
+                    style={styles.input}
+                    placeholderTextColor={colors.grayOverlay}
+                    onChangeText={text => setSearch && setSearch(text)}
+                    value={search}
+                />
+
+            </View>
+            <Pressable
+                onPress={onPressBtn}
+                style={styles.btnContainer}
+            >
+                <AppText color={colors.black} variant={Variant.body}>
+                   {label || "Filters"}
+                </AppText>
+                <FilterIcon height={wp(4)} width={wp(4)} />
+            </Pressable>
         </View>
     )
 }
@@ -44,12 +53,11 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: "row",
         alignItems: "center",
-        width: "100%",
+        width: "70%",
         height: hp(4.8),
-        backgroundColor: colors.white,
         borderWidth: 1,
         borderColor: colors.borderGray2,
-        borderRadius: 30,
+        borderRadius: 8,
         paddingHorizontal: wp(2),
         marginBottom: hp(1.5),
         gap: wp(2),
@@ -62,4 +70,17 @@ const styles = StyleSheet.create({
         width: 1.5,
         backgroundColor: colors.borderGray,
     },
+    btnContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "27%",
+        height: hp(4.8),
+        borderWidth: 1,
+        borderColor: colors.borderGray2,
+        borderRadius: 8,
+        paddingHorizontal: wp(2),
+        marginBottom: hp(1.5),
+        gap: wp(2),
+    }
 })
