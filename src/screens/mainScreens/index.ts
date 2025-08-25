@@ -3,9 +3,12 @@ import ChatScreen from "./chatScreen";
 import ProjectDetails from "./projectDetails";
 import AddProject from "./addProject";
 import AddMember from "./addMember";
-import TaskManagment from "./taskManagment";
+import TaskManagment from "../drawerScreens/taskManagment";
+import TaskDetail from "./taskDetail";
 
 
 
 
-export { Splash, ChatScreen, ProjectDetails, AddProject, AddMember, TaskManagment };
+
+
+export { Splash, ChatScreen, ProjectDetails, AddProject, AddMember, TaskManagment, TaskDetail };

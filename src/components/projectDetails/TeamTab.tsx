@@ -42,7 +42,7 @@ const TeamTab = ({
   onPress: (p: any) => void;
 }) => {
   const renderItem = ({ item }: any) => (
-    <Pressable onPress={() => onPress(item)}>
+    <Pressable onPress={() => onPress?.(item)}>
       <View style={styles.item}>
         <View style={styles.row}>
           <Image

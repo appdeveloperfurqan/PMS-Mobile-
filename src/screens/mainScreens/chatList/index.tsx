@@ -61,7 +61,7 @@ const ChatList: React.FC = () => {
         <AppWrapper>
             <View style={styles.container}>
                 <View style={{ marginTop: hp(1.5) }}>
-                    <AppSearch search={search} setSearch={setSearch} />
+                    <AppSearch search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
                 </View>
                 <FlatList
                     data={chatData}

@@ -14,10 +14,11 @@ interface AppSearchProps {
     style?: ViewStyle | ViewStyle[]
     onPressBtn?: () => void
     label?: string
+    button?: boolean
 
 }
 
-const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style , onPressBtn, label}) => {
+const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPressBtn, label, button = true }) => {
     return (
         <View style={globalStyles.flexRowGap}>
 
@@ -34,15 +35,15 @@ const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style , onPres
                 />
 
             </View>
-            <Pressable
+            {button && <Pressable
                 onPress={onPressBtn}
                 style={styles.btnContainer}
             >
                 <AppText color={colors.black} variant={Variant.body}>
-                   {label || "Filters"}
+                    {label || "Filters"}
                 </AppText>
                 <FilterIcon height={wp(4)} width={wp(4)} />
-            </Pressable>
+            </Pressable>}
         </View>
     )
 }

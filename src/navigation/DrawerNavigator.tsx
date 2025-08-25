@@ -23,9 +23,10 @@ type DrawerParamList = {
     [screenNames.REPORTS]: undefined;
     [screenNames.SETTINGS]: undefined;
     [screenNames.TEAM]: undefined;
-    [screenNames.TASKS]: undefined;
     [screenNames.CONTRACTS]: undefined;
     [screenNames.PROFILE]: undefined;
+    [screenNames.TASK_MANAGEMENT]: undefined;
+    [screenNames.TASK_DETAIL]: undefined;
 };
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -41,13 +42,13 @@ const DrawerNavigator: React.FC = () => {
     return (
         <Drawer.Navigator
             backBehavior='history'
-            
+
             screenOptions={{
                 drawerStatusBarAnimation: 'fade',
                 headerShown: false,
                 drawerStyle: { width: "70%" },
                 drawerType: "front",
-                 drawerPosition: "right",
+                drawerPosition: "right",
             }}
             drawerContent={(props: DrawerContentComponentProps) => (
                 <CustomDrawer {...props} />
@@ -58,9 +59,10 @@ const DrawerNavigator: React.FC = () => {
             <Drawer.Screen name={screenNames.REPORTS} component={ui.Reports} />
             <Drawer.Screen name={screenNames.SETTINGS} component={ui.Settings} />
             <Drawer.Screen name={screenNames.CONTRACTS} component={ui.Contracts} />
-            <Drawer.Screen name={screenNames.TASKS} component={ui.Tasks} />
+            <Drawer.Screen name={screenNames.TASK_DETAIL} component={ui.TaskDetail} />
             <Drawer.Screen name={screenNames.TEAM} component={ui.Team} />
-              <Stack.Screen name={screenNames.TASK_MANAGEMENT} component={ui.TaskManagment} />
+            <Stack.Screen name={screenNames.TASK_MANAGEMENT} component={ui.TaskManagment} />
+
         </Drawer.Navigator>
     );
 };

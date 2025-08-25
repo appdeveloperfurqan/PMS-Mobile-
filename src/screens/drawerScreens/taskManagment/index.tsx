@@ -42,6 +42,7 @@ const TaskManagment: React.FC = () => {
 
     const handlePressProject = (project: Project) => {
         console.log(`Pressed Project: ${project.id} - ${project.title}`);
+        navigation.navigate(screenNames.TASK_DETAIL);
         // navigation.navigate("ProjectDetailScreen", { id: project.id });
     };
 

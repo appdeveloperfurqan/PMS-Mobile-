@@ -157,7 +157,7 @@ const globalStyles = StyleSheet.create({
     gap: hp(2.8),
   },
   progressBg: {
-    // marginTop: hp(0.5),
+    marginTop: hp(0.5),
     height: hp(0.8),
     backgroundColor: colors.grayD8,
     borderRadius: wp(2),
