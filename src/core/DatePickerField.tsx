@@ -14,6 +14,7 @@ import AppText, { Variant } from '@/core/AppText';
 import { colors, hp, wp } from '@/theme';
 import globalStyles from '@/styles/globalStyles';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
+import { CalendarBlack } from '@/assets/svg';
 
 const MODES = {
   date: 'date',
@@ -30,6 +31,7 @@ interface DatePickerFieldProps {
   label?: string;
   placeholder?: string;
   error?: string;
+  wrapperStyle?: ViewStyle | ViewStyle[];
   style?: StyleProp<ViewStyle>;
   // Allow passing other DateTimePicker props
   [key: string]: any;
@@ -63,6 +65,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   placeholder = 'Select',
   error,
   style,
+  wrapperStyle,
   ...restProps
 }) => {
   const [showPicker, setShowPicker] = useState(false);
@@ -126,7 +129,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   const currentMode = Platform.OS === 'android' ? androidPhase : mode;
 
   return (
-    <View style={globalStyles.fieldsMarginBottom}>
+    <View style={[globalStyles.fieldsMarginBottom, wrapperStyle]}>
       {label && (
         <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
           {label}
@@ -146,7 +149,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
             shadowRadius: showPicker ? 5 : 0,
             shadowOffset: { width: 0, height: 0 },
             elevation: showPicker ? 3 : 0,
-            backgroundColor: colors.white,
+            backgroundColor: colors.transparent,
             height: hp(6.2),
           },
           style,
@@ -155,12 +158,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
         <AppText color={value ? colors.black : colors.black_3}>
           {displayValue}
         </AppText>
-        <VectorIcons
-          iconName="calendar-outline"
-          name={iconLibName.Ionicons}
-          size={wp(5)}
-          color={colors.black}
-        />
+        <CalendarBlack height={wp(5)} width={wp(5)} />
       </TouchableOpacity>
 
       {error && <AppText style={globalStyles.error}>{error}</AppText>}

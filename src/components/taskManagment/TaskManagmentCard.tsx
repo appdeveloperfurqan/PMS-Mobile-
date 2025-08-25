@@ -68,6 +68,7 @@ const TaskManagmentCard: React.FC<TaskManagmentCardProps> = ({ project, onPress 
             <View style={styles.rowBetween}>
                 <AppText style={styles.title}>{project.title}</AppText>
                 <TagCard label={project.priority} bgColor={statusColor.backgroundColor} />
+                <TagCard label={project?.status} bgColor={colors.bgGreen} textColor={colors.green}/>
             </View>
 
             {/* Description */}

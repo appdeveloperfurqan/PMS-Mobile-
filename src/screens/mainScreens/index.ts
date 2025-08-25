@@ -5,10 +5,21 @@ import AddProject from "./addProject";
 import AddMember from "./addMember";
 import TaskManagment from "../drawerScreens/taskManagment";
 import TaskDetail from "./taskDetail";
+import AddTask from "./addTask";
 
 
 
 
 
 
-export { Splash, ChatScreen, ProjectDetails, AddProject, AddMember, TaskManagment, TaskDetail };
+
+export {
+    Splash,
+    ChatScreen,
+    ProjectDetails,
+    AddProject,
+    AddMember,
+    TaskManagment,
+    TaskDetail,
+    AddTask
+};

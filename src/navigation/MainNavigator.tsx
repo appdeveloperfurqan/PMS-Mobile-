@@ -17,7 +17,9 @@ const MainNavigator = () => {
       <Stack.Screen name={screenNames.PROJECT_DETAILS} component={ui.ProjectDetails} />
       <Stack.Screen name={screenNames.ADD_PROJECT} component={ui.AddProject} />
       <Stack.Screen name={screenNames.ADD_MEMBER} component={ui.AddMember} />
-    
+      <Stack.Screen name={screenNames.TASK_MANAGEMENT} component={ui.TaskManagment} />
+      <Stack.Screen name={screenNames.TASK_DETAIL} component={ui.TaskDetail} />
+      <Stack.Screen name={screenNames.ADD_TASK} component={ui.AddTask} />
 
     </Stack.Navigator>
   )

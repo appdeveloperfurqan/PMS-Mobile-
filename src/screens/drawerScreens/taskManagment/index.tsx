@@ -2,22 +2,26 @@ import React, { useRef, useState } from "react";
 import { View, FlatList } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
-import { mockProjects, projectsFIlter } from "@/utilities/dummyData";
+import { mockProjects } from "@/utilities/dummyData";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import AppSearch from "@/components/AppSearch";
 import TabHeader from "@/components/TabHeader";
-import ProjectCard from "@/components/ProjectCard";
 import { AppText, Pressable, RbSheetComponet } from "@/core";
 import { Variant } from "@/core/AppText";
-import { styles } from "./styles";
-import SelectionModal from "@/components/SelectionModal";
 import ProjectProgress from "@/components/ProjectProgress";
-import { CalendarWhite, FilterIcon, LaoderIcon, UsersWhite } from "@/assets/svg";
+import { styles } from "./styles";
+import {
+    AiIcon,
+    CalendarWhite,
+    LaoderIcon,
+    UsersWhite,
+} from "@/assets/svg";
 import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
 import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
+import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
 
 // ✅ Types
 type RootStackParamList = {
@@ -35,31 +39,20 @@ type Project = {
 const TaskManagment: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const filterSheetRef = useRef<any>(null);
+    const generateAiSheet = useRef<any>(null);
 
     const [search, setSearch] = useState("");
-    const [activeFilter, setActiveFilter] = useState<string>("Frontend");
-    const [showFilterModal, setShowFilterModal] = useState(false);
 
     const handlePressProject = (project: Project) => {
         console.log(`Pressed Project: ${project.id} - ${project.title}`);
         navigation.navigate(screenNames.TASK_DETAIL);
-        // navigation.navigate("ProjectDetailScreen", { id: project.id });
-    };
-
-    const handleSaveFilter = () => {
-        console.log("Selected Filter:", activeFilter);
-        setShowFilterModal(false);
     };
 
     return (
         <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
             <View style={globalStyles.container}>
                 {/* Header */}
-                <TabHeader
-                    backButton
-                    notification={false}
-                    title="Task Management"
-                />
+                <TabHeader backButton notification={false} title="Task Management" />
 
                 {/* Progress cards */}
                 <View style={styles.rowBetween}>
@@ -74,6 +67,7 @@ const TaskManagment: React.FC = () => {
                         users
                     />
                 </View>
+
                 <View style={styles.rowBetween}>
                     <ProjectProgress item={{}} check />
                     <ProjectProgress
@@ -81,6 +75,22 @@ const TaskManagment: React.FC = () => {
                         item={{}}
                         calendar
                     />
+                </View>
+
+                {/* All Tasks + AI Generate */}
+                <View style={styles.rowBetween}>
+                    <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
+                        All Tasks
+                    </AppText>
+                    <Pressable
+                        onPress={() => generateAiSheet.current.open()}
+                        style={styles.aiGenerateButton}
+                    >
+                        <AiIcon height={wp(4)} width={wp(4)} />
+                        <AppText color={colors.primary} variant={Variant.smallCaption}>
+                            AI Generate
+                        </AppText>
+                    </Pressable>
                 </View>
 
                 {/* Search + Filters */}
@@ -99,16 +109,21 @@ const TaskManagment: React.FC = () => {
                         <TaskManagmentCard project={item} onPress={handlePressProject} />
                     )}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
+                    contentContainerStyle={styles.listContainer}
                 />
 
                 {/* Floating Add Button */}
-                <AddButton onPress={() => {}} />
+                <AddButton
+                    onPress={() => navigation.navigate(screenNames.ADD_TASK)}
+                />
             </View>
 
-            {/* Bottom Sheet */}
-            <RbSheetComponet ref={filterSheetRef} height={hp(38)}>
+            {/* Bottom Sheets */}
+            <RbSheetComponet ref={filterSheetRef} height={hp(52)}>
                 <FilterSheet />
+            </RbSheetComponet>
+            <RbSheetComponet ref={generateAiSheet} height={hp(38)}>
+                <GenerateAiSheet />
             </RbSheetComponet>
         </AppWrapper>
     );

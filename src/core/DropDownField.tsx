@@ -42,6 +42,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
   placeholder = 'Select',
   label,
   height,
+  wrapperStyle,
 }) => {
   const bottomSheetRef = useRef<any>(null);
   const [focused, setFocused] = useState(false);
@@ -62,7 +63,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
   };
 
   return (
-    <View style={globalStyles.fieldsMarginBottom}>
+    <View style={[globalStyles.fieldsMarginBottom, wrapperStyle]}>
       {label && (
         <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
           {label}

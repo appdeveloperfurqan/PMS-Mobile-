@@ -20,7 +20,7 @@ interface FormFieldProps<T extends FieldValues> {
   name: keyof T;
   rules?: RegisterOptions;
   type?: FieldType;
-  [key: string]: any; // for extra props like label, allowMultiple, etc.
+  [key: string]: any;
 }
 
 const FormField = <T extends FieldValues>({

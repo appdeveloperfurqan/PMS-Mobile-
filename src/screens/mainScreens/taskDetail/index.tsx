@@ -11,6 +11,7 @@ import { CalendarGray, CheckGray, CheckGreen, ClockGray, DelBlack, EditBlack, Sp
 import TagCard from "@/components/projectDetails/TagCard";
 import InfoRow from "@/components/InfoRow";
 import ProgressBar from "@/components/ProgressBar";
+import { styles } from "./styles";
 
 const TaskDetail = () => {
   const navigation = useNavigation<any>();
@@ -98,24 +99,5 @@ const TaskDetail = () => {
     </AppWrapper>
   );
 };
-
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderRadius: 8,
-  },
-  taskTitle: {
-    marginTop: 10,
-    marginBottom: 5,
-  },
-  descriptionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: wp(2),
-    marginVertical: hp(0.5),
-  },
-});
 
 export default TaskDetail;

@@ -58,11 +58,14 @@ import DownloadCurved from './svg/downloadCurved.svg'
 import RedAlert from './svg/redAlert.svg'
 import AnalyticArrow from './svg/analyticArrow.svg'
 import EditBlack from './svg/editIconBlack.svg'
+// Tasks
+import DelIcon from './svg/delIcon.svg'
 import DelBlack from './svg/delBlack.svg'
+import AiIcon from './svg/aiIcon.svg'
 export {
     Home,
     HomeFocus,
-    Chat,   
+    Chat,
     ChatFocus,
     Projects,
     ProjectsFocus,
@@ -117,5 +120,7 @@ export {
     RedAlert,
     AnalyticArrow,
     EditBlack,
-    DelBlack
+    DelIcon,
+    DelBlack,
+    AiIcon
 }
