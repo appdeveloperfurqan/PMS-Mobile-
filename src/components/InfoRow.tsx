@@ -9,13 +9,14 @@ import { Variant } from "@/core/AppText";
 type InfoRowProps = {
   icon: React.FC<any>;
   label: string;
+  textStyle?: object;
 };
 
-const InfoRow: React.FC<InfoRowProps> = ({ icon: Icon, label }) => {
+const InfoRow: React.FC<InfoRowProps> = ({ icon: Icon, label, textStyle }) => {
   return (
     <View style={styles.iconRow}>
       <Icon height={wp(4)} width={wp(4)} />
-      <AppText color={colors.textGray} variant={Variant.smallCaption}>
+      <AppText style={textStyle} color={colors.textGray} variant={Variant.smallCaption}>
         {label}
       </AppText>
     </View>

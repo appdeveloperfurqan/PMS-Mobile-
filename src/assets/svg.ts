@@ -62,6 +62,13 @@ import EditBlack from './svg/editIconBlack.svg'
 import DelIcon from './svg/delIcon.svg'
 import DelBlack from './svg/delBlack.svg'
 import AiIcon from './svg/aiIcon.svg'
+import CallIcon from './svg/callIcon.svg'
+import eyeIcon from './svg/eyeIcon.svg'
+import TagIcon from './svg/tagIcon.svg'
+import PauseIcon from './svg/pauseIcon.svg'
+import CrossIcon from './svg/crossIcon.svg'
+
+
 export {
     Home,
     HomeFocus,
@@ -122,5 +129,10 @@ export {
     EditBlack,
     DelIcon,
     DelBlack,
-    AiIcon
+    AiIcon,
+    CallIcon,
+    eyeIcon,
+    TagIcon,
+    PauseIcon,
+    CrossIcon
 }

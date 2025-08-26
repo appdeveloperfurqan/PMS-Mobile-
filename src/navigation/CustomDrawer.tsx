@@ -102,7 +102,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                     <CustomDrawerItem
                         label="Team"
                         icon={<TeamIcon />}
-                        onPress={() => navigation.navigate("RequestHistory")}
+                        onPress={() => navigation.navigate(screenNames.TEAM)}
                     />
 
 
@@ -118,7 +118,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         iconName="shield-check-outline"
                         label="Reports"
                         icon={<Reports />}
-                        onPress={() => navigation.navigate("Safety")}
+                        onPress={() => navigation.navigate(screenNames.REPORTS)}
                     />
                     <CustomDrawerItem
                         library={iconLibName.MaterialCommunityIcons}

@@ -20,6 +20,8 @@ const MainNavigator = () => {
       <Stack.Screen name={screenNames.TASK_MANAGEMENT} component={ui.TaskManagment} />
       <Stack.Screen name={screenNames.TASK_DETAIL} component={ui.TaskDetail} />
       <Stack.Screen name={screenNames.ADD_TASK} component={ui.AddTask} />
+      <Stack.Screen name={screenNames.ADD_TEAM_MEMBER} component={ui.AddTeamMember} />
+      <Stack.Screen name={screenNames.REPORT_DETAIL} component={ui.ReportDetail} />
 
     </Stack.Navigator>
   )

@@ -37,6 +37,8 @@ export const screenNames = {
   ADD_MEMBER: 'addMember',
   TASK_DETAIL: 'taskDetail',
   ADD_TASK: 'addTask',
+  ADD_TEAM_MEMBER: 'addTeamMember',
+  REPORT_DETAIL: 'reportDetail',
 } as const;
 
 

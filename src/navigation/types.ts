@@ -45,4 +45,6 @@ export type RootStackParamList = {
   [screenNames.TASK_MANAGEMENT]: undefined;
   [screenNames.TASK_DETAIL]: { id: string; title: string };
   [screenNames.ADD_TASK]: undefined;
+  [screenNames.ADD_TEAM_MEMBER]: undefined;
+  [screenNames.REPORT_DETAIL]: { id: string; title: string };
 };

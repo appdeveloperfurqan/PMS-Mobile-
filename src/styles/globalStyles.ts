@@ -168,6 +168,29 @@ const globalStyles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: wp(2),
   },
+  avatarContainer: {
+    width: hp(10),
+    height: hp(10),
+
+    borderRadius: hp(5),
+    backgroundColor: colors.borderGray,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editIconContainer: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: colors.primary,
+    padding: hp(0.7),
+    borderRadius: hp(4),
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.borderGray2,
+    marginTop: hp(1.5),
+    marginBottom: hp(0.5),
+  },
 });
 
 export default globalStyles;

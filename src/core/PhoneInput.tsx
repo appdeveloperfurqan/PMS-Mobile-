@@ -39,7 +39,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
           styles.container,
           {
             borderColor: isFocused ? colors.primary : colors.black01,
-            borderWidth: 1.5,
+            borderWidth: 1,
             shadowColor: isFocused ? colors.primary : 'transparent',
             shadowOpacity: isFocused ? 0.4 : 0,
             shadowRadius: isFocused ? 5 : 0,
@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   container: {
     ...globalStyles.flexRow,
     gap: wp(2),
-    backgroundColor: colors.white,
-    borderRadius: hp(1.4),
+    backgroundColor: colors.transparent,
+    borderRadius: hp(1),
     height: hp(6.2),
     paddingHorizontal: wp(4),
     alignItems: 'center',

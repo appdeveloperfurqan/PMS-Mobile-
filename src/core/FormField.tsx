@@ -12,8 +12,14 @@ import AppInputField from './AppInputField';
 import DropDownField from './DropDownField';
 import DatePickerField from './DatePickerField';
 import PhoneInput from './PhoneInput';
+import { View } from 'react-native';
+import globalStyles from '@/styles/globalStyles';
+import { hp } from '@/theme';
+import { EditIcon, User } from '@/assets/svg';
+import Pressable from './Pressable';
+import UploadImage from '@/components/UploadImage';
 
-type FieldType = 'textInput' | 'dropdown' | 'datePicker' | 'phone' | 'uploadImage';
+type FieldType = 'textInput' | 'profileImage' | 'dropdown' | 'datePicker' | 'phone' | 'uploadImage';
 
 interface FormFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -30,6 +36,7 @@ const FormField = <T extends FieldValues>({
   type = 'textInput',
   ...restProps
 }: FormFieldProps<T>): ReactElement => {
+
   return (
     <Controller
       control={control}
@@ -52,6 +59,21 @@ const FormField = <T extends FieldValues>({
                 onChangeText={onChange}
                 error={error?.message}
                 {...restProps}
+              />
+            );
+          case 'profileImage':
+            return (
+              // <Pressable style={globalStyles.avatarContainer}>
+              //   <User height={hp(6)} width={hp(6)} />
+              //   <View style={globalStyles.editIconContainer}>
+              //     <EditIcon height={hp(2)} width={hp(2)} />
+              //   </View>
+              // </Pressable>
+               <UploadImage
+                value={value}
+                onChange={onChange}
+                label={restProps.label}
+                error={error?.message}
               />
             );
           case 'dropdown':

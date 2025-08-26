@@ -6,12 +6,8 @@ import AddMember from "./addMember";
 import TaskManagment from "../drawerScreens/taskManagment";
 import TaskDetail from "./taskDetail";
 import AddTask from "./addTask";
-
-
-
-
-
-
+import AddTeamMember from "./addTeamMember";
+import ReportDetail from "./reportDetails";
 
 export {
     Splash,
@@ -21,5 +17,7 @@ export {
     AddMember,
     TaskManagment,
     TaskDetail,
-    AddTask
+    AddTask,
+    AddTeamMember,
+    ReportDetail
 };

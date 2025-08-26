@@ -21,7 +21,7 @@ const TagCard: React.FC<TagCardProps> = ({ label, borderColor, bgColor, style, t
                 style,
             ]}
         >
-            <AppText color={textColor ?? colors.black} variant={Variant.captionMedium}>
+            <AppText color={textColor ?? colors.black} variant={Variant.caption}>
                 {label}
             </AppText>
         </View>
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     tag: {
         paddingHorizontal: wp(2.5),
         paddingVertical: hp(0.4),
-        borderRadius: wp(2),
+        borderRadius: wp(1.5),
         marginRight: wp(1.5),
         marginBottom: hp(0.8),
         borderWidth: 1,
