@@ -1,35 +1,24 @@
-import { colors, hp } from "@/theme";
-import { add } from "lodash";
 import { StyleSheet } from "react-native";
+import { colors, hp } from "@/theme";
 
 export const styles = StyleSheet.create({
-    form: {
-        marginTop: hp(1),
-    },
-    footer: {
-        // marginTop: hp(1),
-        marginBottom: hp(4),
-        alignItems: "center",
-
-    },
-    button: {
-        marginTop: hp(2),
-        width: "100%",
-    },
-    skillTag: {
-        padding: hp(0.6),
-        borderRadius: hp(0.8),
-        borderColor: colors.borderGray,
-        borderWidth: 1,
-        marginRight: hp(0.5),
-        marginBottom: hp(0.5),
-    },
-    addButton: {
-        height: hp(6),
-        width: hp(6),
-        borderRadius: hp(1),
-        backgroundColor: colors.blue,
-        alignItems: "center",
-        justifyContent: "center",
-    }
-})
+  sectionContainer: {
+    marginBottom: hp(2),
+  },
+  sectionTitle: {
+    marginTop: hp(1),
+  },
+  sectionDescription: {
+    marginTop: hp(1),
+  },
+  featureRow: {
+    alignItems: "center",
+    marginTop: hp(0.4),
+  },
+  bulletPoint: {
+    height: hp(0.7),
+    width: hp(0.7),
+    backgroundColor: colors.textGray,
+    borderRadius: hp(0.5),
+  },
+});

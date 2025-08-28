@@ -617,4 +617,129 @@ export const prioritiesData = [
   { _id: 'high', name: 'High' },
   { _id: 'medium', name: 'Medium' },
   { _id: 'low', name: 'Low' },
-] 
+]
+
+
+
+export const termsData = [
+  {
+    id: 1,
+    title: "Acceptance of Terms",
+    description:
+      "By accessing and using this application, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.",
+  },
+  {
+    id: 2,
+    title: "Use License",
+    description:
+      "Permission is granted to temporarily download one copy of the materials on our application for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:",
+    features: [
+      "modify or copy the materials",
+      "use the materials for any commercial purpose",
+      "attempt to reverse engineer or create derivative works of the materials",
+      "remove any copyright or other proprietary notations",
+    ],
+  },
+  {
+    id: 3,
+    title: "User Accounts",
+    description:
+      "When you create an account with us, you must provide information that is accurate, complete, and current at all times. You are responsible for safeguarding the password and for all activities that occur under your account.",
+  },
+  {
+    id: 4,
+    title: "Privacy Policy",
+    description:
+      "Your privacy is important to us. Please review our Privacy Policy, which also governs your use of the service, to understand our practices.",
+  },
+  {
+    id: 5,
+    title: "Prohibited Uses",
+    description:
+      "You may not use our service for any unlawful purpose or to solicit others to perform unlawful acts, violate any international, federal, provincial, or state regulations, rules, laws, or local ordinances.",
+  },
+  {
+    id: 6,
+    title: "Content",
+    description:
+      "Our service allows you to post, link, store, share and otherwise make available certain information, text, graphics, videos, or other material. You are responsible for the content that you post to the service.",
+  },
+  {
+    id: 7,
+    title: "Termination",
+    description:
+      "We may terminate or suspend your account and bar access to the service immediately, without prior notice or liability, under our sole discretion, for any reason whatsoever.",
+  },
+  {
+    id: 8,
+    title: "Contact Information",
+    description:
+      "If you have any questions about these Terms and Conditions, please contact us at legal@ourapp.com",
+  },
+];
+export const privacyPolicyData = [
+  {
+    id: 1,
+    title: "Information We Collect",
+    description:
+      "We may collect the following types of information:",
+    features: [
+      "Account Information: Name, email address, phone number, company/organization details.",
+      "Project Data: Tasks, documents, messages, and files shared within the PMS app.",
+      "Usage Information: Device details, app activity, and login sessions.",
+      "Optional Data: Profile photo or additional details you choose to provide.",
+    ],
+  },
+  {
+    id: 2,
+    title: "How We Use Your Information",
+    description:
+      "Your data may be used for the following purposes:",
+    features: [
+      "To manage your account and enable project collaboration.",
+      "To provide notifications and updates about tasks, deadlines, and projects.",
+      "To ensure system security and prevent unauthorized access.",
+      "To improve app performance and user experience.",
+    ],
+  },
+  {
+    id: 3,
+    title: "Sharing & Disclosure",
+    features: [
+      "We do not sell or trade your personal information.",
+      "Data may be shared only with trusted third-party services (cloud storage, analytics, communication tools) that help us operate the PMS.",
+      "We may disclose data when legally required by government authorities or court orders.",
+    ],
+  },
+  {
+    id: 4,
+    title: " Data Security",
+    features: [
+      "We use encryption, secure servers, and access control to protect your data.",
+      "Only authorized personnel can access sensitive project information.",
+      "While we strive to protect your data, no digital system is 100% secure.",
+    ],
+  },
+  {
+    id: 5,
+    title: "Your Rights",
+    description: "You have the right to:",
+    features: [
+      "Access, update, or delete your personal data.",
+      "Request copies of your stored information.",
+      "Opt out of non-essential emails or notifications.",
+    ],
+  },
+  {
+    id: 6,
+    title: "Policy Updates",
+    description:
+      `We may update this Privacy Policy from time to time. Any updates will be posted in the app with a new "Last Updated" date.`,
+  },
+  {
+    id: 7,
+    title: "Contact",
+    description:
+      `If you have questions about this Privacy Policy or how your data is handled, please contact us:  📧 support@fabtechsol.com 🌐 www.fabtechsol.com`,
+  },
+];

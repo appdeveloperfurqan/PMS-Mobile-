@@ -1,121 +1,109 @@
 import React, { useState } from "react";
-import { View, TouchableOpacity } from "react-native";
+import { View } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { useForm, SubmitHandler } from "react-hook-form";
 
-import { colors, hp } from "@/theme";
+import { colors } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
 import { styles } from "./styles";
-import { screenNames } from "@/navigation/screenNames";
-
 import AppWrapper from "@/core/AppWrapper";
-import {
-  AppButton,
-  AppInputField,
-  AppText,
-  FormField,
-  Pressable,
-  Scrollable,
-} from "@/core";
+import { AppButton, AppText, Scrollable } from "@/core";
 import { Variant } from "@/core/AppText";
 import TabHeader from "@/components/TabHeader";
-import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { EditIcon, User } from "@/assets/svg";
-
-interface FormValues {
-  prfileImage: { path: string } | null;
-  fullName: string;
-  email: string;
-  confirmPassword: string;
-  phoneNumber: string;
-  joinDate: string;
-  bioNotes: string;
-  role: string;
-  department: string;
-  positionTitle: string;
-  experienceLevel: string;
-  yearsOfExperience: string;
-  reportingManager: string;
-  techStack: string[];
-}
+import ToggleSwitch from "toggle-switch-react-native";
 
 type RootStackParamList = {
-  AddProject: undefined;
   ProjectDetailScreen: { id: string };
 };
 
+interface NotificationItem {
+  id: number;
+  title: string;
+  value: boolean;
+}
+
+interface NotificationSettingsData {
+  push: NotificationItem[];
+  email: NotificationItem[];
+  sms: NotificationItem[];
+}
+
 const NotificationSettings: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const [customSkill, setCustomSkill] = useState("");
 
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    watch,
-    formState: { errors },
-  } = useForm<FormValues>({
-    defaultValues: {
-      prfileImage: null,
-      fullName: "",
-      email: "",
-      confirmPassword: "",
-      phoneNumber: "",
-      joinDate: "",
-      bioNotes: "",
-      role: "",
-      department: "",
-      positionTitle: "",
-      experienceLevel: "",
-      yearsOfExperience: "",
-      reportingManager: "",
-      techStack: [],
-    },
+  const { handleSubmit } = useForm();
+
+  const [notificationData, setNotificationData] = useState<NotificationSettingsData>({
+    push: [
+      { id: 1, title: "Push Notifications", value: false },
+      { id: 2, title: "Messages", value: true },
+      { id: 3, title: "Reminders", value: true },
+    ],
+    email: [
+      { id: 4, title: "Weekly Summary", value: false },
+      { id: 5, title: "Important Updates", value: true },
+      { id: 6, title: "Marketing Emails", value: true },
+    ],
+    sms: [
+      { id: 7, title: "Security Alerts", value: false },
+      { id: 8, title: "Emergency Notifications", value: true },
+    ],
   });
 
-  const techStack = watch("techStack");
-
-  const handleAddSkill = () => {
-    if (customSkill.trim() && !techStack.includes(customSkill.trim())) {
-      setValue("techStack", [...techStack, customSkill.trim()]);
-      setCustomSkill("");
-    }
+  const handleToggle = (category: keyof NotificationSettingsData, id: number, isOn: boolean) => {
+    setNotificationData((prev) => ({
+      ...prev,
+      [category]: prev[category].map((item) =>
+        item.id === id ? { ...item, value: isOn } : item
+      ),
+    }));
+    console.log(`${category} notification ${id} is now ${isOn ? "ON" : "OFF"}`);
   };
 
-  const handleRemoveSkill = (skill: string) => {
-    setValue(
-      "techStack",
-      techStack.filter((s) => s !== skill)
-    );
-  };
-
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    console.log("Form Submitted:", data);
+  const onSubmit: SubmitHandler<any> = () => {
+    console.log("Saved Notification Settings:", notificationData);
     navigation.navigate("ProjectDetailScreen", { id: "123" });
   };
 
-  const notificationData = [
-    { id: 1, title: "General Notifications", value: false },
-    { id: 2, title: "Partner Notifications", value: true },
-    { id: 3, title: "Campaign Notifications", value: true },
-    { id: 4, title: "Payouts Notifications", value: false },
-    { id: 5, title: "Messages Notifications", value: false },
-  ]
+  const renderNotificationSection = (
+    title: string,
+    category: keyof NotificationSettingsData,
+    items: NotificationItem[]
+  ) => (
+    <>
+      <AppText variant={Variant.regularFontSemiBold}>{title}</AppText>
+      <View style={styles.notificationList}>
+        {items.map((item) => (
+          <View key={item.id} style={styles.notificationItem}>
+            <AppText color={colors.textGray} variant={Variant.body}>
+              {item.title}
+            </AppText>
+            <ToggleSwitch
+              isOn={item.value}
+              onColor={colors.primary}
+              offColor={colors.borderGray}
+              size="medium"
+              onToggle={(isOn) => handleToggle(category, item.id, isOn)}
+            />
+          </View>
+        ))}
+      </View>
+    </>
+  );
 
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Notifications" />
         <Scrollable hasInput>
-          <AppText variant={Variant.regularFontSemiBold}>
-            Push Notifications
-          </AppText>
-
+          {renderNotificationSection("Push Notifications", "push", notificationData.push)}
+          {renderNotificationSection("Email Notifications", "email", notificationData.email)}
+          {renderNotificationSection("SMS Notifications", "sms", notificationData.sms)}
 
           <View style={styles.footer}>
             <AppButton
               onPress={handleSubmit(onSubmit)}
-              text="Create Chat"
+              text="Save"
               style={styles.button}
             />
           </View>

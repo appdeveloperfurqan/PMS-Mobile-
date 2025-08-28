@@ -19,6 +19,7 @@ import {
 } from "@/assets/svg";
 import { styles } from "./styles"; // 👈 external stylesheet import
 import { screenNames } from "@/navigation/screenNames";
+import LogoutModal from "@/components/LogoutModal";
 
 type RootStackParamList = {
   Projects: undefined;
@@ -62,6 +63,8 @@ const SettingItem = ({
 const Settings: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [search, setSearch] = useState("");
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
@@ -98,7 +101,9 @@ const Settings: React.FC = () => {
         <SettingItem
           onPress={() => navigation.navigate(screenNames.TERMS_SCREEN)}
           icon={<FileICon height={wp(5)} width={wp(5)} />} label="Terms & Conditions" />
-        <SettingItem icon={<FileICon height={wp(5)} width={wp(5)} />} label="Privacy Policy" />
+        <SettingItem
+          onPress={() => navigation.navigate(screenNames.PRIVACY_POLICY)}
+          icon={<FileICon height={wp(5)} width={wp(5)} />} label="Privacy Policy" />
 
         <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.regularFontMedium}>
           Support
@@ -111,12 +116,31 @@ const Settings: React.FC = () => {
           Danger Zone
         </AppText>
         <SettingItem
+          onPress={() => setShowDeleteModal(true)}
           icon={<DelIcon height={wp(5)} width={wp(5)} />}
           label="Delete Account"
           color={colors.red}
         />
-        <SettingItem icon={<LogoutIcon height={wp(5)} width={wp(5)} />} label="Logout" />
+        <SettingItem
+          onPress={() => setShowLogoutModal(true)}
+          icon={<LogoutIcon height={wp(5)} width={wp(5)} />} label="Logout" />
       </Scrollable>
+      <LogoutModal
+        label="Logout"
+        description="Are you sure you want to log out from your account? You can log back in anytime."
+        isVisible={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        buttonText="Logout"
+        Icon={<LogoutIcon height={wp(6)} width={wp(6)} />}
+      />
+      <LogoutModal
+        isVisible={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        Icon={<DelIcon height={wp(6)} width={wp(6)} />}
+        label="Delete Account"
+        description="This action is permanent. All your data, settings, and history will be permanently deleted and cannot be recovered. Do you still want to continue?"
+        buttonText="Delete"
+      />
     </AppWrapper>
   );
 };
