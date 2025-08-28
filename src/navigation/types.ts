@@ -11,7 +11,7 @@ export type RootStackParamList = {
   [screenNames.DRAWER_NAVIGATION]: undefined;
   [screenNames.SIGN_IN]: undefined;
   [screenNames.FORGOT_PASSWORD]: undefined;
-  [screenNames.CHANGE_PASSWORD]: undefined;
+  [screenNames.CHNAGE_PASSWORD]: undefined;
 
   // Tab Screens
   [screenNames.HOME]: undefined;
@@ -31,7 +31,7 @@ export type RootStackParamList = {
   [screenNames.TEAM]: undefined;
   [screenNames.TASKS]: undefined;
   [screenNames.REPORTS]: undefined;
-
+  [screenNames.LEAVE_MANAGMENT]: undefined;
 
   // Main Screens
   [screenNames.EDIT_PROFILE]: undefined;
@@ -47,4 +47,10 @@ export type RootStackParamList = {
   [screenNames.ADD_TASK]: undefined;
   [screenNames.ADD_TEAM_MEMBER]: undefined;
   [screenNames.REPORT_DETAIL]: { id: string; title: string };
+  [screenNames.ADD_REPORT]: undefined;
+  [screenNames.PRIVACY_POLICY]: undefined;
+  [screenNames.TERMS_SCREEN]: undefined;
+  [screenNames.NOTIFICATION_SETTINGS]: undefined;
+  [screenNames.HELP_SUPPORT]: undefined;
+  [screenNames.CHANGE_PASSWORD]: undefined;
 };

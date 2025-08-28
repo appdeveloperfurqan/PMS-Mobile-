@@ -1,16 +1,13 @@
 import React from "react";
-import { View, TouchableOpacity } from "react-native";
+import { View } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { colors, hp, wp } from "@/theme";
+import { colors } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
 import {
   AppButton,
-  AppInputField,
-  AppText,
   FormField,
-  Pressable,
   Scrollable,
 } from "@/core";
 import { styles } from "./styles";
@@ -18,11 +15,7 @@ import {
   useForm,
   SubmitHandler,
   useFieldArray,
-  Controller,
 } from "react-hook-form";
-import { Variant } from "@/core/AppText";
-import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { DelIcon } from "@/assets/svg";
 
 interface FormValues {
   project: string;
@@ -58,11 +51,6 @@ const AddTask: React.FC = () => {
       dueDate: "",
       subtasks: [],
     },
-  });
-
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "subtasks",
   });
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
@@ -165,65 +153,14 @@ const AddTask: React.FC = () => {
               />
             </View>
 
-            {/* Subtasks */}
-            <View>
-              <AppText
-                variant={Variant.bodyMedium}
-                style={[globalStyles.label]}
-              >
-                Subtasks
-              </AppText>
-
-              {fields.map((field, index) => (
-
-                <View
-                  key={field.id}
-                  style={[
-                    globalStyles.flexRowGap,
-                    { marginTop: hp(1), alignItems: "flex-start" },
-                  ]}
-                >
-                  <Controller
-                    control={control}
-                    name={`subtasks.${index}.name`}
-                    rules={{ required: "Subtask name is required" }}
-                    render={({ field: { onChange, value } }) => (
-                      <AppInputField
-                        placeholder="Subtask name"
-                        value={value}
-                        onChangeText={onChange}
-                        style={{ width: "82%", marginBottom: 0 }}
-                        error={errors.subtasks?.[index]?.name?.message}
-                      />
-                    )}
-                  />
-                  <Pressable
-                    onPress={() => remove(index)}
-                    style={styles.deleteButton}
-                  >
-                    <DelIcon height={wp(4)} width={wp(4)} />
-                  </Pressable>
-
-                </View>
-
-
-              ))}
-              
-              <AppButton
-                text="Add Subtask"
-                onPress={() => append({ name: "" })}
-                style={styles.addTask}
-                startIcon={
-                  <VectorIcons
-                    name={iconLibName.Octicons}
-                    iconName="plus"
-                    size={wp(5)}
-                    color={colors.white}
-                  />
-                }
-              />
-              {console.log(errors)}
-            </View>
+            <FormField
+              control={control}
+              name="subtasks"
+              type="fieldArray"
+              label="Subtasks"
+              placeholder="Subtask name"
+              rules={{ required: "Subtask name is required" }}
+            />
           </View>
 
           {/* Footer */}

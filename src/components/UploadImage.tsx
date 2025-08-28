@@ -16,7 +16,6 @@ type MediaType = {
 };
 
 interface UploadProductProps {
-    label: string;
     value?: MediaType | null;
     onChange: (image: MediaType | null) => void;
     error?: string;
@@ -26,7 +25,6 @@ const mediaOptions = [
     { icon: <GalleryIcon />, title: 'Library' },
 ];
 const UploadImage: React.FC<UploadProductProps> = ({
-    label,
     value = null,
     onChange,
     error,

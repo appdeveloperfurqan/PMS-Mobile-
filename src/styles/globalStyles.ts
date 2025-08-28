@@ -191,6 +191,28 @@ const globalStyles = StyleSheet.create({
     marginTop: hp(1.5),
     marginBottom: hp(0.5),
   },
+  cardContainer: {
+    marginVertical: hp(1),
+    borderWidth: 1,
+    borderColor: colors.borderGray,
+    borderRadius: wp(4),
+    padding: wp(3),
+    gap: hp(1),
+  },
+  deleteButton: {
+    height: hp(6.2),
+    width: hp(6.2),
+    borderRadius: hp(1),
+    backgroundColor: "#feeceb",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addTask: {
+    width: wp(48),
+    alignSelf: "flex-start",
+    backgroundColor: colors.blue,
+    // marginTop: hp(1)
+  },
 });
 
 export default globalStyles;

@@ -4,12 +4,14 @@ import Reports from "./reports";
 import Settings from "./settings";
 import Tasks from "../mainScreens/taskDetail";
 import Team from "./team";
+import LeaveManagment from "./leaveManagment";
 
-export { 
+export {
     Analytics,
     Contracts,
     Reports,
     Settings,
     Tasks,
-    Team
- }
+    Team,
+    LeaveManagment
+}

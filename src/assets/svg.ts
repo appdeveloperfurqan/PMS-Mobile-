@@ -67,7 +67,13 @@ import eyeIcon from './svg/eyeIcon.svg'
 import TagIcon from './svg/tagIcon.svg'
 import PauseIcon from './svg/pauseIcon.svg'
 import CrossIcon from './svg/crossIcon.svg'
-
+import BrainIcon from './svg/brainIcon.svg'
+import OutDoor from './svg/outDoor.svg'
+import LogoutIcon from './svg/logoutIcon.svg'
+import LockIcon from './svg/lockIcon.svg'
+import FileICon from './svg/fileIcon.svg'
+import HelpIcon from './svg/helpIcon.svg'
+import BellGray from './svg/bellGray.svg'
 
 export {
     Home,
@@ -134,5 +140,12 @@ export {
     eyeIcon,
     TagIcon,
     PauseIcon,
-    CrossIcon
+    CrossIcon,
+    BrainIcon,
+    OutDoor,
+    LogoutIcon,
+    LockIcon,
+    FileICon,
+    HelpIcon,
+    BellGray
 }

@@ -20,7 +20,7 @@ interface AppSearchProps {
 
 const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPressBtn, label, button = true }) => {
     return (
-        <View style={globalStyles.flexRowGap}>
+        <View style={[globalStyles.flexRowGap, { marginVertical: hp(1) }]}>
 
             <View style={[styles.container, style]}>
 

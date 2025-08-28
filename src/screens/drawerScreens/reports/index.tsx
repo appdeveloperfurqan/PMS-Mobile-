@@ -97,7 +97,7 @@ const Reports: React.FC = () => {
         />
 
 
-        <AddButton onPress={() => navigation.navigate(screenNames.ADD_TASK)} />
+        <AddButton onPress={() => navigation.navigate(screenNames.ADD_REPORT)} />
       </View>
 
 

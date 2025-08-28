@@ -8,6 +8,14 @@ import TaskDetail from "./taskDetail";
 import AddTask from "./addTask";
 import AddTeamMember from "./addTeamMember";
 import ReportDetail from "./reportDetails";
+import AddReport from "./addReport";
+import EditProfile from "./editProfile";
+import ChangePassword from "./changePassword";
+import NotificationSettings from "./notificationSettings";
+import TermsScreen from "./termsScreen";
+import PrivacyPolicy from "./privacyPolicy";
+import HelpSupport from "./helpSupport";
+
 
 export {
     Splash,
@@ -19,5 +27,12 @@ export {
     TaskDetail,
     AddTask,
     AddTeamMember,
-    ReportDetail
+    ReportDetail,
+    AddReport,
+    EditProfile,
+    ChangePassword,
+    NotificationSettings,
+    TermsScreen,
+    PrivacyPolicy,
+    HelpSupport
 };

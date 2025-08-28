@@ -8,7 +8,6 @@ export const screenNames = {
   Tab_NAVIGATION: 'tab_navigation',
   SIGN_IN: 'sign_in',
   FORGOT_PASSWORD: 'forgot_password',
-  CHANGE_PASSWORD: 'change_password',
 
   // Tab
   HOME: 'home',
@@ -25,11 +24,11 @@ export const screenNames = {
   TASKS: 'tasks',
   TEAM: 'team',
   TASK_MANAGEMENT: 'taskManagment',
+  LEAVE_MANAGMENT: 'leaveManagment',
 
   // Main
   EDIT_PROFILE: 'edit_profile',
   RESET_PASSWORD: 'reset_password',
-  HELP_CENTER: 'help_center',
   NOTIFICATION: 'notification',
   CHATSCREEN: 'chatscreen',
   PROJECT_DETAILS: 'projectDetails',
@@ -39,6 +38,12 @@ export const screenNames = {
   ADD_TASK: 'addTask',
   ADD_TEAM_MEMBER: 'addTeamMember',
   REPORT_DETAIL: 'reportDetail',
+  ADD_REPORT: 'addReport',
+  CHNAGE_PASSWORD: 'changePassword',
+  NOTIFICATION_SETTINGS: 'notificationSettings',
+  TERMS_SCREEN: 'termsScreen',
+  PRIVACY_POLICY: 'privacyPolicy',
+  HELP_SUPPORT: 'helpSupport',
 } as const;
 
 

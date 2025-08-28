@@ -93,7 +93,7 @@ const TaskManagmentCard: React.FC<TaskManagmentCardProps> = ({ project, onPress 
 
 export default TaskManagmentCard;
 
-// ---------- Styles ----------
+
 const styles = StyleSheet.create({
     card: {
         borderWidth: 1,

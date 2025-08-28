@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { View, FlatList } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { colors, getFontSize, hp, wp } from "@/theme";
+import { colors, hp, wp } from "@/theme";
 import { mockProjects } from "@/utilities/dummyData";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
@@ -12,24 +12,17 @@ import { Variant } from "@/core/AppText";
 import ProjectProgress from "@/components/ProjectProgress";
 import { styles } from "./styles";
 import {
-    AiIcon,
-    CalendarBlack,
     CalendarWhite,
     DelBlack,
     EditBlack,
-    EditIcon,
     LaoderIcon,
     UsersWhite,
 } from "@/assets/svg";
 import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
-import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
-import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
 import TeamManagmentCard from "@/components/team/TeamManagmentCard";
-import InfoRow from "@/components/InfoRow";
 
-// ✅ Types
 type RootStackParamList = {
     Projects: undefined;
     ProjectDetailScreen: { id: string };

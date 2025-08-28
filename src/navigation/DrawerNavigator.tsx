@@ -62,6 +62,7 @@ const DrawerNavigator: React.FC = () => {
             <Drawer.Screen name={screenNames.TASK_DETAIL} component={ui.TaskDetail} />
             <Drawer.Screen name={screenNames.TEAM} component={ui.Team} />
             <Stack.Screen name={screenNames.TASK_MANAGEMENT} component={ui.TaskManagment} />
+            <Stack.Screen name={screenNames.LEAVE_MANAGMENT} component={ui.LeaveManagment} />
 
         </Drawer.Navigator>
     );

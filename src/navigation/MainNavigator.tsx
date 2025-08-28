@@ -22,6 +22,15 @@ const MainNavigator = () => {
       <Stack.Screen name={screenNames.ADD_TASK} component={ui.AddTask} />
       <Stack.Screen name={screenNames.ADD_TEAM_MEMBER} component={ui.AddTeamMember} />
       <Stack.Screen name={screenNames.REPORT_DETAIL} component={ui.ReportDetail} />
+      <Stack.Screen name={screenNames.ADD_REPORT} component={ui.AddReport} />
+      <Stack.Screen name={screenNames.LEAVE_MANAGMENT} component={ui.LeaveManagment} />
+      <Stack.Screen name={screenNames.NOTIFICATION_SETTINGS} component={ui.NotificationSettings} />
+      <Stack.Screen name={screenNames.HELP_SUPPORT} component={ui.HelpSupport} />
+      <Stack.Screen name={screenNames.TERMS_SCREEN} component={ui.TermsScreen} />
+      <Stack.Screen name={screenNames.PRIVACY_POLICY} component={ui.PrivacyPolicy} />
+      <Stack.Screen name={screenNames.EDIT_PROFILE} component={ui.EditProfile} />
+      <Stack.Screen name={screenNames.CHNAGE_PASSWORD} component={ui.ChangePassword} />
+
 
     </Stack.Navigator>
   )

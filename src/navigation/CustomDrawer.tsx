@@ -8,7 +8,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { isIOS } from "@/utilities/helperFunctions";
 import images from "@/assets/images";
 import { colors, hp, wp } from "@/theme";
-import { AnalyticsIcon, ContractIcon, Reports, SettingsIcon, Tasks, TeamIcon } from "@/assets/svg";
+import { AnalyticsIcon, ContractIcon, OutDoor, Reports, SettingsIcon, Tasks, TeamIcon } from "@/assets/svg";
 import AppWrapper from "@/core/AppWrapper";
 import { screenNames } from "./screenNames";
 
@@ -105,13 +105,19 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         onPress={() => navigation.navigate(screenNames.TEAM)}
                     />
 
-
                     <CustomDrawerItem
                         library={iconLibName.AntDesign}
                         iconName="wallet"
                         label="Analytics"
                         icon={<AnalyticsIcon />}
-                        onPress={() => navigation.navigate("Wallet")}
+                        onPress={() => navigation.navigate(screenNames.ANALYTICS)}
+                    />
+                    <CustomDrawerItem
+                        library={iconLibName.AntDesign}
+                        iconName="wallet"
+                        label="Leaves"
+                        icon={<OutDoor />}
+                        onPress={() => navigation.navigate(screenNames.LEAVE_MANAGMENT)}
                     />
                     <CustomDrawerItem
                         library={iconLibName.MaterialCommunityIcons}
@@ -139,7 +145,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         iconName="settings"
                         label="Settings"
                         icon={<SettingsIcon />}
-                        onPress={() => navigation.navigate("Settings")}
+                        onPress={() => navigation.navigate(screenNames.SETTINGS)}
                     />
                 </View>
 
@@ -164,9 +170,9 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                             color: colors.red,
                         }}
                         style={{
-                           
+
                             borderColor: colors.red,
-                          
+
                         }}
                     />
 
