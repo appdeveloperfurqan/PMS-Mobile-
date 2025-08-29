@@ -5,8 +5,6 @@ import { colors, getFontSize, hp } from '@/theme';
 import { Variant } from '@/core/AppText';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
-import { fonts } from '@/assets/fonts';
 
 interface AuthHeaderProps {
     title?: string;
@@ -17,8 +15,7 @@ interface AuthHeaderProps {
 const AuthHeader: React.FC<AuthHeaderProps> = ({ title = '', subtitle = '', phone }) => {
     return (
         <View style={styles.container}>
-
-            <AppText variant={Variant.subTitle} style={{ fontSize: getFontSize(24), fontFamily: fonts.extra_bold }}>PMS</AppText>
+            <Image source={images.AppLogo} style={styles.logo} />
             <View style={styles.textWrapper}>
                 <AppText variant={Variant.subTitle}>{title}</AppText>
                 <AppText color={colors.black04}>{subtitle}</AppText>

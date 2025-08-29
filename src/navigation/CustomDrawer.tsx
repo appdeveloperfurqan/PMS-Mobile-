@@ -8,9 +8,12 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { isIOS } from "@/utilities/helperFunctions";
 import images from "@/assets/images";
 import { colors, hp, wp } from "@/theme";
-import { AnalyticsIcon, ContractIcon, OutDoor, Reports, SettingsIcon, Tasks, TeamIcon } from "@/assets/svg";
+import { AnalyticsIcon, ContractIcon, LogoutIcon, OutDoor, Reports, SettingsIcon, Tasks, TeamIcon } from "@/assets/svg";
 import AppWrapper from "@/core/AppWrapper";
 import { screenNames } from "./screenNames";
+import { useDispatch } from "react-redux";
+import { logout } from "@/store/authSlice";
+import LogoutModal from "@/components/LogoutModal";
 
 // ---------- Types ----------
 interface RootState {
@@ -37,18 +40,24 @@ interface CustomDrawerItemProps {
 
 const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     const { navigation, state } = props;
+    const dispatch = useDispatch()
     const [loading, setLoading] = useState(false);
     const userInfo = ''
     const role = ''
 
     const [activeItem, setActiveItem] = useState("Home");
     const activeScreen = state?.routes[state.index]?.name;
-
+    const [showLogoutModal, setShowLogoutModal] = useState(false);
     const handlePress = (label: string, onPress: () => void) => {
         setActiveItem(label);
         onPress();
     };
-
+    const handleLogout = () => {
+        setShowLogoutModal(false)
+        setTimeout(() => {
+            dispatch(logout())
+        }, 500)
+    }
     const CustomDrawerItem: React.FC<CustomDrawerItemProps> = memo(
         ({ label, onPress, library, iconName, icon }) => (
             <Pressable
@@ -164,7 +173,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                     <AppButton
                         isLoading={loading}
                         text={'Logout'}
-                        onPress={async () => { }}
+                        onPress={() => setShowLogoutModal(true)}
                         secondary
                         textStyle={{
                             color: colors.red,
@@ -178,6 +187,16 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
 
                 </View>
             </View>
+            <LogoutModal
+                label="Logout"
+                description="Are you sure you want to log out from your account? You can log back in anytime."
+                isVisible={showLogoutModal}
+                onClose={() => setShowLogoutModal(false)}
+                buttonText="Logout"
+                Icon={<LogoutIcon height={wp(6)} width={wp(6)} />}
+                onPress={() => handleLogout()}
+
+            />
         </AppWrapper>
     );
 };

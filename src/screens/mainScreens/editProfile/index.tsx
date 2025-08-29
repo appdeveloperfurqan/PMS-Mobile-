@@ -11,6 +11,7 @@ import { screenNames } from "@/navigation/screenNames";
 import AppWrapper from "@/core/AppWrapper";
 import { AppButton, FormField, Scrollable } from "@/core";
 import TabHeader from "@/components/TabHeader";
+import { useSelector } from "react-redux";
 
 interface FormValues {
   profileImage: { path: string } | null;
@@ -27,19 +28,19 @@ type RootStackParamList = {
 
 const EditProfile: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-
+  const userInfo = useSelector((state: any) => state.auth.userInfo);
   const {
     control,
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      profileImage: null,
-      fullName: "",
-      email: "",
-      phoneNumber: "",
-      location: "",
-      bio: "",
+      profileImage: userInfo?.profilePicture ? { path: userInfo?.profilePicture } : null,
+      fullName: userInfo?.name,
+      email: userInfo?.email,
+      phoneNumber: userInfo?.phone,
+      location: userInfo?.location,
+      bio: userInfo?.bio,
     },
   });
 

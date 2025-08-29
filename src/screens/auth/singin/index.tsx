@@ -10,22 +10,48 @@ import { signinRules } from '@/utilities/validationSchemas'
 import { AuthFooter, AuthHeader } from '@/components/auth'
 import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { RootStackParamList } from '@/navigation/types'
+import { useDispatch } from 'react-redux'
+import { useSigninMutation } from '@/services/apis/authApi'
+import { showToast, toastTypes } from '@/utilities/toastConfig'
+import { login } from '@/store/authSlice'
 
-const Signin = ({ }) => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+const Signin = ({navigation }) => {
+  const dispatch = useDispatch()
+  // const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { control, handleSubmit } = useForm({
     defaultValues: {
-      phone: __DEV__ ? '+923458673097' : '',
-      password: __DEV__ ? 'aszx1234' : '',
+      email: __DEV__ ? 'admin@mailinator.com' : '',
+      password: __DEV__ ? 'Test@123' : '',
       remember: false,
     }
   })
 
 
+  const [signin, { isLoading: isLoginLoading, }] = useSigninMutation()
 
   const onSubmit = async (data: any) => {
-    const { phone, password } = data
+    const { email, password } = data
 
+    try {
+      const response = await signin({ email, password }).unwrap()
+      console.log('response:::::34', response)
+      // return
+      if (response?.success) {
+        showToast('Login successful!', 'Success', toastTypes.success)
+        dispatch(login({ token: response?.data?.token, role: response?.data?.user?.role, userInfo: response?.data?.user }))
+        // navigation.navigate(screenNames.MAIN_NAVIGATION)
+      }
+    } catch (err) {
+      console.log('err', err)
+      const code = err?.data?.code;
+      const message = err?.data?.message;
+      if (err?.status === 'FETCH_ERROR') {
+        showToast('Please check your internet connection', 'Network Error', toastTypes.error);
+      }
+      else {
+        showToast(message || 'Login failed', 'Login Failed', toastTypes.error);
+      }
+    }
   }
 
   return (
@@ -38,10 +64,11 @@ const Signin = ({ }) => {
 
         <View style={styles.inputSection}>
           <FormField
-            type="phone"
+            type="textInput"
             control={control}
-            name="phone"
-            rules={signinRules.phone}
+            name="email"
+            label='Email'
+            rules={signinRules.email}
 
           />
 
@@ -67,7 +94,7 @@ const Signin = ({ }) => {
 
         <View style={styles.bottomSection}>
           <AppButton
-            isLoading={false}
+            isLoading={isLoginLoading}
             text="Sign in"
             onPress={handleSubmit(onSubmit)}
             style={styles.fullWidthButton} />

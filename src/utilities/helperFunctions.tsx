@@ -52,7 +52,7 @@ export const getIconTabBarIcon = (
     } else {
       iconComponent = <Projects height={size - 3} width={size - 3} />;
     }
-  } else if (routeName === screenNames.PROFILE) {
+  } else if (routeName === screenNames.EDIT_PROFILE) {
     if (focused) {
       iconComponent = <UserFocus height={size} width={size} />;
     } else {

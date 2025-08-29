@@ -16,9 +16,17 @@ interface Props {
     backButton?: boolean;
     editIcon?: boolean
     notification?: boolean;
+    image?: string
 }
 
-const TabHeader = ({ title = "Projects", onNotificationPress, home = false, backButton = false, editIcon = false, notification = true }: Props) => {
+const TabHeader = ({ title = "Projects",
+    onNotificationPress,
+    home = false,
+    backButton = false,
+    editIcon = false,
+    notification = true,
+    image
+}: Props) => {
     const navigation = useNavigation();
     return (
         <View
@@ -31,7 +39,7 @@ const TabHeader = ({ title = "Projects", onNotificationPress, home = false, back
             <View style={globalStyles.flexRowGap}>
                 {home &&
                     <View >
-                        <Image source={images.profilePlaceholder} style={{ height: 40, width: 40, borderRadius: 20 }} />
+                        <Image source={image ? { uri: image } : images.profilePlaceholder} style={{ height: 40, width: 40, borderRadius: 20 }} />
                     </View>
                 }
                 {

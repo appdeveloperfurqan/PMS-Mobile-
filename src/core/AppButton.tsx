@@ -43,7 +43,7 @@ const AppButton: React.FC<AppButtonProps> = ({
   const buttonContent = isLoading ? (
     <ActivityIndicator
       size="small"
-      color={isSecondary ? colors.primary : colors.black}
+      color={isSecondary ? colors.primary : colors.white}
     />
   ) : (
     <View style={[globalStyles.flexRow, styles.iconRow]}>

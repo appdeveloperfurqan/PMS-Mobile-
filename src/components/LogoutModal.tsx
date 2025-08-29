@@ -12,6 +12,7 @@ interface LogoutModalProps {
     label: string;
     description: string;
     buttonText?: string;
+    onPress?: () => void;
 }
 
 const LogoutModal: FC<LogoutModalProps> = ({
@@ -21,6 +22,7 @@ const LogoutModal: FC<LogoutModalProps> = ({
     label,
     description,
     buttonText = "Logout",
+    onPress,
 }) => {
     return (
         <Modal
@@ -57,7 +59,7 @@ const LogoutModal: FC<LogoutModalProps> = ({
                             style={styles.cancelButton}
                         />
                         <AppButton
-                            onPress={onClose}
+                            onPress={onPress}
                             text={buttonText}
                             style={styles.confirmButton}
                         />

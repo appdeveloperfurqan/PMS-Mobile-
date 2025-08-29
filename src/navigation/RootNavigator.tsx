@@ -5,10 +5,11 @@ import { screenNames } from './screenNames'
 import AuthNavigator from './AuthNavigator'
 import MainNavigator from './MainNavigator'
 import { RootStackParamList } from './types'
+import { useSelector } from 'react-redux'
 
 const Stack = createStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
-    const token = true
+    const token = useSelector((state: any) => state.auth.token)
 
     return (
         <Stack.Navigator screenOptions={{ headerShown: false }}>

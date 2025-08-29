@@ -1,10 +1,6 @@
 export const signinRules = {
-  phone: {
-    required: 'Phone number is required',
-    pattern: {
-      value: /^(?:\+92|0)?3[0-9]{9}$/,
-      message: 'Invalid phone number',
-    },
+  email: {
+    required: 'Email is required',
   },
   password: {
     required: 'Password is required',

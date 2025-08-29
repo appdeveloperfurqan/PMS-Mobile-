@@ -27,7 +27,7 @@ export const screenNames = {
   LEAVE_MANAGMENT: 'leaveManagment',
 
   // Main
-  EDIT_PROFILE: 'edit_profile',
+  EDIT_PROFILE: 'profile',
   RESET_PASSWORD: 'reset_password',
   NOTIFICATION: 'notification',
   CHATSCREEN: 'chatscreen',

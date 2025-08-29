@@ -16,7 +16,9 @@ const AuthNavigator: React.FC = () => {
       {/* Example: add auth screens here */}
       <Stack.Screen name={screenNames.SIGN_IN} component={ui.SignIn} />
       <Stack.Screen name={screenNames.FORGOT_PASSWORD} component={ui.ForgotPassword} />
-      <Stack.Screen name={screenNames.CHANGE_PASSWORD} component={ui.ChangePassword} />
+      {/* <Stack.Screen name={screenNames.CHANGE_PASSWORD} component={ui.ChangePassword} /> */}
+      {/* <Stack.Screen name={screenNames.MAIN_NAVIGATION} component={MainNavigator} /> */}
+
     </Stack.Navigator>
   );
 };

@@ -20,6 +20,8 @@ import {
 import { styles } from "./styles"; // 👈 external stylesheet import
 import { screenNames } from "@/navigation/screenNames";
 import LogoutModal from "@/components/LogoutModal";
+import { logout } from "@/store/authSlice";
+import { useDispatch } from "react-redux";
 
 type RootStackParamList = {
   Projects: undefined;
@@ -62,10 +64,16 @@ const SettingItem = ({
 
 const Settings: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const dispatch = useDispatch()
   const [search, setSearch] = useState("");
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-
+  const handleLogout = () => {
+    setShowLogoutModal(false)
+    setTimeout(() => {
+      dispatch(logout())
+    }, 300)
+  }
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <Scrollable contentContainerStyle={globalStyles.container}>
@@ -132,6 +140,8 @@ const Settings: React.FC = () => {
         onClose={() => setShowLogoutModal(false)}
         buttonText="Logout"
         Icon={<LogoutIcon height={wp(6)} width={wp(6)} />}
+        onPress={() => handleLogout()}
+
       />
       <LogoutModal
         isVisible={showDeleteModal}
