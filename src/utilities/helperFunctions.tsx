@@ -346,7 +346,7 @@ export const cleanParams = (params?: Record<string, any>) => {
 
 export const getLastMessage = (chat: any) => {
   // console.log("chat :::::::", chat);
-
+  if (!chat) return "📝 No message available";
   switch (chat.messageType) {
     case "file":
       return "📁 File shared";

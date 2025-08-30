@@ -51,7 +51,7 @@ const ChatTab = ({
     );
 
     const renderItem = ({ item }: any) => (
-        <Pressable onPress={() => onPress(item)}>
+        <Pressable onPress={() => {}}>
             <View style={styles.item}>
                 <View style={styles.row}>
                     <Image
@@ -68,12 +68,14 @@ const ChatTab = ({
                         <AppText variant={Variant.smallCaption} color={colors.textGray}>
                             {project?.name}
                         </AppText>
-                        <AppText variant={Variant.smallCaption} color={colors.textGray}>
-                            <AppText variant={Variant.smallCaption} color={colors.black}>
-                                {item?.lastMessage?.sender?.name}: {" "}
+                        {item?.lastMessage &&
+                            <AppText variant={Variant.smallCaption} color={colors.textGray}>
+                                <AppText variant={Variant.smallCaption} color={colors.black}>
+                                    {item?.lastMessage?.sender?.name}: {" "}
+                                </AppText>
+                                {truncateText(getLastMessage(item?.lastMessage), 25)}
                             </AppText>
-                            {truncateText(getLastMessage(item?.lastMessage), 25)}
-                        </AppText>
+                        }
                     </View>
                     <View style={styles.timeContainer}>
 

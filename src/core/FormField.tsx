@@ -17,13 +17,14 @@ import DatePickerField from "./DatePickerField";
 import PhoneInput from "./PhoneInput";
 import UploadImage from "@/components/UploadImage";
 import AppButton from "./AppButton";
-import AppText from "./AppText";
+import AppText, { Variant } from "./AppText";
 import Pressable from "./Pressable";
 
 import { DelIcon } from "@/assets/svg";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { hp, wp, colors } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
+import ToggleSwitch from "toggle-switch-react-native";
 
 type FieldType =
   | "textInput"
@@ -32,6 +33,7 @@ type FieldType =
   | "datePicker"
   | "phone"
   | "uploadImage"
+  | "toggle"
   | "fieldArray"; // NEW
 
 interface FormFieldProps<T extends FieldValues> {
@@ -186,6 +188,19 @@ const FormField = <T extends FieldValues>({
                 {...restProps}
               />
             );
+          case "toggle":
+            return (
+              <View style={[globalStyles.rowJustify, { marginBottom: hp(2) }]}>
+                <AppText variant={Variant.regularFont}>{label}</AppText>
+                <ToggleSwitch
+                  isOn={value}
+                  onColor={colors.primary}
+                  offColor={colors.borderGray}
+                  size="medium"
+                  onToggle={onChange}
+                />
+              </View>
+            )
           default:
             return <></>;
         }

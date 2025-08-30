@@ -57,38 +57,28 @@ const AddProject: React.FC = () => {
           {/* Inputs */}
           <View style={styles.form}>
             <FormField
-              type="dropdown"
-              control={control}
-              name="project"
-              label="Project"
-              placeholder="Project"
-              rules={{ required: "Project is required" }}
-              error={errors.project?.message}
-            />
-            <FormField
-              type="dropdown"
-              control={control}
-              name="chatType"
-              label="Chat Type"
-              placeholder="Chat Type"
-              rules={{ required: "Chat type is required" }}
-              error={errors.chatType?.message}
-            />
-            <FormField
               type="textInput"
               control={control}
-              name="chatName"
-              label="Chat name"
-              placeholder="Chat name"
-              rules={{ required: "Chat name is required" }}
+              name="projectName"
+              label="Project name"
+              placeholder="Project name"
+              rules={{ required: "Project name is required" }}
               error={errors.chatName?.message}
+            />
+            <FormField
+              type="dropdown"
+              control={control}
+              name="platform"
+              label="Platform"
+              rules={{ required: "Please select a platform" }}
+              error={errors.chatType?.message}
             />
             <FormField
               type="textInput"
               control={control}
               name="description"
               label="Description"
-              placeholder="Description"
+              placeholder="Detailed project discription"
               multiline
               rules={{
                 required: "Description is required",
@@ -99,6 +89,54 @@ const AddProject: React.FC = () => {
               }}
               error={errors.description?.message}
             />
+            <FormField
+              type="dropdown"
+              control={control}
+              name="backendTechnology"
+              label="Backend Technology"
+              rules={{ required: "Please select Backend Technology" }}
+              error={errors.chatType?.message}
+            />
+            <FormField
+              type="dropdown"
+              control={control}
+              name="status"
+              label="Status"
+              rules={{ required: "Please select Status" }}
+              error={errors.chatType?.message}
+            />
+            <FormField
+              type="dropdown"
+              control={control}
+              name="priority"
+              label="Priority"
+              rules={{ required: "Please select Priority" }}
+              error={errors.chatType?.message}
+            />
+            <FormField
+              type="toggle"
+              control={control}
+              name="hasBlockers"
+              label="Has Blockers"
+              error={errors.chatType?.message}
+            />
+            <FormField
+              type="toggle"
+              control={control}
+              name="R&DProject"
+              label="R&D Project"
+              error={errors.chatType?.message}
+            />
+            <FormField
+              type="toggle"
+              control={control}
+              name="aiModuleAttached"
+              label="AI Module Attached"
+              error={errors.chatType?.message}
+            />
+<View>
+  
+</View>
             <AppText variant={Variant.bodyMedium} style={globalStyles.label}> Add Members</AppText>
             <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER)} style={[globalStyles.inputWrapper, globalStyles.rowJustify]}>
               <AppText color={colors.black_3}>
@@ -112,8 +150,16 @@ const AddProject: React.FC = () => {
                 bgColor={colors.lightBlue}
               />
             </Pressable>
+            <FormField
+              type="textInput"
+              control={control}
+              name="requirements"
+              label="Requirements & Notes"
+              placeholder="Detailed project discription"
+              multiline
+              error={errors.description?.message}
+            />
           </View>
-
           {/* Footer Button */}
           <View style={styles.footer}>
             <AppButton
