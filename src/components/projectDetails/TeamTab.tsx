@@ -59,20 +59,20 @@ const TeamTab = ({
               }
             </View>
             <AppText variant={Variant.caption} color={colors.textGray}>
-              {item?.designation}
+              {item?.role}
             </AppText>
           </View>
           <View style={styles.timeContainer}>
-            <AppText variant={Variant.smallCaption}>{item?.time}</AppText>
+            <AppText variant={Variant.smallCaption}>{item?.time || 'Full day'}</AppText>
             <AppText color={colors.textGray} variant={Variant.smallCaption}>
-              {item?.days} days
+              {item?.days || 60} days
             </AppText>
           </View>
         </View>
       </View>
     </Pressable>
   );
-
+  console.log("teamsData", project)
   return (
     <Scrollable containerStyle={styles.container}>
       {/* Title */}
@@ -85,7 +85,7 @@ const TeamTab = ({
       </AppText>
 
       <FlatList
-        data={teamsData}
+        data={project?.assignedTeam || []}
         renderItem={renderItem}
         keyExtractor={(item, index) => `${item.name}-${index}`}
         contentContainerStyle={{ gap: hp(1), marginTop: hp(2) }}

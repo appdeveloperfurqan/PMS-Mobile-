@@ -58,6 +58,8 @@ import DownloadCurved from './svg/downloadCurved.svg'
 import RedAlert from './svg/redAlert.svg'
 import AnalyticArrow from './svg/analyticArrow.svg'
 import EditBlack from './svg/editIconBlack.svg'
+import FolderIcon from './svg/folderIcon.svg'
+import GoalIcon from './svg/goalIcon.svg'
 // Tasks
 import DelIcon from './svg/delIcon.svg'
 import DelBlack from './svg/delBlack.svg'
@@ -74,7 +76,8 @@ import LockIcon from './svg/lockIcon.svg'
 import FileICon from './svg/fileIcon.svg'
 import HelpIcon from './svg/helpIcon.svg'
 import BellGray from './svg/bellGray.svg'
-
+// Loader
+import SvgLoader from './svg/svgLoader.svg'
 export {
     Home,
     HomeFocus,
@@ -147,5 +150,8 @@ export {
     LockIcon,
     FileICon,
     HelpIcon,
-    BellGray
+    BellGray,
+    FolderIcon,
+    GoalIcon,
+    SvgLoader
 }

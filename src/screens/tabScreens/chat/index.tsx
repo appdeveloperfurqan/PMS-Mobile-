@@ -43,7 +43,7 @@ const Chat: React.FC = () => {
             color={colors.primary} />
         </Pressable>
       } />
-      <TabsView width={92} tabs={tabs} />
+      <TabsView style={{marginTop:hp(2)}} width={92} tabs={tabs} />
       <RbSheetComponet
         height={hp(88)}
         bgColor={colors.grayBg}

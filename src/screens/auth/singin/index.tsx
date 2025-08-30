@@ -21,7 +21,7 @@ const Signin = ({navigation }) => {
   const { control, handleSubmit } = useForm({
     defaultValues: {
       email: __DEV__ ? 'admin@mailinator.com' : '',
-      password: __DEV__ ? 'Test@123' : '',
+      password: __DEV__ ? 'aszx1234' : '',
       remember: false,
     }
   })

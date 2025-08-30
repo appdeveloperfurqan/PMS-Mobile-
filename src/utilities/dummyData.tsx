@@ -606,17 +606,20 @@ export const projectsFIlter = [
 ];
 
 export const projectStatus = [
-  { _id: 'allStatuses', name: 'All Statuses' },
-  { _id: 'frontend', name: 'Frontend' },
-  { _id: 'planning', name: 'Planning' },
-  { _id: 'backend', name: 'Backend' },
-  { _id: 'design', name: 'Design' },
+  { _id: 1, name: 'All Statuses', value: undefined },
+  { _id: 2, name: 'Active', value: 'active' },
+  { _id: 3, name: 'Completed', value: 'completed' },
+  { _id: 4, name: 'On Hold', value: 'on-hold' },
+  { _id: 5, name: 'Cancelled', value: 'cancelled' },
+  { _id: 6, name: 'Planning', value: 'planning' },
+  { _id: 7, name: 'In Progress', value: 'in-progress' },
 ]
 export const prioritiesData = [
-  { _id: 'all', name: 'All Priorities' },
-  { _id: 'high', name: 'High' },
-  { _id: 'medium', name: 'Medium' },
-  { _id: 'low', name: 'Low' },
+  { _id: 1, name: 'All Priorities', value: undefined },
+  { _id: 2, name: 'Low', value: 'low' },
+  { _id: 3, name: 'Medium', value: 'medium' },
+  { _id: 4, name: 'High', value: 'high' },
+  { _id: 5, name: 'Critical', value: 'critical' },
 ]
 
 

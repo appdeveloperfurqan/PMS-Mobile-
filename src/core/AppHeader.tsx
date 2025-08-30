@@ -48,8 +48,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logo: {
-    width: hp(7.4),
-    height: hp(6.4),
+    width: hp(3.2),
+    height: hp(3.2),
     resizeMode: 'contain',
     alignSelf: 'center',
   },

@@ -2,23 +2,20 @@ import React, { useRef, useState } from "react";
 import { View, FlatList } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
-import { mockProjects, projectsFIlter } from "@/utilities/dummyData";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import AppSearch from "@/components/AppSearch";
 import TabHeader from "@/components/TabHeader";
 import ProjectCard from "@/components/ProjectCard";
-import { AppText, Pressable, RbSheetComponet } from "@/core";
-import { Variant } from "@/core/AppText";
+import { RbSheetComponet } from "@/core";
 import { styles } from "./styles";
-import SelectionModal from "@/components/SelectionModal";
 import ProjectProgress from "@/components/ProjectProgress";
-import { CalendarWhite, FilterIcon, LaoderIcon, UsersWhite } from "@/assets/svg";
+import { CalendarWhite, FilterIcon, FolderIcon, GoalIcon, UsersWhite } from "@/assets/svg";
 import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
+import { useAllProjectsQuery, useGetProjectsStatsQuery } from "@/services/apis/projectsSlice";
 
-// ✅ Types
 type RootStackParamList = {
   Projects: undefined;
   ProjectDetailScreen: { id: string };
@@ -36,61 +33,75 @@ const Projects: React.FC = () => {
   const filterSheetRef = useRef<any>(null);
 
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState<string>("Frontend");
-  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [filters, setFilters] = useState({ status: "", priority: "" });
+
+  const { data: projectData, isLoading } = useAllProjectsQuery(
+    { page: 1, limit: 10, ...filters },
+    { refetchOnMountOrArgChange: true }
+  );
+
+  const { data: stats, isLoading: statsLoading } = useGetProjectsStatsQuery({});
 
   const handlePressProject = (project: Project) => {
-    console.log(`Pressed Project: ${project.id} - ${project.title}`);
-    // navigation.navigate("ProjectDetailScreen", { id: project.id });
+    navigation.navigate("ProjectDetailScreen", { id: project.id });
   };
 
-  const handleSaveFilter = () => {
-    console.log("Selected Filter:", activeFilter);
-    setShowFilterModal(false);
+  const handleApplyFilters = (newFilters: any) => {
+    setFilters({
+      status: newFilters.status?.value || "",
+      priority: newFilters.priority?.value || "",
+    });
+    filterSheetRef.current?.close();
   };
 
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>
-        {/* Header */}
+        
         <TabHeader
           title="Projects"
           onNotificationPress={() => console.log("Notification Pressed")}
         />
 
-        {/* Progress cards */}
+        {/* Project Stats */}
         <View style={styles.rowBetween}>
           <ProjectProgress
-            Icon={<LaoderIcon height={wp(5)} width={wp(5)} />}
-            progress
-            item={{}}
+            Icon={<FolderIcon height={wp(5)} width={wp(5)} />}
+            progress={stats?.data?.activeProjects?.count}
+            label="Active Projects"
           />
           <ProjectProgress
             Icon={<UsersWhite height={wp(5)} width={wp(5)} />}
-            item={{}}
+            progress={stats?.data?.teamMembers?.count}
             users
-          />
-        </View>
-        <View style={styles.rowBetween}>
-          <ProjectProgress item={{}} check />
-          <ProjectProgress
-            Icon={<CalendarWhite height={wp(5)} width={wp(5)} />}
-            item={{}}
-            calendar
+            label="Team Members"
           />
         </View>
 
-        {/* Search + Filters */}
+        <View style={styles.rowBetween}>
+          <ProjectProgress
+            Icon={<CalendarWhite height={wp(5)} width={wp(5)} />}
+            progress={`${stats?.data?.onSchedule?.percentage || 0}%`}
+            label="On Schedule"
+          />
+          <ProjectProgress
+            Icon={<GoalIcon height={wp(5)} width={wp(5)} />}
+            progress={`${stats?.data?.completionRate?.percentage || 0}%`}
+            label="Completion Rate"
+          />
+        </View>
+
+        
         <AppSearch
           label="Filters"
           search={search}
           setSearch={setSearch}
-          onPressBtn={() => filterSheetRef.current.open()}
+          onPressBtn={() => filterSheetRef.current?.open()}
         />
 
-        {/* Projects List */}
+        
         <FlatList
-          data={mockProjects}
+          data={projectData?.data}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <ProjectCard project={item} onPress={handlePressProject} />
@@ -99,25 +110,13 @@ const Projects: React.FC = () => {
           contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
         />
 
-        {/* Floating Add Button */}
+        
         <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />
       </View>
 
-      {/* Selection Modal */}
-      <SelectionModal
-        isVisible={showFilterModal}
-        title="Filter"
-        buttonText="Save"
-        onClose={() => setShowFilterModal(false)}
-        data={projectsFIlter}
-        onPressSave={handleSaveFilter}
-        selectedOption={activeFilter}
-        onPress={(option) => setActiveFilter(option)}
-      />
-
-      {/* Bottom Sheet */}
-      <RbSheetComponet ref={filterSheetRef} height={hp(38)}>
-        <FilterSheet />
+      
+      <RbSheetComponet ref={filterSheetRef} height={hp(41)}>
+        <FilterSheet onApply={handleApplyFilters} />
       </RbSheetComponet>
     </AppWrapper>
   );

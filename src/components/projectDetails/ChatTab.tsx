@@ -8,7 +8,12 @@ import { image1, image4 } from "@/utilities/dummyData";
 import globalStyles from "@/styles/globalStyles";
 import TagCard from "./TagCard";
 import { SearchIcon } from "@/assets/svg";
-import { truncateText } from "@/utilities/helperFunctions";
+import { getLastMessage, truncateText } from "@/utilities/helperFunctions";
+import { useGetProjectsChatsQuery } from "@/services/apis/projectsSlice";
+import { useSelector } from "react-redux";
+import EmptyList from "@/core/EmptyList";
+import CustomeLoader from "@/core/CustomeLoader";
+import moment from "moment";
 
 const teamsData = [
     {
@@ -39,6 +44,12 @@ const ChatTab = ({
     project: any;
     onPress: (p: any) => void;
 }) => {
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    const { data, isLoading, } = useGetProjectsChatsQuery(
+        { projectId: project?._id, userId: userInfo?.id },
+        { refetchOnMountOrArgChange: true }
+    );
+
     const renderItem = ({ item }: any) => (
         <Pressable onPress={() => onPress(item)}>
             <View style={styles.item}>
@@ -55,18 +66,19 @@ const ChatTab = ({
 
                         </View>
                         <AppText variant={Variant.smallCaption} color={colors.textGray}>
-                            {item?.projectName}
+                            {project?.name}
                         </AppText>
                         <AppText variant={Variant.smallCaption} color={colors.textGray}>
                             <AppText variant={Variant.smallCaption} color={colors.black}>
-                                {item?.lastSender}
-                            </AppText>   {truncateText(item?.lastMessage, 25)}
+                                {item?.lastMessage?.sender?.name}: {" "}
+                            </AppText>
+                            {truncateText(getLastMessage(item?.lastMessage), 25)}
                         </AppText>
                     </View>
                     <View style={styles.timeContainer}>
-                      
+
                         <AppText color={colors.textGray} variant={Variant.smallCaption}>
-                            1 hour ago 
+                            {moment(item?.lastMessageSentAt).fromNow()}
                         </AppText>
                     </View>
                 </View>
@@ -75,7 +87,7 @@ const ChatTab = ({
     );
 
     return (
-        <Scrollable containerStyle={styles.container}>
+        <View style={styles.container}>
             {/* Title */}
             <AppText variant={Variant.regularFontSemiBold}>
                 {project?.title || "Project Chats"}
@@ -92,15 +104,22 @@ const ChatTab = ({
                 </View>
 
             </View>
-
-            <FlatList
-                data={teamsData}
-                renderItem={renderItem}
-                keyExtractor={(item, index) => `${item.name}-${index}`}
-                contentContainerStyle={{ gap: hp(1), marginTop: hp(2) }}
-                showsVerticalScrollIndicator={false}
-            />
-        </Scrollable>
+            <View style={{ flex: 1 }}>
+                {isLoading ?
+                    <View style={{ flex: 1 }}>
+                        <CustomeLoader />
+                    </View> :
+                    <FlatList
+                        data={data?.data || []}
+                        renderItem={renderItem}
+                        keyExtractor={(item, index) => `${item.name}-${index}`}
+                        contentContainerStyle={{ gap: hp(1), marginTop: hp(2) }}
+                        showsVerticalScrollIndicator={false}
+                        ListEmptyComponent={() => <EmptyList title="No Chats Found" />}
+                    />
+                }
+            </View>
+        </View>
     );
 };
 
@@ -109,6 +128,7 @@ export default ChatTab;
 const styles = StyleSheet.create({
     container: {
         paddingVertical: hp(2),
+        flex: 1
     },
     item: {
         padding: hp(1.5),

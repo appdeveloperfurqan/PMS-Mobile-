@@ -6,36 +6,35 @@ import globalStyles from "@/styles/globalStyles";
 import { CalendarWhite, CheckGreen, LaoderIcon, UsersWhite } from "@/assets/svg";
 
 interface ProjectProgressProps {
-    item: any;
-    progress?: boolean;
+    progress?: any;
     users?: boolean;
     calendar?: boolean
     check?: boolean
     bar?: boolean
     Icon?: React.ReactNode;
+    label?: string
 }
 
-const ProjectProgress: React.FC<ProjectProgressProps> = ({ item, check, bar, Icon }) => {
-    console.log("ICONSADS", Icon)
+const ProjectProgress: React.FC<ProjectProgressProps> = ({ progress, check, bar, Icon, label = "Lorem Iposum" }) => {
     return (
         <View style={styles.container}>
             <View style={styles.innerBox}>
                 <View style={styles.headerRow}>
                     <View>
-                        <AppText variant={Variant.title}>{`${item?.progress || 65}%`}</AppText>
-                        <AppText color={colors.textGray} variant={Variant.body}>
-                            Progress
+                        <AppText variant={Variant.title}>{`${progress ?? "0"}`}</AppText>
+                        <AppText color={colors.textGray} variant={Variant.caption}>
+                            {label}
                         </AppText>
                     </View>
                     <View style={[styles.iconCircle, { backgroundColor: check ? colors.bgGreen : colors.blue }]} >
-                        {check && <CheckGreen height={wp(5)} width={wp(5)} />  }
+                        {check && <CheckGreen height={wp(5)} width={wp(5)} />}
                         {Icon && Icon}
                     </View>
                 </View>
                 {
                     bar &&
-                    <View style={[globalStyles.progressBg, {marginTop: hp(.5)}]}>
-                        <View style={[globalStyles.progressFill, { width: `${item?.progress || 65}%` }]} />
+                    <View style={[globalStyles.progressBg, { marginTop: hp(.5) }]}>
+                        <View style={[globalStyles.progressFill, { width: `${progress || 0}%` }]} />
                     </View>
 
                 }

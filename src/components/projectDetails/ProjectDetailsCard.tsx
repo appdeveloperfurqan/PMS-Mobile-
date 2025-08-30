@@ -4,13 +4,13 @@ import { colors, hp, wp } from '@/theme'
 import { AppText } from '@/core'
 import { Variant } from '@/core/AppText'
 import globalStyles from '@/styles/globalStyles'
-const cartSummary = [
-    { label: 'Platform', detail: 'web-mobile' },
-    { label: 'Backend', detail: 'Priority' },
-    { label: 'Phase', detail: 'frontend' },
-    { label: 'Priority', detail: 'high' },
-];
-const ProjectDetailsCard = ({ label, divider }: { label?: string, divider?: boolean }) => {
+const ProjectDetailsCard = ({ label, divider, project }: { label?: string, divider?: boolean, project?: any }) => {
+    const cartSummary = [
+        { label: 'Platform', detail: project?.platform },
+        { label: 'Backend', detail: project?.backendTechnology },
+        { label: 'Phase', detail: 'frontend' },
+        { label: 'Priority', detail: project?.priority },
+    ];
     return (
         <View style={styles.cardContainer}>
             {label && <AppText color={colors.black} variant={Variant.regularFontBold}>
@@ -25,15 +25,15 @@ const ProjectDetailsCard = ({ label, divider }: { label?: string, divider?: bool
                     <AppText color={colors.textGray} variant={Variant.body}>{item.detail}</AppText>
                 </View>
             ))}
-           {divider && <>
+            {divider && <>
                 <View style={styles.divider} />
                 <View style={[globalStyles.rowJustify, styles.summaryRow]}>
                     <AppText variant={Variant.body}>Success Rate</AppText>
-                    <AppText color={colors.green} variant={Variant.body}>85%</AppText>
+                    <AppText color={colors.green} variant={Variant.body}>{project?.successRate}%</AppText>
                 </View>
                 <View style={[globalStyles.rowJustify, styles.summaryRow]}>
                     <AppText variant={Variant.body}>Failure Rate</AppText>
-                    <AppText color={colors.red} variant={Variant.body}>15%</AppText>
+                    <AppText color={colors.red} variant={Variant.body}>{project?.failureRate}%</AppText>
                 </View>
             </>}
         </View>

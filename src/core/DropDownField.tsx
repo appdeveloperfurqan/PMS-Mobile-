@@ -27,10 +27,11 @@ interface DropDownFieldProps {
   value?: DropDownItem | null;
   onChange: (item: DropDownItem) => void;
   error?: string;
-  style?: ViewStyle | ViewStyle[]; 
+  style?: ViewStyle | ViewStyle[];
   placeholder?: string;
   label?: string;
   height?: number;
+  wrapperStyle?: ViewStyle | ViewStyle[];
 }
 
 const DropDownField: React.FC<DropDownFieldProps> = ({
@@ -118,6 +119,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
           contentContainerStyle={{
             paddingBottom: hp(2),
             marginBottom: hp(2),
+            paddingHorizontal: wp(2),
           }}
           showsVerticalScrollIndicator={false}
         >
@@ -125,7 +127,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
             Select
           </AppText>
 
-          {data.map((item) => (
+          {data.map((item, index) => (
             <TouchableOpacity
               key={item.id}
               style={{
@@ -134,6 +136,8 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
                 paddingHorizontal: hp(2),
                 backgroundColor:
                   value?._id === item._id ? colors.lightBlue : colors.white,
+                borderBottomWidth: index === data.length - 1 ? 0 : 1,
+                borderBottomColor: colors.borderGray,
               }}
               onPress={() => handleSelectedItem(item)}
             >

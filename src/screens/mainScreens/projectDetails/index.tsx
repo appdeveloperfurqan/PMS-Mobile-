@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, FlatList, StyleSheet } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
 import { mockProjects, projectsFIlter } from "@/utilities/dummyData";
 import AppWrapper from "@/core/AppWrapper";
@@ -20,11 +20,21 @@ import ReportsTab from "@/components/projectDetails/ReportsTab";
 import DocumentTab from "@/components/projectDetails/DocumentTab";
 import ChatTab from "@/components/projectDetails/ChatTab";
 import AiSummaryTab from "@/components/projectDetails/AiSummaryTab";
+import { useGetProjectByIdQuery } from "@/services/apis/projectsSlice";
+import { SvgLoader } from "@/assets/svg";
+import { ActivityIndicator } from "react-native";
+import CustomeLoader from "@/core/CustomeLoader";
 
 const FILTERS = ["Frontend", "Backend", "Planning", "Design"];
 
 const ProjectDetails = () => {
     const navigation = useNavigation<any>();
+    const { project } = useRoute<any>().params;
+    // console.log("project:::::::::@#34", project?._id);
+    const { data, isLoading, error } = useGetProjectByIdQuery(project?._id, {
+        refetchOnMountOrArgChange: true,
+    });
+    // console.log("data:::::::::::::33", data?.data);
     const [search, setSearch] = useState("");
     const [activeFilter, setActiveFilter] = useState("Frontend");
     const [showFilterModal, setShowFilterModal] = useState(false);
@@ -37,13 +47,19 @@ const ProjectDetails = () => {
         {
             key: "OverView",
             title: "OverView",
-            component: () => <OverViewTab />,
+            component: () =>
+                isLoading ?
+                    <CustomeLoader /> :
+                    <OverViewTab project={data?.data} />,
         },
         {
             key: "Team",
             dots: true,
             title: "Team",
-            component: () => <TeamTab />,
+            component: () => 
+                isLoading ?
+                <CustomeLoader /> :
+                <TeamTab project={data?.data} />,
         },
         {
             key: "Tasks",
@@ -67,7 +83,7 @@ const ProjectDetails = () => {
             key: "Chat",
             dots: true,
             title: "Chats",
-            component: () => <ChatTab />,
+            component: () => <ChatTab project={data?.data}/>,
         },
         {
             key: "AiSummary",

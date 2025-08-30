@@ -8,31 +8,30 @@ import { prioritiesData, projectStatus } from "@/utilities/dummyData";
 import { Variant } from "@/core/AppText";
 
 type FilterSheetProps = {
-  initialRole?: string;
+  initialPriority?: string;
   initialStatus?: string;
   roleOptions?: string[];
   statusOptions?: string[];
-  onApply?: (filters: { role: string; status: string }) => void;
+  onApply?: (filters: { priority: string; status: string }) => void;
   onReset?: () => void;
   label?: string;
+  projectsDropdown?: boolean
 };
 
 const FilterSheet: React.FC<FilterSheetProps> = ({
-  initialRole = "",
+  initialPriority = "",
   initialStatus = "",
-  roleOptions = ["Admin", "Member", "Client"],
-  statusOptions = ["Active", "Inactive", "Pending"],
   label = "Filter",
   onApply,
   onReset,
+  projectsDropdown
 }) => {
-  const [role, setRole] = useState(initialRole);
+  const [priority, setPriority] = useState(initialPriority);
   const [status, setStatus] = useState(initialStatus);
 
-  const handleApply = () => onApply?.({ role, status });
+  const handleApply = () => onApply?.({ priority, status });
 
   const handleReset = () => {
-    setRole("");
     setStatus("");
     onReset?.();
   };
@@ -45,25 +44,25 @@ const FilterSheet: React.FC<FilterSheetProps> = ({
       >
         {label}
       </AppText>
-      <DropDownField
+      {projectsDropdown && <DropDownField
         value={status}
         label="Projects"
         data={prioritiesData}
         onChange={setStatus}
         height={hp(31)}
-      />
+      />}
       <DropDownField
-        value={role}
+        value={status}
         label="Status"
         data={projectStatus}
-        onChange={setRole}
+        onChange={setStatus}
         height={hp(36)}
       />
       <DropDownField
-        value={status}
+        value={priority}
         label="Priotiy"
         data={prioritiesData}
-        onChange={setStatus}
+        onChange={setPriority}
         height={hp(31)}
       />
 

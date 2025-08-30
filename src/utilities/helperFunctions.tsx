@@ -314,6 +314,11 @@ export const getStatusColor = (status: string) => {
       };
     case "critical":
       return {
+        backgroundColor: colors.lightOrange,
+        color: colors.orange,
+      };
+    case "low":
+      return {
         backgroundColor: colors.lightBlue,
         color: colors.primary,
       };
@@ -322,5 +327,44 @@ export const getStatusColor = (status: string) => {
         backgroundColor: colors.whiteF2,
         color: "black",
       };
+  }
+};
+
+// utils/cleanParams.ts
+export const cleanParams = (params?: Record<string, any>) => {
+  if (!params) return {};
+
+  return Object.fromEntries(
+    Object.entries(params).filter(([_, value]) => {
+      // Exclude null, undefined, empty string (including spaces)
+      if (value === null || value === undefined) return false;
+      if (typeof value === "string" && value.trim() === "") return false;
+      return true;
+    })
+  );
+};
+
+export const getLastMessage = (chat: any) => {
+  // console.log("chat :::::::", chat);
+
+  switch (chat.messageType) {
+    case "file":
+      return "📁 File shared";
+    case "contact":
+      return "📇 Contact shared";
+    case "video":
+      return "🎥 Video shared";
+    case "image":
+      return "🖼️ Image shared";
+    case "current_location":
+      return "📍 Location shared";
+    case "live_location":
+      return "📍 Live location shared";
+    case "audio":
+      return "🎵 Audio message";
+    case "link":
+      return "🔗 Link shared";
+    default:
+      return chat.content || "📝 No message available";
   }
 };

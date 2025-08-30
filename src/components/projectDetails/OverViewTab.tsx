@@ -7,9 +7,11 @@ import ProjectProgress from "../ProjectProgress";
 import globalStyles from "@/styles/globalStyles";
 import ProjectTimeline from "./ProjectTimeline";
 import ProjectDetailsCard from "./ProjectDetailsCard";
-import { CalendarWhite, LaoderIcon, UsersWhite } from "@/assets/svg";
+import { CalendarWhite, FolderIcon, GoalIcon, LaoderIcon, UsersWhite } from "@/assets/svg";
+import TagCard from "./TagCard";
+import moment from "moment";
+import ProgressBar from "../ProgressBar";
 
-// ---------- Main Card ----------
 const OverViewTab = ({
   project,
   onPress,
@@ -17,31 +19,40 @@ const OverViewTab = ({
   project: any;
   onPress: (p: any) => void;
 }) => {
+  const createdDate = moment(project?.startDate).format("MMM D, YYYY h:mm A");
+  const startDate = moment(project?.startDate).format("MMM D, YYYY h:mm A");
+  const endDate = moment(project?.endDate).format("MMM D, YYYY h:mm A");
+  console.log("project:::::::::  ", project);
+  const checkDate = (date: string) => {
+    if (moment(date).isBefore(moment(new Date()))) {
+      return moment(date).format("MMM D, YYYY h:mm A");
+    }
+  }
+
   return (
     <Scrollable containerStyle={styles.container}>
       {/* Title */}
       <AppText variant={Variant.regularFontSemiBold}>
-        {project?.title || "E-commerce Platform Development"}
+        {project?.name}
       </AppText>
 
       {/* Tags */}
       <View style={styles.tagsRow}>
-        <Tag label={project?.platForm || "Platform"} borderColor={colors.blue} />
-        <Tag label={project?.status || "Status"} borderColor={colors.orange} />
+        <TagCard label={project?.status} bgColor={colors?.offwhite1} textColor={colors?.black} />
+        <TagCard label={project?.platform} bgColor={colors?.lightGreen} textColor={colors?.green} />
       </View>
 
       {/* Description */}
       <AppText color={colors.textGray} variant={Variant.body}>
-        {project?.description ||
-          "Complete e-commerce solution with modern UI/UX and advanced features"}
+        {project?.description}
       </AppText>
 
       {/* Timeline */}
       <ProjectTimeline
         items={[
-          { label: "August 8th, 2024 - 9.30 AM", completed: true },
-          { label: "August 25th, 2024 - 9.30 AM", completed: true },
-          { label: "August 25th, 2024 - 9.30 AM", completed: false },
+          { label: createdDate, completed: checkDate(project?.createdAt) },
+          { label: startDate, completed: checkDate(project?.startDate) },
+          { label: endDate, completed: checkDate(project?.endDate) },
         ]}
       />
 
@@ -50,13 +61,31 @@ const OverViewTab = ({
 
       {/* Progress rows */}
       <View style={styles.rowBetween}>
-        <ProjectProgress bar Icon={<LaoderIcon height={wp(5)} width={wp(5)} />} progress item={project} />
-        <ProjectProgress Icon={<UsersWhite height={wp(5)} width={wp(5)} />} item={project} users />
+        <ProjectProgress
+          Icon={<LaoderIcon height={wp(5)} width={wp(5)} />}
+          progress={project?.progress}
+          label="Progress"
+          bar
+        />
+        <ProjectProgress
+          Icon={<UsersWhite height={wp(5)} width={wp(5)} />}
+          progress={project?.assignedTeam?.length}
+          users
+          label="Team Size"
+        />
       </View>
 
       <View style={styles.rowBetween}>
-        <ProjectProgress item={project} check />
-        <ProjectProgress Icon={<CalendarWhite height={wp(5)} width={wp(5)} />} item={project} calendar />
+        <ProjectProgress
+          check
+          progress={`${project?.successRate || 0}%`}
+          label="Success Rate"
+        />
+        <ProjectProgress
+          Icon={<GoalIcon height={wp(5)} width={wp(5)} />}
+          progress={moment(project?.endDate).format("MMM D")}
+          label="End Date"
+        />
       </View>
 
       {/* Requirements */}
@@ -69,8 +98,7 @@ const OverViewTab = ({
           color={colors.textGray}
           variant={Variant.body}
         >
-          {project?.requirements ||
-            "Build a modern e-commerce platform with user authentication, product catalog, shopping cart, payment integration, and admin dashboard. Must be responsive and support both web and mobile platforms."}
+          {project?.requirements}
         </AppText>
       </View>
 
@@ -82,20 +110,7 @@ const OverViewTab = ({
         <AppText color={colors.black} variant={Variant.regularFontBold}>
           Project Dates
         </AppText>
-        <View style={[globalStyles.rowJustify, styles.summaryRow]}>
-          <AppText variant={Variant.caption}>Overall Progress</AppText>
-          <AppText color={colors.black} variant={Variant.caption}>
-            {project?.progress || 65}%
-          </AppText>
-        </View>
-        <View style={globalStyles.progressBg}>
-          <View
-            style={[
-              globalStyles.progressFill,
-              { width: `${project?.progress || 65}%` },
-            ]}
-          />
-        </View>
+        <ProgressBar progress={project?.progress} />
         <View style={[globalStyles.rowJustify, styles.summaryRow]}>
           <AppText color={colors.textGray} variant={Variant.caption}>
             Start: Dec 31, 2023
@@ -109,14 +124,6 @@ const OverViewTab = ({
   );
 };
 
-// ---------- Reusable Tag ----------
-const Tag = ({ label, borderColor }: { label: string; borderColor: string }) => (
-  <View style={[styles.tag, { borderColor: borderColor ?? colors.borderGray }]}>
-    <AppText style={styles.tagText} variant="caption">
-      {label}
-    </AppText>
-  </View>
-);
 
 export default OverViewTab;
 
@@ -128,19 +135,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     marginTop: hp(0.5),
-  },
-  tag: {
-    paddingHorizontal: wp(2.5),
-    paddingVertical: hp(0.4),
-    borderRadius: wp(2),
-    marginRight: wp(1.5),
-    marginBottom: hp(0.8),
-    borderWidth: 1,
-    borderColor: colors.borderGray,
-  },
-  tagText: {
-    color: colors.black,
-    fontSize: getFontSize(12),
   },
   divider: {
     height: 1,
@@ -160,9 +154,5 @@ const styles = StyleSheet.create({
     marginTop: hp(2),
     gap: hp(1),
     padding: wp(3),
-  },
-  summaryRow: {
-    width: "100%",
-    marginTop: hp(0.2),
   },
 });

@@ -6,7 +6,7 @@ import globalStyles from "@/styles/globalStyles";
 import { Variant } from "@/core/AppText";
 
 interface ProgressBarProps {
-  progress: string | number;
+  progress: any;
 }
 
 const ProgressBar: React.FC<ProgressBarProps> = ({ progress }) => {
@@ -19,7 +19,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ progress }) => {
         </AppText>
       </View>
       <View style={globalStyles.progressBg}>
-        <View style={[globalStyles.progressFill, { width: `${65}%` }]} />
+        <View style={[globalStyles.progressFill, { width: `${progress}%` }]} />
       </View>
     </>
   );

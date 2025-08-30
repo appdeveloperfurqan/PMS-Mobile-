@@ -8,7 +8,7 @@ import { CalendarBlack } from "@/assets/svg";
 
 interface TimelineItem {
     label: string;
-    completed?: boolean; // ✅ optional flag for completion
+    completed?: any; // ✅ optional flag for completion
 }
 
 interface ProjectTimelineProps {

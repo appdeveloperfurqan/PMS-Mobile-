@@ -11,7 +11,7 @@ interface CustomeLoaderProps {
 const CustomeLoader: React.FC<CustomeLoaderProps> = ({ size = "large", color }) => {
   return (
     <View style={globalStyles.centerContent}>
-      <ActivityIndicator size={size} color={color ?? colors.secondary} />
+      <ActivityIndicator size={size} color={color ?? colors.primary} />
     </View>
   )
 }

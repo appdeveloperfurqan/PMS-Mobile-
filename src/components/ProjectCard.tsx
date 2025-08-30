@@ -11,23 +11,14 @@ import { useNavigation } from "@react-navigation/native";
 import { screenNames } from "@/navigation/screenNames";
 import TagCard from "./projectDetails/TagCard";
 
-// ---------- Reusable Subcomponents ----------
-
-const Tag = ({ label, borderColor }: { label: string, borderColor: string }) => (
-  <View style={[styles.tag, { borderColor: borderColor ?? colors.borderGray }]}>
-    <AppText style={styles.tagText} variant="caption">
-      {label}
-    </AppText>
-  </View>
-);
-
-// ---------- Main Card ----------
 
 const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => void }) => {
+  // console.log("Projects Card:", project);
   const statusColor = getStatusColor(project.priority);
   const startDate = moment(project.startDate).format("MMM D, YYYY");
   const endDate = moment(project.endDate).format("MMM D, YYYY");
   const navigation = useNavigation<any>();
+
   return (
     <Pressable
       style={styles.card}
@@ -36,8 +27,8 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
     >
       {/* Header */}
       <View style={styles.rowBetween}>
-        <AppText style={styles.title}>{project.title}</AppText>
-        <TagCard label={project.priority} borderColor={statusColor.color} bgColor={statusColor.backgroundColor} />
+        <AppText style={styles.title}>{project?.name}</AppText>
+        <TagCard label={project.priority} textColor={statusColor.color} bgColor={statusColor.backgroundColor} />
       </View>
 
       {/* Description */}
@@ -49,11 +40,11 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
       <View style={[globalStyles.rowJustify, { marginTop: hp(0.4) }]}>
         <View style={globalStyles.flexRowGap}>
           <AppText color={colors.textGray} variant={Variant.caption}>Backend:</AppText>
-          <AppText color={colors.black} variant={Variant.caption}>{project?.backend}</AppText>
+          <AppText color={colors.black} variant={Variant.caption}>{project?.backendTechnology}</AppText>
         </View>
         <View style={globalStyles.flexRowGap}>
           <AppText color={colors.textGray} variant={Variant.caption}>Team:</AppText>
-          <AppText color={colors.black} variant={Variant.caption}>{project?.team?.length}</AppText>
+          <AppText color={colors.black} variant={Variant.caption}>{project?.assignedTeam?.length}</AppText>
         </View>
       </View>
 
@@ -61,7 +52,7 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
       <View style={{ marginVertical: hp(1) }}>
         <View style={globalStyles.flexRowGap}>
           <CalendarIcon height={wp(4)} width={wp(4)} />
-          <AppText color={colors.textGray} variant={Variant.caption}>
+          <AppText color={colors.textGray} variant={Variant.caption}> 
             {startDate} - {endDate}
           </AppText>
         </View>
@@ -69,8 +60,8 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
 
       {/* Tags */}
       <View style={styles.tagsRow}>
-        <Tag label={project.status} borderColor={colors?.orange} />
-        <Tag label={project.platForm} />
+        <TagCard label={project?.status} bgColor={colors?.offwhite1} textColor={colors?.black} />
+        <TagCard label={project?.platform} bgColor={colors?.lightGreen} textColor={colors?.green} />
       </View>
     </Pressable>
   );
@@ -86,7 +77,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderGray,
     borderRadius: wp(4),
     // marginTop: hp(2),
-    gap: hp(1),
+    gap: hp(0.2),
     padding: wp(3),
   },
   rowBetween: {
