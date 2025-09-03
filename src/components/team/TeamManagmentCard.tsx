@@ -1,88 +1,56 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { AppText, Pressable } from "@/core";
+import { AppText, Pressable, Scrollable } from "@/core";
 import { colors, wp, hp, getFontSize } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
 import { CalendarGray, CheckGray, ClockGray, SprintIcon, UserGray } from "@/assets/svg";
 import { Variant } from "@/core/AppText";
-import { getStatusColor } from "@/utilities/helperFunctions";
+import { getStatusColor, truncateText } from "@/utilities/helperFunctions";
 import { screenNames } from "@/navigation/screenNames";
-import TagCard from "../projectDetails/TagCard";
 import InfoRow from "../InfoRow";
 import ProgressBar from "../ProgressBar";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import images from "@/assets/images";
 import { Image } from "react-native";
+import TagCard from "../projectDetails/TagCard";
+import moment from "moment";
 
 // ---------- Types ----------
 interface TaskManagmentCardProps {
-    project: {
-        id: string | number;
-        title: string;
-        priority: string;
-        assignee?: string;
-        date?: string;
-        hours?: string;
-        sprint?: string;
-        progress?: number;
-    };
-    onPress?: (project: any) => void;
+    item: any,
+    onPress?: (item: any) => void;
     onPressBar?: () => void
 }
 
 // ---------- Component ----------
-const TeamManagmentCard: React.FC<TaskManagmentCardProps> = ({ project, onPress, onPressBar }) => {
+const TeamManagmentCard: React.FC<TaskManagmentCardProps> = ({ item, onPress, onPressBar }) => {
     const navigation = useNavigation<any>();
-    const statusColor = getStatusColor(project.priority);
-
+    const joinDate = moment(item?.joinDate).format("MMM D, YYYY");
     const handlePress = () => {
         if (onPress) {
-            onPress(project);
+            onPress(item);
         } else {
-            navigation.navigate(screenNames.PROJECT_DETAILS, { project });
+            navigation.navigate(screenNames.PROJECT_DETAILS, { item });
         }
     };
-    const {
-        title = "Implement user authentication API",
-        description = "Complete e-commerce solution with modern UI/UX and advanced features",
-        assignee = "John Doe",
-        date = "Feb 14",
-        hours = "6.5h / 12h",
-        sprint = "Sprint 12",
-        progress = 65,
-        tags = [
-            {
-                label: "High",
-                bgColor: colors.lightRed,
-                textColor: colors.red
-            },
-            {
-                label: "In progress",
-                bgColor: colors.lightBlue,
-                textColor: colors.blue
-            },
-
-        ],
-
-    } = {}
     return (
-        <Pressable style={styles.card} activeOpacity={0.8} onPress={handlePress}>
+        <Pressable onPress={handlePress} style={styles.card} activeOpacity={0.8}>
             {/* Header */}
             <View style={styles.rowBetween}>
                 <View style={styles.row}>
                     <Image
-                        source={images.profilePlaceholder}
+                        source={item?.avatar ? { uri: item?.avatar } : images.profilePlaceholder}
                         style={styles.image}
                     />
                     <View style={styles.textContainer}>
                         <View style={globalStyles.flexRowGap}>
                             <AppText color={colors.black} variant={Variant.body}>
-                                Furqan Hameed
+                                {item?.name}
                             </AppText>
                         </View>
                         <AppText variant={Variant.caption} color={colors.textGray}>
-                            EMP-007
+                            {item?.bio ? truncateText(item?.bio, 25) : 'No bio'}
                         </AppText>
                     </View>
                 </View>
@@ -97,33 +65,32 @@ const TeamManagmentCard: React.FC<TaskManagmentCardProps> = ({ project, onPress,
             {/* Description */}
             <View style={styles.descriptionRow}>
                 <InfoRow icon={CalendarGray} label={'Join Date'} />
-                <AppText variant={Variant.caption}>2022-01-01</AppText>
+                <AppText variant={Variant.caption}>{joinDate}</AppText>
             </View>
             <View style={styles.descriptionRow}>
                 <View style={globalStyles.flexRowGap}>
                     <AppText color={colors.textGray} variant={Variant.smallCaption}>Role:</AppText>
-                    <AppText color={colors.black} variant={Variant.smallCaption}>Mobile App Developer</AppText>
+                    <AppText color={colors.black} variant={Variant.smallCaption}>{item?.role}</AppText>
                 </View>
                 <View style={globalStyles.flexRowGap}>
                     <AppText color={colors.textGray} variant={Variant.smallCaption}>Department:</AppText>
-                    <AppText color={colors.black} variant={Variant.smallCaption}>Engineering</AppText>
+                    <AppText color={colors.black} variant={Variant.smallCaption}>{item?.department}</AppText>
                 </View>
 
             </View>
             {/* Info Rows */}
-            <View style={[globalStyles.flexRowGap]}>
-                <TagCard label={'React'} borderColor={colors.borderGray} />
-                <TagCard label={'Node.js'} borderColor={colors.borderGray} />
-                <TagCard label={'Next.js'} borderColor={colors.borderGray} />
-                <TagCard label={'Typescript'} borderColor={colors.borderGray} />
-            </View>
+            <Scrollable horizontal containerStyle={[globalStyles.flexRowGap]}>
+                {item?.techStack.map((item: any) => (
+                    <TagCard key={item} label={item} borderColor={colors.borderGray} />
+                ))}
+            </Scrollable>
         </Pressable>
     );
 };
 
 export default TeamManagmentCard;
 
-// ---------- Styles ----------
+
 const styles = StyleSheet.create({
     card: {
         borderWidth: 1,

@@ -15,6 +15,7 @@ import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
 import { useAllProjectsQuery, useGetProjectsStatsQuery } from "@/services/apis/projectsSlice";
+import { prioritiesData, projectStatus } from "@/utilities/dummyData";
 
 type RootStackParamList = {
   Projects: undefined;
@@ -31,7 +32,10 @@ type Project = {
 const Projects: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const filterSheetRef = useRef<any>(null);
-
+  const filterData = [
+    { key: "status", label: "Status", data: projectStatus },
+    { key: "priority", label: "Priority", data: prioritiesData },
+  ]
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ status: "", priority: "" });
 
@@ -57,7 +61,7 @@ const Projects: React.FC = () => {
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>
-        
+
         <TabHeader
           title="Projects"
           onNotificationPress={() => console.log("Notification Pressed")}
@@ -91,7 +95,7 @@ const Projects: React.FC = () => {
           />
         </View>
 
-        
+
         <AppSearch
           label="Filters"
           search={search}
@@ -99,7 +103,7 @@ const Projects: React.FC = () => {
           onPressBtn={() => filterSheetRef.current?.open()}
         />
 
-        
+
         <FlatList
           data={projectData?.data}
           keyExtractor={(item) => item.id}
@@ -110,13 +114,15 @@ const Projects: React.FC = () => {
           contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
         />
 
-        
+
         <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />
       </View>
 
-      
+
       <RbSheetComponet ref={filterSheetRef} height={hp(41)}>
-        <FilterSheet onApply={handleApplyFilters} />
+        <FilterSheet
+          data={filterData}
+          onApply={handleApplyFilters} />
       </RbSheetComponet>
     </AppWrapper>
   );

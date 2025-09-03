@@ -22,6 +22,7 @@
     "@reduxjs/toolkit": "^2.8.2",
     "@types/lodash": "^4.17.20",
     "add": "^2.0.6",
+    "axios": "^1.11.0",
     "lodash": "^4.17.21",
     "moment": "^2.30.1",
     "react": "19.0.0",

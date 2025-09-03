@@ -46,26 +46,26 @@ const TeamTab = ({
       <View style={styles.item}>
         <View style={styles.row}>
           <Image
-            source={item?.photo ? { uri: item.photo } : images.profilePlaceholder}
+            source={item?.userId?.avatar ? { uri: item.userId?.avatar } : images.profilePlaceholder}
             style={styles.image}
           />
           <View style={styles.textContainer}>
             <View style={globalStyles.flexRowGap}>
               <AppText color={colors.black} variant={Variant.body}>
-                {item?.name}
+                {item?.userId?.name}
               </AppText>
               {item?.tag &&
                 <TagCard label="Lead" bgColor={colors.lightBlue} textColor={colors.blue} />
               }
             </View>
             <AppText variant={Variant.caption} color={colors.textGray}>
-              {item?.role}
+              {item?.userId?.role}
             </AppText>
           </View>
           <View style={styles.timeContainer}>
-            <AppText variant={Variant.smallCaption}>{item?.time || 'Full day'}</AppText>
+            <AppText variant={Variant.smallCaption}>{item?.allocation}</AppText>
             <AppText color={colors.textGray} variant={Variant.smallCaption}>
-              {item?.days || 60} days
+              {item?.duration || 60} days
             </AppText>
           </View>
         </View>

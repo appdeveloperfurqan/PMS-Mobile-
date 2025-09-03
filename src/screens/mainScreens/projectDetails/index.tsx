@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { View, FlatList, StyleSheet } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
-import { mockProjects, projectsFIlter } from "@/utilities/dummyData";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import AppSearch from "@/components/AppSearch";

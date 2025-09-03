@@ -23,6 +23,8 @@ import { DummyMessages, mediaOptions } from '@/utilities/dummyData';
 import { Variant } from '@/core/AppText';
 import RenderChatItem from '@/components/chatScreen/RenderChatItem';
 import { styles } from './styles';
+import { useGetChatByIdQuery } from '@/services/apis/chatSlice';
+import { useSelector } from 'react-redux';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -63,11 +65,17 @@ const swipeThreshold = screenWidth * 0.02;
 const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const route = useRoute<RouteProp<RootStackParamList, 'ChatScreen'>>();
     const navigation = useNavigation<any>();
-    const userInfo = ''
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
     const chatData = route.params?.item ?? null;
     const isRequest = route.params?.isRequest;
-
+    const { data, isLoading, error } = useGetChatByIdQuery({
+        chatId: chatData?._id ?? '',
+        userId: userInfo?.id ?? '',
+    }, {
+        refetchOnMountOrArgChange: true,
+    });
+    console.log('chatData:::::::', data);
     const [chatId, setChatId] = useState<string | undefined>(chatData?.chatId);
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);

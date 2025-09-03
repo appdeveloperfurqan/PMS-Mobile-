@@ -44,6 +44,7 @@ interface FormFieldProps<T extends FieldValues> {
   label?: string;
   placeholder?: string;
   [key: string]: any;
+  dropDownData?: any[];
 }
 
 const FormField = <T extends FieldValues>({
@@ -53,6 +54,7 @@ const FormField = <T extends FieldValues>({
   type = "textInput",
   label,
   placeholder,
+  dropDownData,
   ...restProps
 }: FormFieldProps<T>): ReactElement => {
   if (type === "fieldArray") {
@@ -166,7 +168,10 @@ const FormField = <T extends FieldValues>({
                 onChange={onChange}
                 label={label}
                 error={error?.message}
+                data={dropDownData}
+                multiple={false}
                 {...restProps}
+
               />
             );
           case "datePicker":

@@ -14,28 +14,8 @@ import { useSelector } from "react-redux";
 import EmptyList from "@/core/EmptyList";
 import CustomeLoader from "@/core/CustomeLoader";
 import moment from "moment";
-
-const teamsData = [
-    {
-        name: "E-commerce Team C",
-        photo: image4,
-        projectName: "E-commerce Platform Development",
-        time: "full-day",
-        days: 60,
-        lastSender: "John Doe",
-        lastMessage: "Hello, can you provide more details about the project?",
-    },
-    {
-        name: "E-commerce Team C",
-        photo: image1,
-        projectName: "E-commerce Platform Development",
-        time: "full-day",
-        days: 60,
-        lastSender: "John Doe",
-        lastMessage: "Hello, can you provide more details about the project?",
-    },
-
-];
+import { useNavigation } from "@react-navigation/native";
+import { screenNames } from "@/navigation/screenNames";
 
 const ChatTab = ({
     project,
@@ -44,6 +24,7 @@ const ChatTab = ({
     project: any;
     onPress: (p: any) => void;
 }) => {
+    const navigation = useNavigation<any>();
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const { data, isLoading, } = useGetProjectsChatsQuery(
         { projectId: project?._id, userId: userInfo?.id },
@@ -51,7 +32,7 @@ const ChatTab = ({
     );
 
     const renderItem = ({ item }: any) => (
-        <Pressable onPress={() => {}}>
+        <Pressable onPress={() => navigation.navigate(screenNames.CHATSCREEN, { item })}>
             <View style={styles.item}>
                 <View style={styles.row}>
                     <Image

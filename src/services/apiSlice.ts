@@ -52,6 +52,6 @@ export const apiSlice = createApi({
   baseQuery: loggingBaseQuery,
   refetchOnFocus: true,
   refetchOnReconnect: true,
-  tagTypes: ['User', 'projects'] as const,
+  tagTypes: ['User', 'projects', 'Users'] as const,
   endpoints: () => ({}),
 })

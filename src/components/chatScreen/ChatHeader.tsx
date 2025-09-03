@@ -47,7 +47,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
                                 color={colors.black}
                                 variant={Variant.regularFontSemiBold}
                             >
-                                {data?.name ?? 'Furqan Hameed'}
+                                {data?.name?.toUpperCase() ?? 'Furqan Hameed'}
                             </AppText>
                         </View>
                         <AppText variant={Variant.caption} style={styles.onlineText}>online</AppText>
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         marginLeft: wp(2.2),
         // backgroundColor: colors.white,
-      
+
         marginBottom: 15
     },
     chatContent: {

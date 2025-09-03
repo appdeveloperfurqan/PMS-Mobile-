@@ -20,23 +20,32 @@ import {
 import { Variant } from "@/core/AppText";
 import TabHeader from "@/components/TabHeader";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { EditIcon, User } from "@/assets/svg";
+import { departmentsData, experienceLevelsData, rolesData, techStacksData } from "@/utilities/dummyData";
+import { useCreateUserMutation, useGetAllManagersQuery } from "@/services/apis/userSlice";
+import { generatePresignedPutUrl, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { useSelector } from "react-redux";
+import { useGeneratePresignedUrlMutation } from "@/services/apis/preSignedUrlApi";
+import moment from "moment";
+import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 interface FormValues {
-  prfileImage: { path: string } | null;
-  fullName: string;
+  avatar: { path: string } | null;
+  name: string;
   email: string;
-  confirmPassword: string;
-  phoneNumber: string;
+  password: string;
+  // confirmPassword: string;
+  phone: string;
   joinDate: string;
-  bioNotes: string;
+  bio: string;
   role: string;
   department: string;
-  positionTitle: string;
+  position: string;
   experienceLevel: string;
-  yearsOfExperience: string;
-  reportingManager: string;
+  experience: string;
+  reportManager: string;
   techStack: string[];
+  status: string;
+  isActive: boolean;
 }
 
 type RootStackParamList = {
@@ -47,6 +56,16 @@ type RootStackParamList = {
 const AddTeamMember: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [customSkill, setCustomSkill] = useState("");
+  const { data, isLoading } = useGetAllManagersQuery();
+  const token = useSelector((state: any) => state.auth.token)
+  const managersData = data?.data?.map((item: any) => ({
+    _id: item?.id,
+    name: item?.name,
+    value: item?.name,
+  }));
+  const calcualtedLength = managersData?.length
+    ? managersData?.length * hp(2) + hp(20)
+    : hp(22);
 
   const {
     control,
@@ -56,42 +75,79 @@ const AddTeamMember: React.FC = () => {
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      prfileImage: null,
-      fullName: "",
-      email: "",
-      confirmPassword: "",
-      phoneNumber: "",
-      joinDate: "",
-      bioNotes: "",
-      role: "",
-      department: "",
-      positionTitle: "",
-      experienceLevel: "",
-      yearsOfExperience: "",
-      reportingManager: "",
-      techStack: [],
+      avatar: null,
+      // name: "",
+      // email: "",
+      // password: "",
+      // phone: "",
+      // joinDate: "",
+      // bio: "",
+      // role: "",
+      // department: "",
+      // position: "",
+      // experienceLevel: "",
+      // experience: "",
+      // reportManager: "",
+      // techStack: [],
+      // status: "Active",
+      // isActive: true,
     },
   });
 
   const techStack = watch("techStack");
+  const [createUser, { isLoading: createUserLoading }] = useCreateUserMutation();
 
   const handleAddSkill = () => {
-    if (customSkill.trim() && !techStack.includes(customSkill.trim())) {
-      setValue("techStack", [...techStack, customSkill.trim()]);
+    if (customSkill.trim() && !techStack.some(item => item.value === customSkill.trim())) {
+      const newSkill = {
+        _id: Date.now(), // unique id for custom skill
+        name: customSkill.trim(),
+        value: customSkill.trim(),
+      };
+      setValue("techStack", [...techStack, newSkill]);
       setCustomSkill("");
     }
   };
 
-  const handleRemoveSkill = (skill: string) => {
+  const handleRemoveSkill = (skillToRemove: any) => {
     setValue(
       "techStack",
-      techStack.filter((s) => s !== skill)
+      techStack.filter((skill) => skill.value !== skillToRemove.value)
     );
   };
 
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    console.log("Form Submitted:", data);
-    navigation.navigate("ProjectDetailScreen", { id: "123" });
+  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    try {
+      console.log("Form Submitted:", data);
+      // return
+      const imageData = {
+        fileName: data?.avatar?.filename,
+        fileType: data?.avatar?.mime,
+        fileSize: data?.avatar?.size,
+      }
+      const { uploadUrl } = await generatePresignedPutUrl(imageData, token);
+      console.log("response :::::", uploadUrl)
+      const dataToSend = {
+        ...data,
+        avatar: uploadUrl,
+        techStack: data?.techStack?.map((item: any) => item?.name),
+        role: data?.role?.value,
+        reportManager: data?.reportManager?._id,
+        experienceLevel: data?.experienceLevel?.value,
+        department: data?.department?.value,
+        joinDate: moment(data?.joinDate).format("YYYY-MM-DD"),
+      }
+      console.log("dataToSend", dataToSend)
+      const res = await createUser(dataToSend);
+      if(res?.data?.success) {
+        showToast(res?.data?.message, 'Success', toastTypes.success)
+        navigation.goBack()
+      }
+      console.log("res::::::::", res)
+    } catch (error) {
+      console.log("error in adding team member", error)
+    }
+
   };
 
   return (
@@ -106,24 +162,23 @@ const AddTeamMember: React.FC = () => {
             Basic employee details
           </AppText>
 
-
           <View style={styles.form}>
             <FormField
               type="profileImage"
               control={control}
-              name="profileImage"
+              name="avatar"
               label="Profile Picture*"
               rules={{ required: "Profile Picture is required" }}
-              error={errors.fullName?.message}
+              error={errors.avatar?.message}
             />
             <FormField
               type="textInput"
               control={control}
-              name="fullName"
+              name="name"
               label="Full Name*"
               placeholder="Enter full name"
               rules={{ required: "Full Name is required" }}
-              error={errors.fullName?.message}
+              error={errors.name?.message}
             />
             <FormField
               type="textInput"
@@ -143,26 +198,24 @@ const AddTeamMember: React.FC = () => {
             <FormField
               type="textInput"
               control={control}
-              name="confirmPassword"
-              label="Confirm Password*"
-              placeholder="Confirm password"
-              rules={{ required: "Confirm Password is required" }}
-              error={errors.confirmPassword?.message}
+              name="password"
+              label="Password*"
+              placeholder="Password"
+              rules={{ required: "Password is required" }}
+              error={errors.password?.message}
+              secureTextEntry
             />
+
             <FormField
               type="phone"
               control={control}
-              name="phoneNumber"
+              name="phone"
               label="Phone Number*"
               placeholder="Enter phone"
               rules={{
                 required: "Phone number is required",
-                pattern: {
-                  value: /^[0-9]{10,15}$/,
-                  message: "Enter valid phone number",
-                },
               }}
-              error={errors.phoneNumber?.message}
+              error={errors.phone?.message}
             />
             <FormField
               type="datePicker"
@@ -176,7 +229,7 @@ const AddTeamMember: React.FC = () => {
             <FormField
               type="textInput"
               control={control}
-              name="bioNotes"
+              name="bio"
               label="Bio / Notes"
               placeholder="Notes"
               multiline
@@ -195,50 +248,56 @@ const AddTeamMember: React.FC = () => {
           </AppText>
 
           <FormField
-            type="textInput"
+            type="dropdown"
             control={control}
             name="role"
             label="Role*"
             placeholder="Enter role"
             rules={{ required: "Role is required" }}
             error={errors.role?.message}
+            dropDownData={rolesData}
           />
           <FormField
-            type="textInput"
+            type="dropdown"
             control={control}
             name="department"
             label="Department"
             placeholder="Enter department"
+            dropDownData={departmentsData}
           />
           <FormField
             type="textInput"
             control={control}
-            name="positionTitle"
+            name="position"
             label="Position Title"
             placeholder="Enter position"
           />
           <FormField
             type="dropdown"
+            dropDownData={experienceLevelsData}
             control={control}
             name="experienceLevel"
             label="Experience Level*"
             placeholder="Select level"
             rules={{ required: "Experience Level is required" }}
             error={errors.experienceLevel?.message}
+            height={hp(26)}
           />
           <FormField
             type="textInput"
             control={control}
-            name="yearsOfExperience"
+            name="experience"
             label="Years of Experience"
             placeholder="Enter years"
           />
           <FormField
             type="dropdown"
             control={control}
-            name="reportingManager"
+            name="reportManager"
             label="Reporting Manager"
             placeholder="Select manager"
+            dropDownData={managersData}
+            height={calcualtedLength}
           />
 
           <FormField
@@ -247,7 +306,9 @@ const AddTeamMember: React.FC = () => {
             name="techStack"
             label="Tech Stack & Skills"
             placeholder="Select Tech Stack"
-            multiple
+            multiple={true}
+            dropDownData={techStacksData}
+            height={hp(56)}
           />
 
           <View style={globalStyles.rowJustify}>
@@ -271,15 +332,12 @@ const AddTeamMember: React.FC = () => {
           </View>
 
           <View style={[globalStyles.flexRowWrap, { marginTop: hp(1) }]}>
-            {techStack.map((skill, idx) => (
+            {techStack?.map((skill, idx) => (
               <View
-                key={idx}
-                style={[
-                  globalStyles.flexRowGap,
-                  styles.skillTag,
-                ]}
+                key={skill._id ?? idx}
+                style={[globalStyles.flexRowGap, styles.skillTag]}
               >
-                <AppText variant={Variant.caption}>{skill}</AppText>
+                <AppText variant={Variant.caption}>{skill.name}</AppText>
                 <Pressable onPress={() => handleRemoveSkill(skill)}>
                   <VectorIcons
                     name={iconLibName.Ionicons}
@@ -291,12 +349,13 @@ const AddTeamMember: React.FC = () => {
               </View>
             ))}
           </View>
-
           <View style={styles.footer}>
             <AppButton
               onPress={handleSubmit(onSubmit)}
               text="Create Chat"
               style={styles.button}
+              isLoading={createUserLoading}
+              disabled={createUserLoading}
             />
           </View>
         </Scrollable>

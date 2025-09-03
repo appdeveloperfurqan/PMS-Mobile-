@@ -14,6 +14,8 @@ import { screenNames } from "@/navigation/screenNames";
 import { AppText } from "@/core";
 import { Variant } from "@/core/AppText";
 import { color } from "react-native-elements/dist/helpers";
+import { BASE_URL } from "./var";
+import axios from "axios";
 
 export const isIOS: boolean = Platform.OS === "ios";
 
@@ -196,7 +198,28 @@ export const uploadFileToS3WithPut = async (
     throw err;
   }
 };
+export const generatePresignedPutUrl = async (body: any, token: string) => {
+  // console.log("body::::::", body);
+  const res = await axios.post(
+    `${BASE_URL}s3/presigned-url`,
+    body,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
+  const data = res.data?.data;
+  console.log("data::::::231", data)
+  if (!data?.uploadUrl) {
+    throw new Error("Presigned URL or fileUrl is missing in response.");
+  }
+
+  return {
+    uploadUrl: data.uploadUrl,
+  };
+};
 export const uploadSingleFileToS3WithPut = async (
   presignedUrl: string,
   filePath: string
@@ -368,3 +391,5 @@ export const getLastMessage = (chat: any) => {
       return chat.content || "📝 No message available";
   }
 };
+
+

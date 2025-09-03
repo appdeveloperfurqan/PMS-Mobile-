@@ -5,86 +5,143 @@ import globalStyles from "@/styles/globalStyles";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { Variant } from "@/core/AppText";
 import { colors, wp, hp } from "@/theme";
-import { BarIcon, BellIcon, EditIconBlack } from "@/assets/svg";
+import { BarIcon, BellIcon, DelIcon, EditIconBlack } from "@/assets/svg";
 import { DrawerActions, useNavigation } from "@react-navigation/native";
 import images from "@/assets/images";
 
 interface Props {
-    title?: string;
-    onNotificationPress?: () => void;
-    home?: boolean;
-    backButton?: boolean;
-    editIcon?: boolean
-    notification?: boolean;
-    image?: string
+  title?: string;
+  onNotificationPress?: () => void;
+  onBackPress?: () => void;
+  onEditPress?: () => void;
+  onDeletePress?: () => void;
+  onProfilePress?: () => void;
+  home?: boolean;
+  backButton?: boolean;
+  editIcon?: boolean;
+  notification?: boolean;
+  delIcon?: boolean;
+  image?: string;
 }
 
-const TabHeader = ({ title = "Projects",
-    onNotificationPress,
-    home = false,
-    backButton = false,
-    editIcon = false,
-    notification = true,
-    image
-}: Props) => {
-    const navigation = useNavigation();
-    return (
-        <View
-            style={[
-                globalStyles.rowJustify,
-                { marginBottom: hp(2), alignItems: "center" },
-            ]}
-        >
-            {/* Back + Title */}
-            <View style={globalStyles.flexRowGap}>
-                {home &&
-                    <View >
-                        <Image source={image ? { uri: image } : images.profilePlaceholder} style={{ height: 40, width: 40, borderRadius: 20 }} />
-                    </View>
-                }
-                {
-                    backButton &&
-                    <Pressable onPress={() => navigation.goBack()}>
-                        <VectorIcons name={iconLibName.Ionicons} iconName="chevron-back" size={wp(6)} color={colors.gray} />
-                    </Pressable>
-                }
-                <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
-                    {title}
-                </AppText>
-            </View>
+const TabHeader: React.FC<Props> = ({
+  title = "Projects",
+  onNotificationPress,
+  onBackPress,
+  onEditPress,
+  onDeletePress,
+  onProfilePress,
+  home = false,
+  backButton = false,
+  editIcon = false,
+  notification = true,
+  delIcon = false,
+  image,
+}) => {
+  const navigation = useNavigation();
 
-            <View style={[globalStyles.flexRowGap, { gap: wp(4) }]}>
-                {/* Notifications */}
-                {editIcon && <Pressable onPress={onNotificationPress}>
+  const handleBackPress = () => (onBackPress ? onBackPress() : navigation.goBack());
+  const handleDrawerOpen = () => navigation.dispatch(DrawerActions.openDrawer());
 
-                </Pressable>}
-                {notification && <Pressable onPress={onNotificationPress}>
-                    <BellIcon height={wp(6)} width={wp(6)} />
-                    <View style={styles.notificationDot} />
-                </Pressable>
-                }
-                {home &&
-                    <Pressable onPress={() => navigation.dispatch(DrawerActions.openDrawer())}>
-                        <BarIcon height={wp(6)} width={wp(6)} />
+  return (
+    <View style={[globalStyles.rowJustify, styles.container]}>
+      {/* Left Section */}
+      <View style={globalStyles.flexRowGap}>
+        {home && (
+          <Pressable onPress={onProfilePress}>
+            <Image
+              source={image ? { uri: image } : images.profilePlaceholder}
+              style={styles.profileImage}
+            />
+          </Pressable>
+        )}
 
-                    </Pressable>
-                }
+        {backButton && (
+          <Pressable onPress={handleBackPress}>
+            <VectorIcons
+              name={iconLibName.Ionicons}
+              iconName="chevron-back"
+              size={wp(6)}
+              color={colors.gray}
+            />
+          </Pressable>
+        )}
 
-            </View>
-        </View>
-    );
+        <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
+          {title}
+        </AppText>
+      </View>
+
+      {/* Right Section */}
+      <View style={[globalStyles.flexRowGap, styles.rightIcons]}>
+        {editIcon && (
+          <Pressable style={[styles.iconButton, styles.editButton]} onPress={onEditPress}>
+            <EditIconBlack height={wp(5)} width={wp(5)} />
+          </Pressable>
+        )}
+
+        {delIcon && (
+          <Pressable style={[styles.iconButton, styles.deleteButton]} onPress={onDeletePress}>
+            <DelIcon height={wp(5)} width={wp(5)} />
+          </Pressable>
+        )}
+
+        {notification && (
+          <Pressable onPress={onNotificationPress} style={styles.notificationWrapper}>
+            <BellIcon height={wp(6)} width={wp(6)} />
+            <View style={styles.notificationDot} />
+          </Pressable>
+        )}
+
+        {home && (
+          <Pressable onPress={handleDrawerOpen}>
+            <BarIcon height={wp(6)} width={wp(6)} />
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
-    notificationDot: {
-        backgroundColor: colors.red,
-        height: hp(1.1),
-        width: hp(1.1),
-        borderRadius: hp(1),
-        position: "absolute",
-        top: 0,
-        right: 2,
-    },
+  container: {
+    marginBottom: hp(2),
+    alignItems: "center",
+  },
+  profileImage: {
+    height: 40,
+    width: 40,
+    borderRadius: 20,
+  },
+  rightIcons: {
+    gap: wp(2),
+  },
+  iconButton: {
+    padding: wp(1),
+    borderRadius: wp(1),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editButton: {
+    backgroundColor: colors.whiteF2,
+  },
+  deleteButton: {
+    backgroundColor: colors.lightRed,
+  },
+  notificationWrapper: {
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  notificationDot: {
+    backgroundColor: colors.red,
+    height: hp(1.1),
+    width: hp(1.1),
+    borderRadius: hp(1),
+    position: "absolute",
+    top: 0,
+    right: 2,
+  },
 });
 
 export default TabHeader;

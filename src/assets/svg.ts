@@ -65,7 +65,7 @@ import DelIcon from './svg/delIcon.svg'
 import DelBlack from './svg/delBlack.svg'
 import AiIcon from './svg/aiIcon.svg'
 import CallIcon from './svg/callIcon.svg'
-import eyeIcon from './svg/eyeIcon.svg'
+import EyeIcon from './svg/eyeIcon.svg'
 import TagIcon from './svg/tagIcon.svg'
 import PauseIcon from './svg/pauseIcon.svg'
 import CrossIcon from './svg/crossIcon.svg'
@@ -76,6 +76,8 @@ import LockIcon from './svg/lockIcon.svg'
 import FileICon from './svg/fileIcon.svg'
 import HelpIcon from './svg/helpIcon.svg'
 import BellGray from './svg/bellGray.svg'
+import TeamWhite from './svg/teamWhite.svg'
+import ClockWhite from './svg/clockWhite.svg'
 // Loader
 import SvgLoader from './svg/svgLoader.svg'
 export {
@@ -140,7 +142,7 @@ export {
     DelBlack,
     AiIcon,
     CallIcon,
-    eyeIcon,
+    EyeIcon,
     TagIcon,
     PauseIcon,
     CrossIcon,
@@ -153,5 +155,7 @@ export {
     BellGray,
     FolderIcon,
     GoalIcon,
-    SvgLoader
+    SvgLoader,
+    TeamWhite,
+    ClockWhite
 }

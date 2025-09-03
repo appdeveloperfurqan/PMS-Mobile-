@@ -53,4 +53,6 @@ export type RootStackParamList = {
   [screenNames.NOTIFICATION_SETTINGS]: undefined;
   [screenNames.HELP_SUPPORT]: undefined;
   [screenNames.CHANGE_PASSWORD]: undefined;
+  [screenNames.VIEW_TEAM_MEMBER]: undefined;
+
 };

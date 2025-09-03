@@ -15,6 +15,7 @@ import NotificationSettings from "./notificationSettings";
 import TermsScreen from "./termsScreen";
 import PrivacyPolicy from "./privacyPolicy";
 import HelpSupport from "./helpSupport";
+import ViewTeamMember from "./viewTeamMember";
 
 
 export {
@@ -34,5 +35,6 @@ export {
     NotificationSettings,
     TermsScreen,
     PrivacyPolicy,
-    HelpSupport
+    HelpSupport,
+    ViewTeamMember
 };

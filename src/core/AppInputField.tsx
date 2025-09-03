@@ -13,6 +13,7 @@ import {
 import AppText, { Variant } from './AppText';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import globalStyles from '@/styles/globalStyles';
+import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 
 interface AppInputFieldProps extends TextInputProps {
   label?: string;
@@ -58,6 +59,7 @@ const AppInputField: React.FC<AppInputFieldProps> = ({
 }) => {
   const inputRef = useRef<TextInput>(null);
   const [isFocused, setIsFocused] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handlePress = () => {
     if (handlePressField) {
@@ -68,46 +70,46 @@ const AppInputField: React.FC<AppInputFieldProps> = ({
     }
   };
 
-const renderInputContent = () => {
-  if (timeInput) {
+  const renderInputContent = () => {
+    if (timeInput) {
+      return (
+        <AppText
+          numberOfLines={1}
+          style={[
+            styles.input,
+            inputStyle,
+            startIcon ? { paddingLeft: wp(1.5) } : undefined,
+            (endIcon || secureTextEntry) ? { paddingRight: 10 } : undefined,
+          ]}
+        >
+          {value || placeholder}
+        </AppText>
+      );
+    }
+
     return (
-      <AppText
-        numberOfLines={1}
+      <TextInput
+        ref={inputRef}
         style={[
-          styles.input,
+          globalStyles.input,
           inputStyle,
           startIcon ? { paddingLeft: wp(1.5) } : undefined,
-          endIcon ? { paddingRight: 10 } : undefined,
+          (endIcon || secureTextEntry) ? { paddingRight: 10 } : undefined,
         ]}
-      >
-        {value || placeholder}
-      </AppText>
+        placeholder={placeholder}
+        value={value}
+        onChangeText={onChangeText}
+        secureTextEntry={secureTextEntry && !showPassword}
+        keyboardType={keyboardType}
+        placeholderTextColor={colors.black_3}
+        multiline={multiline}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        textAlignVertical={multiline ? 'top' : 'center'}
+        {...props}
+      />
     );
-  }
-
-  return (
-    <TextInput
-      ref={inputRef}
-      style={[
-        globalStyles.input,
-        inputStyle,
-        startIcon ? { paddingLeft: wp(1.5) } : undefined,
-        endIcon ? { paddingRight: 10 } : undefined,
-      ]}
-      placeholder={placeholder}
-      value={value}
-      onChangeText={onChangeText}
-      secureTextEntry={secureTextEntry}
-      keyboardType={keyboardType}
-      placeholderTextColor={colors.black_3}
-      multiline={multiline}
-      onFocus={() => setIsFocused(true)}
-      onBlur={() => setIsFocused(false)}
-      textAlignVertical={multiline ? 'top' : 'center'}
-      {...props}
-    />
-  );
-};
+  };
 
   return (
     <View style={[globalStyles.fieldsMarginBottom, style]}>
@@ -129,18 +131,30 @@ const renderInputContent = () => {
           {
             borderColor: isFocused ? colors.primary : colors.borderGray2,
             borderWidth: 1,
-            // shadowColor: isFocused ? colors.primary : 'transparent',
-            // shadowOpacity: isFocused ? 0.4 : 0,
-            // shadowRadius: isFocused ? 5 : 0,
-            // shadowOffset: { width: 0, height: 0 },
-            // elevation: isFocused ? 5 : 0,
           },
           wrapperStyle,
         ]}
       >
         {startIcon}
         {renderInputContent()}
-        {endIcon && (
+
+        {/* Show password toggle icon if secureTextEntry is true */}
+        {secureTextEntry && (
+          <TouchableOpacity
+            onPress={() => setShowPassword(prev => !prev)}
+            hitSlop={globalStyles.hitSlop}
+          >
+            <VectorIcons
+              name={iconLibName.Feather}
+              iconName={showPassword ? 'eye-off' : 'eye'}
+              size={wp(5)}
+              color={colors.black_3}
+            />
+          </TouchableOpacity>
+        )}
+
+        {/* If there is a custom endIcon (e.g. clear button) */}
+        {!secureTextEntry && endIcon && (
           <TouchableOpacity
             onPress={onEndIconPress}
             hitSlop={globalStyles.hitSlop}
@@ -165,6 +179,6 @@ const styles = StyleSheet.create({
     marginLeft: wp(0.5),
   },
   input: {
-    // Added for timeInput styling
+    // For timeInput styling
   },
 });

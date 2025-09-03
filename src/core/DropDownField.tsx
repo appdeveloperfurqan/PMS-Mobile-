@@ -5,33 +5,31 @@ import {
   TouchableOpacity,
   View,
   ViewStyle,
-  TextStyle,
 } from 'react-native';
 import globalStyles from '@/styles/globalStyles';
 import AppText, { Variant } from './AppText';
 import { colors, hp, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import RbSheetComponet from './RbSheetComponet';
+import AppButton from './AppButton';
 
-
-// Shape of dropdown items
 export interface DropDownItem {
   id: string | number;
   _id?: string | number;
   name: string;
 }
 
-// Props interface
 interface DropDownFieldProps {
   data?: DropDownItem[];
-  value?: DropDownItem | null;
-  onChange: (item: DropDownItem) => void;
+  value?: DropDownItem | DropDownItem[] | null;
+  onChange: (item: DropDownItem | DropDownItem[]) => void;
   error?: string;
   style?: ViewStyle | ViewStyle[];
   placeholder?: string;
   label?: string;
   height?: number;
   wrapperStyle?: ViewStyle | ViewStyle[];
+  multiple?: boolean;
 }
 
 const DropDownField: React.FC<DropDownFieldProps> = ({
@@ -44,23 +42,42 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
   label,
   height,
   wrapperStyle,
+  multiple = false,
 }) => {
   const bottomSheetRef = useRef<any>(null);
   const [focused, setFocused] = useState(false);
 
-  const handleDropDownPress = () => {
+  // Normalize value into array
+  const selectedValues: DropDownItem[] = multiple
+    ? Array.isArray(value) ? value : []
+    : value ? [value as DropDownItem] : [];
+
+  const openSheet = () => {
     setFocused(true);
     bottomSheetRef.current?.open();
   };
 
-  const handleSelectedItem = (item: DropDownItem) => {
-    onChange(item);
-    bottomSheetRef.current?.close();
-    setFocused(false);
+  const closeSheet = () => setFocused(false);
+
+  const handleSelectItem = (item: DropDownItem) => {
+    if (multiple) {
+      const alreadySelected = selectedValues.some(v => v._id === item._id);
+      const updatedValues = alreadySelected
+        ? selectedValues.filter(v => v._id !== item._id)
+        : [...selectedValues, item];
+      onChange(updatedValues);
+    } else {
+      onChange(item);
+      bottomSheetRef.current?.close();
+      setFocused(false);
+    }
   };
 
-  const handleCloseSheet = () => {
-    setFocused(false);
+  const renderSelectedText = () => {
+    if (!selectedValues.length) return placeholder;
+    return multiple
+      ? selectedValues.map(v => v.name).join(', ')
+      : selectedValues[0].name;
   };
 
   return (
@@ -71,31 +88,23 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
         </AppText>
       )}
 
-      <TouchableOpacity onPress={handleDropDownPress} activeOpacity={0.9}>
+      {/* Input Field */}
+      <TouchableOpacity onPress={openSheet} activeOpacity={0.9}>
         <View
           style={[
             globalStyles.inputWrapper,
-            {
-              borderWidth: 1,
-              borderColor: focused ? colors.primary : colors.borderGray,
-              shadowColor: focused ? colors.primary : 'transparent',
-              shadowOpacity: focused ? 0.2 : 0,
-              shadowRadius: focused ? 5 : 0,
-              shadowOffset: { width: 0, height: 0 },
-              elevation: focused ? 3 : 0,
-              backgroundColor: colors.transparent,
-              height: hp(6.2),
-            },
+            styles.inputWrapper,
+            { borderColor: focused ? colors.primary : colors.borderGray },
             style,
           ]}
         >
           <AppText
             style={[
               globalStyles.input,
-              { color: value ? colors.black : colors.black_3 },
+              { color: selectedValues.length ? colors.black : colors.black_3 },
             ]}
           >
-            {value ? value.name : placeholder}
+            {renderSelectedText()}
           </AppText>
 
           <VectorIcons
@@ -107,52 +116,56 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
         </View>
       </TouchableOpacity>
 
-      {error ? <AppText style={globalStyles.error}>{error}</AppText> : null}
+      {error && <AppText style={globalStyles.error}>{error}</AppText>}
 
+      {/* Bottom Sheet */}
       <RbSheetComponet
         ref={bottomSheetRef}
         height={height ?? hp(40)}
         bgColor={colors.white}
-        onClose={handleCloseSheet}
+        onClose={closeSheet}
       >
         <ScrollView
-          contentContainerStyle={{
-            paddingBottom: hp(2),
-            marginBottom: hp(2),
-            paddingHorizontal: wp(2),
-          }}
+          contentContainerStyle={styles.scrollContainer}
           showsVerticalScrollIndicator={false}
         >
-          <AppText variant={Variant.subTitle} style={{ marginLeft: wp(4) }}>
+          <AppText variant={Variant.subTitle} style={styles.sheetTitle}>
             Select
           </AppText>
 
-          {data.map((item, index) => (
-            <TouchableOpacity
-              key={item.id}
-              style={{
-                ...globalStyles.rowJustify,
-                padding: hp(1.5),
-                paddingHorizontal: hp(2),
-                backgroundColor:
-                  value?._id === item._id ? colors.lightBlue : colors.white,
-                borderBottomWidth: index === data.length - 1 ? 0 : 1,
-                borderBottomColor: colors.borderGray,
-              }}
-              onPress={() => handleSelectedItem(item)}
-            >
-              <AppText variant={Variant.body}>{item.name}</AppText>
-              {value?._id === item._id && (
-                <VectorIcons
-                  iconName="check"
-                  name={iconLibName.Feather}
-                  size={wp(5)}
-                  color={colors.primary}
-                />
-              )}
-            </TouchableOpacity>
-          ))}
+          {data.map((item, index) => {
+            const isSelected = selectedValues.some(v => v._id === item._id);
+            return (
+              <TouchableOpacity
+                key={item._id ?? item.id ?? index}
+                style={[
+                  styles.option,
+                  {
+                    backgroundColor: isSelected ? colors.lightBlue : colors.white,
+                    borderBottomWidth: index === data.length - 1 ? 0 : 1,
+                  },
+                ]}
+                onPress={() => handleSelectItem(item)}
+              >
+                <AppText variant={Variant.body}>{item.name}</AppText>
+                {isSelected && (
+                  <VectorIcons
+                    iconName={multiple ? 'check-square' : 'check'}
+                    name={iconLibName.Feather}
+                    size={wp(5)}
+                    color={colors.primary}
+                  />
+                )}
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
+        {multiple &&
+          <AppButton
+            onPress={() => bottomSheetRef.current?.close()}
+            style={styles.doneButton}
+            text="Done"
+          />}
       </RbSheetComponet>
     </View>
   );
@@ -160,4 +173,39 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
 
 export default DropDownField;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  inputWrapper: {
+    borderWidth: 1,
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 3,
+    backgroundColor: colors.transparent,
+    height: hp(6.2),
+  },
+  scrollContainer: {
+    paddingBottom: hp(2),
+    marginBottom: hp(2),
+    paddingHorizontal: wp(2),
+  },
+  sheetTitle: {
+    marginLeft: wp(4),
+    marginBottom: hp(1),
+  },
+  option: {
+    ...globalStyles.rowJustify,
+    padding: hp(1.5),
+    paddingHorizontal: hp(2),
+    borderBottomColor: colors.borderGray,
+  },
+  doneButton: {
+    position: 'absolute',
+    bottom: hp(4),
+    alignSelf: 'center',
+    width: wp(90),
+    height: hp(5.5),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: hp(0.8),
+  },
+});

@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux'
 const Stack = createStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
     const token = useSelector((state: any) => state.auth.token)
-
+console.log("token:::::::::12", token)
     return (
         <Stack.Navigator screenOptions={{ headerShown: false }}>
             {token ? (

@@ -598,13 +598,6 @@ export const mockProjects = [
     updatedAt: "2024-02-28T15:45:00.000Z"
   }
 ];
-export const projectsFIlter = [
-  { id: 1, title: 'All Priorities', value: 'aLL' },
-  { id: 2, title: 'High', value: 'high' },
-  { id: 3, title: 'Critical', value: 'critical' },
-  { id: 4, title: 'Medium', value: 'medium' }
-];
-
 export const projectStatus = [
   { _id: 1, name: 'All Statuses', value: undefined },
   { _id: 2, name: 'Active', value: 'active' },
@@ -621,8 +614,63 @@ export const prioritiesData = [
   { _id: 4, name: 'High', value: 'high' },
   { _id: 5, name: 'Critical', value: 'critical' },
 ]
-
-
+export const rolesData = [
+  { _id: 1, name: 'All Roles', value: undefined },
+  { _id: 2, name: 'Project Manager', value: "pm" },
+  { _id: 3, name: 'Developer', value: 'dev' },
+  { _id: 4, name: 'QA Engineer', value: 'qa' },
+  { _id: 5, name: 'Client', value: 'client' },
+  { _id: 6, name: 'Customer Success', value: 'csm' },
+  { _id: 7, name: 'HR Manager', value: 'hr' },
+]
+export const departmentsData = [
+  { _id: 1, name: 'All Departments', value: undefined },
+  { _id: 2, name: 'Engineering', value: "Engineering" },
+  { _id: 3, name: 'Qaulity Assurance', value: 'Qaulity Assurance' },
+  { _id: 4, name: 'Design', value: 'Design' },
+  { _id: 5, name: 'Management', value: 'Management' },
+  { _id: 6, name: 'Human Resources', value: 'Human Resources' },
+  { _id: 7, name: 'Customer Success', value: 'Customer Success' },
+  { _id: 8, name: 'Marketng', value: 'Marketng' },
+  { _id: 9, name: 'Sales', value: 'Sales' },
+]
+export const techStacksData = [
+  { _id: 1, name: "React", value: "React" },
+  { _id: 2, name: "Next.js", value: "Next.js" },
+  { _id: 3, name: "Vue.js", value: "Vue.js" },
+  { _id: 4, name: "Angular", value: "Angular" },
+  { _id: 5, name: "Node.js", value: "Node.js" },
+  { _id: 6, name: "Python", value: "Python" },
+  { _id: 7, name: "Django", value: "Django" },
+  { _id: 8, name: "Flask", value: "Flask" },
+  { _id: 9, name: "Java", value: "Java" },
+  { _id: 10, name: "Spring Boot", value: "Spring Boot" },
+  { _id: 11, name: "C#", value: "C#" },
+  { _id: 12, name: ".NET", value: ".NET" },
+  { _id: 13, name: "PHP", value: "PHP" },
+  { _id: 14, name: "Laravel", value: "Laravel" },
+  { _id: 15, name: "Ruby on Rails", value: "Ruby on Rails" },
+  { _id: 16, name: "Go", value: "Go" },
+  { _id: 17, name: "Rust", value: "Rust" },
+  { _id: 18, name: "Swift", value: "Swift" },
+  { _id: 19, name: "Kotlin", value: "Kotlin" },
+  { _id: 20, name: "Flutter", value: "Flutter" },
+  { _id: 21, name: "React Native", value: "React Native" },
+  { _id: 22, name: "MongoDB", value: "MongoDB" },
+  { _id: 23, name: "PostgreSQL", value: "PostgreSQL" },
+  { _id: 24, name: "MySQL", value: "MySQL" },
+  { _id: 25, name: "Redis", value: "Redis" },
+  { _id: 26, name: "AWS", value: "AWS" },
+  { _id: 27, name: "Azure", value: "Azure" },
+  { _id: 28, name: "GCP", value: "GCP" },
+  { _id: 29, name: "Docker", value: "Docker" },
+  { _id: 30, name: "Kubernetes", value: "Kubernetes" },
+];
+export const experienceLevelsData = [
+  { _id: 1, name: "Junior (0-2 years)", value: "junior" },
+  { _id: 2, name: "Intermediate (2-5 years)", value: "intermediate" },
+  { _id: 3, name: "Senior (5+ years)", value: "senior" },
+];
 
 export const termsData = [
   {

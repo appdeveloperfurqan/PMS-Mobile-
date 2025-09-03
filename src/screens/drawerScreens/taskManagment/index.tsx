@@ -23,7 +23,6 @@ import { screenNames } from "@/navigation/screenNames";
 import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
 import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
 
-// ✅ Types
 type RootStackParamList = {
     Projects: undefined;
     ProjectDetailScreen: { id: string };
@@ -125,6 +124,7 @@ const TaskManagment: React.FC = () => {
             <RbSheetComponet ref={generateAiSheet} height={hp(38)}>
                 <GenerateAiSheet />
             </RbSheetComponet>
+            
         </AppWrapper>
     );
 };
