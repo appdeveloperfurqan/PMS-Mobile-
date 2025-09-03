@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import { View, TouchableOpacity } from "react-native";
-import { useNavigation, NavigationProp } from "@react-navigation/native";
+import { useNavigation, NavigationProp, useRoute } from "@react-navigation/native";
 import { useForm, SubmitHandler } from "react-hook-form";
 
 import { colors, hp } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
 import { styles } from "./styles";
-import { screenNames } from "@/navigation/screenNames";
-
 import AppWrapper from "@/core/AppWrapper";
 import {
   AppButton,
@@ -22,25 +20,24 @@ import TabHeader from "@/components/TabHeader";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { departmentsData, experienceLevelsData, rolesData, techStacksData } from "@/utilities/dummyData";
 import { useCreateUserMutation, useGetAllManagersQuery } from "@/services/apis/userSlice";
-import { generatePresignedPutUrl, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { generatePresignedPutUrl } from "@/utilities/helperFunctions";
 import { useSelector } from "react-redux";
-import { useGeneratePresignedUrlMutation } from "@/services/apis/preSignedUrlApi";
 import moment from "moment";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 
-interface FormValues {
+export interface TeamFormValues {
   avatar: { path: string } | null;
   name: string;
   email: string;
   password: string;
-  // confirmPassword: string;
+  confirmPassword: string;
   phone: string;
   joinDate: string;
   bio: string;
-  role: string;
-  department: string;
+  role: any;
+  department: any;
   position: string;
-  experienceLevel: string;
+  experienceLevel: any;
   experience: string;
   reportManager: string;
   techStack: string[];
@@ -55,6 +52,17 @@ type RootStackParamList = {
 
 const AddTeamMember: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const params = useRoute<any>()?.params;
+  const item = params?.item
+  console.log("params::::::", item)
+  const tecStacks = item?.techStack?.map((item: any, i: number) => {
+    return {
+      _id: i,
+      name: item,
+      value: item,
+    };
+  });
+  console.log("tecStacks", tecStacks)
   const [customSkill, setCustomSkill] = useState("");
   const { data, isLoading } = useGetAllManagersQuery();
   const token = useSelector((state: any) => state.auth.token)
@@ -63,6 +71,11 @@ const AddTeamMember: React.FC = () => {
     name: item?.name,
     value: item?.name,
   }));
+  const reportManager = managersData?.find((manager: any) => manager?._id === item?.reportManager);
+  const role = rolesData?.find((role: any) => role?.value === item?.role);
+  const depart = departmentsData?.find((dep: any) => dep?.value === item?.department);
+  const experienceLevel = experienceLevelsData?.find((exp: any) => exp?.value === item?.experienceLevel);
+  console.log("managersData:::::", experienceLevel)
   const calcualtedLength = managersData?.length
     ? managersData?.length * hp(2) + hp(20)
     : hp(22);
@@ -75,22 +88,22 @@ const AddTeamMember: React.FC = () => {
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      avatar: null,
-      // name: "",
-      // email: "",
-      // password: "",
-      // phone: "",
-      // joinDate: "",
-      // bio: "",
-      // role: "",
-      // department: "",
-      // position: "",
-      // experienceLevel: "",
-      // experience: "",
-      // reportManager: "",
-      // techStack: [],
-      // status: "Active",
-      // isActive: true,
+      avatar: item?.avatar ? { path: item?.avatar } : null,
+      name: item?.name ?? "",
+      email: item?.email ?? "",
+      password: "",
+      phone: item?.phone ?? "",
+      joinDate: item?.joinDate ?? "",
+      bio: item?.bio ?? "",
+      role: role ?? "",
+      department: depart ?? "",
+      position: item?.position ?? "",
+      experienceLevel: experienceLevel ?? "",
+      experience: item?.experience ?? "",
+      reportManager: reportManager ?? "",
+      techStack: tecStacks ?? [],
+      status: "Active",
+      isActive: true,
     },
   });
 
@@ -139,7 +152,7 @@ const AddTeamMember: React.FC = () => {
       }
       console.log("dataToSend", dataToSend)
       const res = await createUser(dataToSend);
-      if(res?.data?.success) {
+      if (res?.data?.success) {
         showToast(res?.data?.message, 'Success', toastTypes.success)
         navigation.goBack()
       }
@@ -153,7 +166,7 @@ const AddTeamMember: React.FC = () => {
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>
-        <TabHeader notification={false} backButton title="Add Team Member" />
+        <TabHeader notification={false} backButton title={params?.edit ? "Edit Team Member" : "Add Team Member"} />
         <Scrollable hasInput>
           <AppText variant={Variant.regularFontSemiBold}>
             Personal Information

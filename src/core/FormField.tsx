@@ -8,6 +8,7 @@ import {
   ControllerFieldState,
   UseFormStateReturn,
   useFieldArray,
+  useFormState,
 } from "react-hook-form";
 import { View } from "react-native";
 
@@ -34,7 +35,7 @@ type FieldType =
   | "phone"
   | "uploadImage"
   | "toggle"
-  | "fieldArray"; // NEW
+  | "fieldArray";
 
 interface FormFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -43,8 +44,8 @@ interface FormFieldProps<T extends FieldValues> {
   type?: FieldType;
   label?: string;
   placeholder?: string;
-  [key: string]: any;
   dropDownData?: any[];
+  [key: string]: any;
 }
 
 const FormField = <T extends FieldValues>({
@@ -57,8 +58,10 @@ const FormField = <T extends FieldValues>({
   dropDownData,
   ...restProps
 }: FormFieldProps<T>): ReactElement => {
+  
+  const { dirtyFields } = useFormState({ control });
+
   if (type === "fieldArray") {
-    // Hook into field array
     const { fields, append, remove } = useFieldArray({
       control,
       name: name as any,
@@ -75,40 +78,44 @@ const FormField = <T extends FieldValues>({
           </AppText>
         )}
 
-        {fields.map((field, index) => (
-          <View
-            key={field.id}
-            style={[
-              globalStyles.flexRowGap,
-              { marginTop: hp(1), alignItems: "flex-start" },
-            ]}
-          >
-            <Controller
-              control={control}
-              name={`${name}.${index}.name` as any}
-              rules={rules}
-              render={({
-                field: { onChange, value },
-                fieldState: { error },
-              }) => (
-                <AppInputField
-                  placeholder={placeholder}
-                  value={value}
-                  onChangeText={onChange}
-                  error={error?.message}
-                  style={{ width: "82%" }}
-                  {...restProps}
-                />
-              )}
-            />
-            <Pressable
-              onPress={() => remove(index)}
-              style={globalStyles.deleteButton}
+        {fields.map((field, index) => {
+          const isDirty = !!dirtyFields?.[name as string]?.[index]?.name;
+
+          return (
+            <View
+              key={field.id}
+              style={[
+                globalStyles.flexRowGap,
+                { marginTop: hp(1), alignItems: "flex-start" },
+              ]}
             >
-              <DelIcon height={wp(4)} width={wp(4)} />
-            </Pressable>
-          </View>
-        ))}
+              <Controller
+                control={control}
+                name={`${name}.${index}.name` as any}
+                rules={rules}
+                render={({
+                  field: { onChange, value },
+                  fieldState: { error },
+                }) => (
+                  <AppInputField
+                    placeholder={placeholder}
+                    value={value}
+                    onChangeText={onChange}
+                    error={error?.message}
+                    style={{ width: "82%" }}
+                    {...restProps}
+                  />
+                )}
+              />
+              <Pressable
+                onPress={() => remove(index)}
+                style={globalStyles.deleteButton}
+              >
+                <DelIcon height={wp(4)} width={wp(4)} />
+              </Pressable>
+            </View>
+          );
+        })}
 
         <AppButton
           text={`Add ${label || "Item"}`}
@@ -127,7 +134,6 @@ const FormField = <T extends FieldValues>({
     );
   }
 
-  // ---- Single field types ----
   return (
     <Controller
       control={control}
@@ -136,11 +142,14 @@ const FormField = <T extends FieldValues>({
       render={({
         field: { onChange, value },
         fieldState: { error },
+        formState,
       }: {
         field: ControllerRenderProps<T, any>;
         fieldState: ControllerFieldState;
         formState: UseFormStateReturn<T>;
       }) => {
+        const isDirty = !!formState.dirtyFields?.[name as string];
+
         switch (type) {
           case "textInput":
             return (
@@ -150,6 +159,7 @@ const FormField = <T extends FieldValues>({
                 error={error?.message}
                 placeholder={placeholder}
                 label={label}
+                isDirty={isDirty}
                 {...restProps}
               />
             );
@@ -159,6 +169,7 @@ const FormField = <T extends FieldValues>({
                 value={value}
                 onChange={onChange}
                 error={error?.message}
+                isDirty={isDirty}
               />
             );
           case "dropdown":
@@ -170,8 +181,8 @@ const FormField = <T extends FieldValues>({
                 error={error?.message}
                 data={dropDownData}
                 multiple={false}
+                isDirty={isDirty}
                 {...restProps}
-
               />
             );
           case "datePicker":
@@ -181,6 +192,7 @@ const FormField = <T extends FieldValues>({
                 onChange={onChange}
                 error={error?.message}
                 label={label}
+                isDirty={isDirty}
                 {...restProps}
               />
             );
@@ -190,6 +202,7 @@ const FormField = <T extends FieldValues>({
                 phoneNumber={value}
                 setPhoneNumber={onChange}
                 error={error?.message}
+                isDirty={isDirty}
                 {...restProps}
               />
             );
@@ -205,7 +218,7 @@ const FormField = <T extends FieldValues>({
                   onToggle={onChange}
                 />
               </View>
-            )
+            );
           default:
             return <></>;
         }

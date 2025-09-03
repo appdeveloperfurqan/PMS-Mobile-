@@ -48,6 +48,14 @@ export const userApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Users"],
     }),
+    updateUser: builder.mutation<any, any>({
+      query: ({ userId, ...body }) => ({
+        url: `users/${userId}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Users"],
+    }),
     deleteUser: builder.mutation<any, GetUserByIdParams>({
       query: ({ userId }) => ({
         url: `users/${userId}`,
@@ -64,5 +72,6 @@ export const {
   useGetUsersStatsQuery,
   useGetAllManagersQuery,
   useCreateUserMutation,
+  useUpdateUserMutation,
   useDeleteUserMutation,
 } = userApi;

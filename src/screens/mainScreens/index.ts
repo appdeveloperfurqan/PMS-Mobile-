@@ -16,7 +16,7 @@ import TermsScreen from "./termsScreen";
 import PrivacyPolicy from "./privacyPolicy";
 import HelpSupport from "./helpSupport";
 import ViewTeamMember from "./viewTeamMember";
-
+import EditTeamMember from "./editTeamMember";
 
 export {
     Splash,
@@ -36,5 +36,6 @@ export {
     TermsScreen,
     PrivacyPolicy,
     HelpSupport,
-    ViewTeamMember
+    ViewTeamMember,
+    EditTeamMember
 };

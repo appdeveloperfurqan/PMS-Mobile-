@@ -40,18 +40,6 @@ type RootStackParamList = {
     ADD_PROJECT: undefined;
 };
 
-type Project = {
-    id: string;
-    title: string;
-    [key: string]: any;
-};
-
-const ACTIONS = [
-    { id: 1, title: "Contact", icon: <CallIcon height={wp(6)} width={wp(6)} /> },
-    { id: 2, title: "View", icon: <EyeIcon height={wp(6)} width={wp(6)} /> },
-    { id: 3, title: "Edit", icon: <EditBlack height={wp(6)} width={wp(6)} /> },
-    { id: 4, title: "Delete", icon: <DelBlack height={wp(6)} width={wp(6)} /> },
-];
 
 const FILTER_FIELDS = [
     { key: "role", label: "Role", data: rolesData },
@@ -61,7 +49,6 @@ const FILTER_FIELDS = [
 const Team: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const filterSheetRef = useRef<any>(null);
-    const actionSheetRef = useRef<any>(null);
 
     const [filters, setFilters] = useState({ role: "", department: "" });
     const [search, setSearch] = useState("");
@@ -74,7 +61,6 @@ const Team: React.FC = () => {
     );
 
     const { data: usersStats, isLoading: usersStatsLoading } = useGetUsersStatsQuery();
-    console.log("usersStats", usersStats);
     const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
     const handleApplyFilters = (newFilters: any) => {
@@ -83,25 +69,6 @@ const Team: React.FC = () => {
             department: newFilters.department?.value || "",
         });
         filterSheetRef.current?.close();
-    };
-
-    const handleActionPress = (action: string) => {
-        actionSheetRef.current?.close();
-
-        switch (action) {
-            case "Contact":
-                console.log("Contact pressed");
-                break;
-            case "View":
-                navigation.navigate(screenNames.PROJECT_DETAIL_SCREEN, { id: selectedItem?.id });
-                break;
-            case "Edit":
-                console.log("Edit pressed");
-                break;
-            case "Delete":
-                setTimeout(() => setShowDeleteModal(true), 300);
-                break;
-        }
     };
 
     const handleDeleteUser = async () => {
@@ -151,22 +118,20 @@ const Team: React.FC = () => {
                     onPressBtn={() => filterSheetRef.current?.open()}
                 />
 
-                {isLoading ? <CustomeLoader /> : <FlatList
-                    data={data?.data}
-                    keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => (
-                        <TeamManagmentCard
-                            item={item}
-                            onPress={() => navigation.navigate(screenNames.VIEW_TEAM_MEMBER, { item })}
-                            onPressBar={() => {
-                                setSelectedItem(item);
-                                actionSheetRef.current?.open();
-                            }}
-                        />
-                    )}
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.listContainer}
-                />}
+                {isLoading ? <CustomeLoader /> :
+                    <FlatList
+                        data={data?.data}
+                        keyExtractor={(item) => item.id}
+                        renderItem={({ item }) => (
+                            <TeamManagmentCard
+                                item={item}
+                                onPress={() => navigation.navigate(screenNames.VIEW_TEAM_MEMBER, { item })}
+                            />
+                        )}
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={styles.listContainer}
+                    />
+                }
 
 
                 <AddButton onPress={() => navigation.navigate(screenNames.ADD_TEAM_MEMBER)} />
@@ -176,25 +141,6 @@ const Team: React.FC = () => {
             <RbSheetComponet ref={filterSheetRef} height={hp(42)}>
                 <FilterSheet data={FILTER_FIELDS} onApply={handleApplyFilters} />
             </RbSheetComponet>
-
-
-            <RbSheetComponet ref={actionSheetRef} height={hp(28)}>
-                <View style={{ padding: hp(2), gap: hp(2) }}>
-                    {ACTIONS.map(({ id, title, icon }) => (
-                        <Pressable
-                            key={id}
-                            style={globalStyles.flexRowGap}
-                            onPress={() => handleActionPress(title)}
-                        >
-                            {icon}
-                            <AppText color={colors.black} variant={Variant.body}>
-                                {title}
-                            </AppText>
-                        </Pressable>
-                    ))}
-                </View>
-            </RbSheetComponet>
-
 
             <LogoutModal
                 isVisible={showDeleteModal}

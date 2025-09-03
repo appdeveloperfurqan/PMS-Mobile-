@@ -4,13 +4,11 @@ import { useNavigation } from "@react-navigation/native";
 import { AppText, Pressable, Scrollable } from "@/core";
 import { colors, wp, hp, getFontSize } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
-import { CalendarGray, CheckGray, ClockGray, SprintIcon, UserGray } from "@/assets/svg";
+import { CalendarGray } from "@/assets/svg";
 import { Variant } from "@/core/AppText";
-import { getStatusColor, truncateText } from "@/utilities/helperFunctions";
+import { truncateText } from "@/utilities/helperFunctions";
 import { screenNames } from "@/navigation/screenNames";
 import InfoRow from "../InfoRow";
-import ProgressBar from "../ProgressBar";
-import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import images from "@/assets/images";
 import { Image } from "react-native";
 import TagCard from "../projectDetails/TagCard";
@@ -56,9 +54,9 @@ const TeamManagmentCard: React.FC<TaskManagmentCardProps> = ({ item, onPress, on
                 </View>
                 <View style={[globalStyles.flexRowGap, { alignItems: 'flex-start' }]}>
                     <TagCard label={'Active'} bgColor={colors.bgGreen} textColor={colors.green} />
-                    <Pressable onPress={() => onPressBar?.()}>
+                    {/* <Pressable onPress={() => onPressBar?.()}>
                         <VectorIcons name={iconLibName.MaterialIcons} iconName="more-vert" size={wp(5)} color={colors.textGray} />
-                    </Pressable>
+                    </Pressable> */}
                 </View>
             </View>
 
