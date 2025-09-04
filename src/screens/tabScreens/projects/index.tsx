@@ -16,6 +16,7 @@ import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
 import { useAllProjectsQuery, useGetProjectsStatsQuery } from "@/services/apis/projectsSlice";
 import { prioritiesData, projectStatus } from "@/utilities/dummyData";
+import CustomeLoader from "@/core/CustomeLoader";
 
 type RootStackParamList = {
   Projects: undefined;
@@ -102,17 +103,20 @@ const Projects: React.FC = () => {
           setSearch={setSearch}
           onPressBtn={() => filterSheetRef.current?.open()}
         />
+        {
+          isLoading ? <CustomeLoader /> :
+            <FlatList
+              data={projectData?.data}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <ProjectCard project={item} onPress={handlePressProject} />
+              )}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
+            />
 
 
-        <FlatList
-          data={projectData?.data}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ProjectCard project={item} onPress={handlePressProject} />
-          )}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
-        />
+        }
 
 
         <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />

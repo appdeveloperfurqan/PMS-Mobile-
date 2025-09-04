@@ -187,7 +187,7 @@ export const uploadFileToS3WithPut = async (
       },
       body: buffer,
     });
-
+    
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Upload failed:", errorText);
@@ -218,6 +218,7 @@ export const generatePresignedPutUrl = async (body: any, token: string) => {
 
   return {
     uploadUrl: data.uploadUrl,
+    fileUrl: data.fileUrl
   };
 };
 export const uploadSingleFileToS3WithPut = async (
@@ -281,9 +282,11 @@ export function checkTypeAll(file: any) {
   else return "file"
 }
 export const extractDocumentData = (documents: any) => {
-  return documents.map(({ uri, name }: any) => ({
-    mediaUrl: uri.replace('file://', ''),
-    filename: name,
+  return documents.map((item: any) => ({
+    mediaUrl: item?.uri.replace('file://', ''),
+    fileName: item?.name,
+    fileSize: formatFileSize(item?.size),
+    fileType: item?.type
   }));
 };
 export const selectDocument = async () => {
@@ -291,8 +294,6 @@ export const selectDocument = async () => {
     const selectedDocuments = await DocumentPicker.pick({
       type: [DocumentPicker.types.allFiles],
     });
-    console.log('Selected Documents:', selectedDocuments);
-
     const documentData = extractDocumentData(selectedDocuments);
     console.log('Extracted Document Data:', documentData);
     return documentData;
@@ -303,6 +304,11 @@ export const selectDocument = async () => {
       console.error('Document picker error:', err);
     }
   }
+};
+export const formatFileSize = (sizeInBytes: number): string => {
+  if (sizeInBytes < 1024) return `${sizeInBytes} B`; // bytes
+  if (sizeInBytes < 1024 * 1024) return `${(sizeInBytes / 1024).toFixed(2)} KB`; // KB
+  return `${(sizeInBytes / (1024 * 1024)).toFixed(2)} MB`; // MB
 };
 
 export const openGalleryVideo = (options = {}) => {

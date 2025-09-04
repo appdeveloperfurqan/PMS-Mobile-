@@ -20,7 +20,7 @@ import TabHeader from "@/components/TabHeader";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { departmentsData, experienceLevelsData, rolesData, techStacksData } from "@/utilities/dummyData";
 import { useCreateUserMutation, useGetAllManagersQuery } from "@/services/apis/userSlice";
-import { generatePresignedPutUrl } from "@/utilities/helperFunctions";
+import { generatePresignedPutUrl, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
 import { useSelector } from "react-redux";
 import moment from "moment";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
@@ -54,7 +54,7 @@ const AddTeamMember: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const params = useRoute<any>()?.params;
   const item = params?.item
-  console.log("params::::::", item)
+
   const tecStacks = item?.techStack?.map((item: any, i: number) => {
     return {
       _id: i,
@@ -75,7 +75,6 @@ const AddTeamMember: React.FC = () => {
   const role = rolesData?.find((role: any) => role?.value === item?.role);
   const depart = departmentsData?.find((dep: any) => dep?.value === item?.department);
   const experienceLevel = experienceLevelsData?.find((exp: any) => exp?.value === item?.experienceLevel);
-  console.log("managersData:::::", experienceLevel)
   const calcualtedLength = managersData?.length
     ? managersData?.length * hp(2) + hp(20)
     : hp(22);
@@ -138,11 +137,13 @@ const AddTeamMember: React.FC = () => {
         fileType: data?.avatar?.mime,
         fileSize: data?.avatar?.size,
       }
-      const { uploadUrl } = await generatePresignedPutUrl(imageData, token);
-      console.log("response :::::", uploadUrl)
+
+      const { uploadUrl, fileUrl } = await generatePresignedPutUrl(imageData, token);
+      await uploadFileToS3WithPut(uploadUrl, data?.avatar?.path)
+      // console.log("response :::::", fileUrl)
       const dataToSend = {
         ...data,
-        avatar: uploadUrl,
+        avatar: fileUrl,
         techStack: data?.techStack?.map((item: any) => item?.name),
         role: data?.role?.value,
         reportManager: data?.reportManager?._id,
@@ -150,7 +151,7 @@ const AddTeamMember: React.FC = () => {
         department: data?.department?.value,
         joinDate: moment(data?.joinDate).format("YYYY-MM-DD"),
       }
-      console.log("dataToSend", dataToSend)
+      
       const res = await createUser(dataToSend);
       if (res?.data?.success) {
         showToast(res?.data?.message, 'Success', toastTypes.success)

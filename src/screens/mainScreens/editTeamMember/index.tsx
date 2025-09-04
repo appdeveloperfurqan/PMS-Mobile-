@@ -84,6 +84,7 @@ const transformFormToApiData = async (data: any, token: string, id: string) => {
   let uploadUrl = data?.avatar?.path;
   if (!data?.avatar?.path && imageData) {
     const presigned = await generatePresignedPutUrl(imageData, token);
+    await uploadFileToS3WithPut(uploadUrl, img?.path)
     uploadUrl = presigned?.uploadUrl;
   }
 

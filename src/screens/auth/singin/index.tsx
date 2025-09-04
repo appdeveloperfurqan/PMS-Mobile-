@@ -20,8 +20,8 @@ const Signin = ({navigation }) => {
   // const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { control, handleSubmit } = useForm({
     defaultValues: {
-      email: __DEV__ ? 'admin@mailinator.com' : '',
-      password: __DEV__ ? 'aszx1234' : '',
+      email: __DEV__ ? 'super-admin@mailinator.com' : '',
+      password: __DEV__ ? 'Test@123' : '',
       remember: false,
     }
   })

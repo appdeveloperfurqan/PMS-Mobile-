@@ -5,4 +5,5 @@ export default Images = {
   homeFilled: require('./images/homeFilled.png'),
   profilePlaceholder: require('./images/profilePlaceholder.png'),
   samplePdf: require('./document/samplePdf.pdf'),
+  zipFileImage: require('./images/zipFileImage.png'),
 }

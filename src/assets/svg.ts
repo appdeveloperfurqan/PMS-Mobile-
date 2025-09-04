@@ -60,6 +60,8 @@ import AnalyticArrow from './svg/analyticArrow.svg'
 import EditBlack from './svg/editIconBlack.svg'
 import FolderIcon from './svg/folderIcon.svg'
 import GoalIcon from './svg/goalIcon.svg'
+import ZipFileIcon from './svg/zipFileIcon.svg'
+import CrossGray from './svg/crossGray.svg'
 // Tasks
 import DelIcon from './svg/delIcon.svg'
 import DelBlack from './svg/delBlack.svg'
@@ -80,6 +82,7 @@ import TeamWhite from './svg/teamWhite.svg'
 import ClockWhite from './svg/clockWhite.svg'
 // Loader
 import SvgLoader from './svg/svgLoader.svg'
+import UploadFile from './svg/uploadFile.svg'
 export {
     Home,
     HomeFocus,
@@ -157,5 +160,8 @@ export {
     GoalIcon,
     SvgLoader,
     TeamWhite,
-    ClockWhite
+    ClockWhite,
+    UploadFile,
+    ZipFileIcon,
+    CrossGray
 }

@@ -7,8 +7,9 @@ import { RbSheetComponet } from "@/core";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { CameraIcon, EditIcon, GalleryIcon, UploadIcon, User, } from "@/assets/svg";
 import { colors, getFontSize, hp, wp } from "@/theme";
-import { openCamera, openGallery } from "@/utilities/helperFunctions";
+import { openCamera, openGallery, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
 import globalStyles from "@/styles/globalStyles";
+import { useSelector } from "react-redux";
 
 type MediaType = {
     path: string;
@@ -30,7 +31,7 @@ const UploadImage: React.FC<UploadProductProps> = ({
     error,
 }) => {
     const sheetRef = useRef<any>(null);
-
+    const token = useSelector((state: any) => state.auth.token)
     const openMediaSheet = useCallback(() => {
         if (value) {
             showToast("Only 1 image allowed", "Error", toastTypes.error);
@@ -51,7 +52,6 @@ const UploadImage: React.FC<UploadProductProps> = ({
                 if (!result) return;
 
                 const image = Array.isArray(result) ? result[0] : result;
-
                 if (image?.path) {
                     onChange(image);
                 }
@@ -67,15 +67,14 @@ const UploadImage: React.FC<UploadProductProps> = ({
     const handleRemoveImage = useCallback(() => {
         onChange(null);
     }, [onChange]);
-
     return (
-        <View style={{ marginVertical: hp(2)}}>
+        <View style={{ marginVertical: hp(2) }}>
 
             <Pressable style={globalStyles.avatarContainer} onPress={openMediaSheet}>
 
                 {value ?
                     <>
-                        <Image source={{ uri: value.path }} style={styles.image} />
+                        <Image source={{ uri: value?.path }} style={styles.image} />
                         <Pressable onPress={handleRemoveImage} style={styles.crossIcon}>
                             <VectorIcons
                                 iconName="circle-with-cross"

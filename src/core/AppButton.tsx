@@ -17,7 +17,7 @@ interface AppButtonProps {
   text?: string;
   textStyle?: TextStyle | TextStyle[];
   style?: ViewStyle | ViewStyle[];
-  onPress:  any;
+  onPress?:  any;
   isLoading?: boolean;
   disabled?: boolean;
   bgColor?: string;

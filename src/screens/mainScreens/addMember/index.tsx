@@ -101,7 +101,7 @@ const AddMember: React.FC = () => {
             renderItem={({ item }) => (
               <AddMemberCard
                 id={item.id}
-                name={item.name}
+              name={item.name}
                 role={item.role}
                 skills="Vue.js, TypeScript"
                 isSelected={selected.includes(item.id)}
