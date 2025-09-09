@@ -62,6 +62,7 @@ import FolderIcon from './svg/folderIcon.svg'
 import GoalIcon from './svg/goalIcon.svg'
 import ZipFileIcon from './svg/zipFileIcon.svg'
 import CrossGray from './svg/crossGray.svg'
+import TeamGray from './svg/teamGray.svg'
 // Tasks
 import DelIcon from './svg/delIcon.svg'
 import DelBlack from './svg/delBlack.svg'
@@ -163,5 +164,6 @@ export {
     ClockWhite,
     UploadFile,
     ZipFileIcon,
-    CrossGray
+    CrossGray,
+    TeamGray
 }

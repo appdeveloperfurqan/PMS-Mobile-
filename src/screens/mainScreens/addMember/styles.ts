@@ -9,13 +9,13 @@ export const styles = StyleSheet.create({
         alignItems: "center",
 
     },
-   
+
     actionButton: {
         borderWidth: 1,
         borderColor: colors.borderGray2,
-        borderRadius: 8,
+        borderRadius: 4,
         padding: wp(1),
-        paddingHorizontal: wp(2),
+        paddingHorizontal: wp(3),
         justifyContent: "center"
     },
     checkBox: {
@@ -28,6 +28,11 @@ export const styles = StyleSheet.create({
     },
     buttonRow: {
         marginTop: hp(1),
+        position: "absolute",
+        bottom: hp(2),
+        left: 0,
+        right: 0,
+        paddingHorizontal: wp(4)
     },
     button: {
         width: "49%",

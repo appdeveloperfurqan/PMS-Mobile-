@@ -62,7 +62,6 @@ const AddTeamMember: React.FC = () => {
       value: item,
     };
   });
-  console.log("tecStacks", tecStacks)
   const [customSkill, setCustomSkill] = useState("");
   const { data, isLoading } = useGetAllManagersQuery();
   const token = useSelector((state: any) => state.auth.token)

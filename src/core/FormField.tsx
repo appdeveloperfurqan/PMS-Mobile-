@@ -26,6 +26,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { hp, wp, colors } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
 import ToggleSwitch from "toggle-switch-react-native";
+import UploadFileSection from "@/components/UploadFileSection";
 
 type FieldType =
   | "textInput"
@@ -35,7 +36,20 @@ type FieldType =
   | "phone"
   | "uploadImage"
   | "toggle"
+  | "uploadFile"
   | "fieldArray";
+
+const fieldTypeMap: Record<FieldType, ReactElement> = {
+  textInput: <AppInputField />,
+  profileImage: <UploadImage />,
+  dropdown: <DropDownField />,
+  datePicker: <DatePickerField />,
+  phone: <PhoneInput />,
+  uploadImage: <UploadImage />,
+  toggle: <ToggleSwitch />,
+  uploadFile: <View />,
+  fieldArray: <View />,
+};
 
 interface FormFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -58,7 +72,7 @@ const FormField = <T extends FieldValues>({
   dropDownData,
   ...restProps
 }: FormFieldProps<T>): ReactElement => {
-  
+
   const { dirtyFields } = useFormState({ control });
 
   if (type === "fieldArray") {
@@ -170,6 +184,14 @@ const FormField = <T extends FieldValues>({
                 onChange={onChange}
                 error={error?.message}
                 isDirty={isDirty}
+              />
+            );
+          case "uploadFile":
+            return (
+              <UploadFileSection
+                value={value}
+                onChange={onChange}
+                error={error?.message}
               />
             );
           case "dropdown":

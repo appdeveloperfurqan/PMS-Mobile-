@@ -52,7 +52,7 @@ const EditProfile: React.FC = () => {
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>
-        <TabHeader notification={false} backButton title="Edit Profile" />
+        <TabHeader notification={false} title="Edit Profile" />
         <Scrollable hasInput>
           <View style={styles.form}>
             <View style={{ alignItems: "center" }}>

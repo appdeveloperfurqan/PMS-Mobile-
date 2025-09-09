@@ -671,6 +671,30 @@ export const experienceLevelsData = [
   { _id: 2, name: "Intermediate (2-5 years)", value: "intermediate" },
   { _id: 3, name: "Senior (5+ years)", value: "senior" },
 ];
+export const platformsData = [
+  { _id: 1, name: "Web", value: "web" },
+  { _id: 2, name: "Mobile", value: "mobile" },
+  { _id: 3, name: "Web & Mobile", value: "web-mobile" },
+  { _id: 4, name: "Desktop", value: "desktop" },
+];
+export const bakcendTecsData = [
+  { _id: 1, name: "Node.js", value: "Node.js" },
+  { _id: 2, name: "Django", value: "Django" },
+  { _id: 3, name: "Laravel", value: "Laravel" },
+  { _id: 4, name: ".NET", value: ".NET" },
+  { _id: 5, name: "Java Spring", value: "Java Spring" },
+];
+export const statusesData = [
+  { _id: 1, name: "Planning", value: "planning" },
+  { _id: 2, name: "Figma Design", value: "figma" },
+  { _id: 3, name: "Frontend Development", value: "frontend" },
+  { _id: 4, name: "Backend Development", value: "backend" },
+  { _id: 5, name: "Testing", value: "testing" },
+  { _id: 6, name: "Blocked", value: "blocked" },
+  { _id: 7, name: "On Hold", value: "on-hold" },
+  { _id: 8, name: "Stopped", value: "stopped" },
+  { _id: 9, name: "Completed", value: "completed" },
+];
 
 export const termsData = [
   {
@@ -791,6 +815,6 @@ export const privacyPolicyData = [
     id: 7,
     title: "Contact",
     description:
-      `If you have questions about this Privacy Policy or how your data is handled, please contact us:  📧 support@fabtechsol.com 🌐 www.fabtechsol.com`,
+      `If you have questions about this Privacy Policy or how your data is handled, please contact us: 📧 support@fabtechsol.com🌐 www.fabtechsol.com`,
   },
 ];

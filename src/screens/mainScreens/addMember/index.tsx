@@ -1,63 +1,116 @@
-import React, { useState } from "react";
-import { Image, View, FlatList, TouchableOpacity } from "react-native";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { View, FlatList, TouchableOpacity } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { colors, hp, wp } from "@/theme";
+import { useDispatch, useSelector } from "react-redux";
+import { colors, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
-import { AppButton, AppText, Scrollable } from "@/core";
+import { AppButton, AppText, RbSheetComponet, Scrollable } from "@/core";
 import { styles } from "./styles";
 import { Variant } from "@/core/AppText";
 import AppSearch from "@/components/AppSearch";
-import images from "@/assets/images";
-import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import AddMemberCard from "@/components/addMember/AddMemberCard";
+import { clearUsers, removeUser, selectUsersBulk } from "@/store/selectUsers";
+import { useGetAllUsersQuery } from "@/services/apis/userSlice";
+import { departmentsData, rolesData } from "@/utilities/dummyData";
+import FilterSheet from "@/components/bottomSheets/FilterSheet";
+import CustomeLoader from "@/core/CustomeLoader";
 
 type RootStackParamList = {
   AddProject: undefined;
   ProjectDetailScreen: { id: string };
 };
 
-type Member = {
+export type Member = {
   id: number;
   name: string;
   role: string;
   time: string;
+  skills: string[];
 };
-
-const mockMembers: Member[] = [
-  { id: 1, name: "John Doe", role: "Developer", time: "1h ago" },
-  { id: 2, name: "Jane Smith", role: "Designer", time: "2h ago" },
-  { id: 3, name: "Alex Kim", role: "PM", time: "3h ago" },
-  { id: 4, name: "Sara Lee", role: "QA", time: "4h ago" },
-  { id: 5, name: "David Chen", role: "DevOps", time: "30m ago" },
-];
 
 const AddMember: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const filterSheetRef = useRef<any>(null);
+  const dispatch = useDispatch();
+
+  const [filters, setFilters] = useState({ role: "", department: "" });
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<number[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const selectedUsers = useSelector((state: any) => state.selectUsers.users);
+  const [selected, setSelected] = useState<Member[]>([]);
 
-  const toggleSelect = (id: number) => {
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
+  const FILTER_FIELDS = [
+    { key: "role", label: "Role", data: rolesData },
+    { key: "department", label: "Department", data: departmentsData },
+  ];
 
-  const selectAll = () => setSelected(mockMembers.map((m) => m.id));
-  const clearAll = () => setSelected([]);
-
-  const filteredMembers = mockMembers.filter((m) =>
-    m.name.toLowerCase().includes(search.toLowerCase())
+  const { data, isLoading, isFetching } = useGetAllUsersQuery(
+    { page, limit: 10, ...filters },
+    { refetchOnMountOrArgChange: true }
   );
 
+  // Handle filters
+  const handleApplyFilters = (newFilters: any) => {
+    setFilters({
+      role: newFilters.role?.value || "",
+      department: newFilters.department?.value || "",
+    });
+    setPage(1);
+    setMembers([]);
+    filterSheetRef.current?.close();
+  };
+
+
+  useEffect(() => {
+    if (data?.data) {
+      setTotalPages(data.pagination?.totalPages || 1);
+      setMembers((prev) => (page === 1 ? data.data : [...prev, ...data.data]));
+    }
+  }, [data]);
+
+  useEffect(() => {
+    setSelected(selectedUsers);
+  }, [selectedUsers]);
+
+  const toggleSelect = useCallback(
+    (item: Member) => {
+      if (selected.some((m) => m.id === item.id)) {
+        setSelected((prev) => prev.filter((m) => m.id !== item.id));
+        dispatch(removeUser(item.id));
+      } else {
+        setSelected((prev) => [...prev, item]);
+      }
+    },
+    [selected, dispatch]
+  );
+
+  const selectAll = () => setSelected(members);
+  const clearAllUsers = () => {
+    dispatch(clearUsers());
+    setSelected([]);
+  };
+
+  const handleSaveSelectedMembers = () => {
+    dispatch(selectUsersBulk(selected));
+    navigation.goBack();
+  };
+
+  const handleLoadMore = () => {
+    if (!isFetching && page < totalPages) {
+      setPage((prev) => prev + 1);
+    }
+  };
+  console.log("padaghvda asdfasdsa", page, totalPages, page < totalPages)
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Add Member" />
-
-        <Scrollable hasInput>
-          {/* Header Row */}
+        <View style={{ flex: 1 }}>
+          {/* Header */}
           <View
             style={[
               globalStyles.rowJustify,
@@ -68,18 +121,12 @@ const AddMember: React.FC = () => {
               Currently assigned: {selected.length} members
             </AppText>
             <View style={globalStyles.flexRowGap}>
-              <TouchableOpacity
-                onPress={selectAll}
-                style={styles.actionButton}
-              >
+              <TouchableOpacity onPress={selectAll} style={styles.actionButton}>
                 <AppText variant={Variant.smallCaption} color={colors.black}>
                   Select All
                 </AppText>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={clearAll}
-                style={styles.actionButton}
-              >
+              <TouchableOpacity onPress={clearAllUsers} style={styles.actionButton}>
                 <AppText variant={Variant.smallCaption} color={colors.black}>
                   Clear
                 </AppText>
@@ -88,42 +135,62 @@ const AddMember: React.FC = () => {
           </View>
 
           {/* Search */}
-          <AppSearch search={search} setSearch={setSearch} label="All Roles" />
-
-          {/* Members Grid */}
-          <FlatList
-            key={2}
-            data={filteredMembers}
-            keyExtractor={(item) => item.id.toString()}
-            numColumns={2}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
-            renderItem={({ item }) => (
-              <AddMemberCard
-                id={item.id}
-              name={item.name}
-                role={item.role}
-                skills="Vue.js, TypeScript"
-                isSelected={selected.includes(item.id)}
-                onPress={toggleSelect}
-              />
-            )}
+          <AppSearch
+            label="Filters"
+            search={search}
+            setSearch={setSearch}
+            onPressBtn={() => filterSheetRef.current?.open()}
           />
-          <View style={[globalStyles.flexRowGap, styles.buttonRow]}>
-            <AppButton
-              secondary
-              style={styles.button}
-              text="Cancel"
-              onPress={() => navigation.goBack()}
-            />
-            <AppButton
-              style={styles.button}
-              text="Add"
-              onPress={() => navigation.goBack()}
-            />
+
+          {/* Members Grid with Pagination */}
+          <View style={{ flex: 1, paddingBottom: hp(10) }}>
+            {isLoading ?
+              <CustomeLoader />
+              :
+              <FlatList
+                key={2}
+                data={members}
+                keyExtractor={(item) => item.id.toString()}
+                numColumns={2}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ gap: hp(1), marginBottom: hp(15) }}
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.5}
+                ListFooterComponent={
+                  isFetching && page > 1 ? (
+                    <CustomeLoader />
+                  ) : null
+                }
+                renderItem={({ item }) => (
+                  <AddMemberCard
+                    item={item}
+                    isSelected={selected.some((m) => m.id === item.id)}
+                    onPress={toggleSelect}
+                  />
+                )}
+              />
+            }
+
           </View>
-        </Scrollable>
+
+        </View>
+
+        {/* Buttons */}
+        <View style={[globalStyles.flexRowGap, styles.buttonRow]}>
+          <AppButton
+            secondary
+            style={styles.button}
+            text="Cancel"
+            onPress={() => navigation.goBack()}
+          />
+          <AppButton style={styles.button} text="Add" onPress={handleSaveSelectedMembers} />
+        </View>
       </View>
+
+      {/* Filter Bottom Sheet */}
+      <RbSheetComponet ref={filterSheetRef} height={hp(42)}>
+        <FilterSheet data={FILTER_FIELDS} onApply={handleApplyFilters} />
+      </RbSheetComponet>
     </AppWrapper>
   );
 };

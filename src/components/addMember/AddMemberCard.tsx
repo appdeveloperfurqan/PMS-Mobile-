@@ -1,38 +1,37 @@
 import React from "react";
 import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, hp, wp } from "@/theme";
-import { AppText } from "@/core";
+import { AppText, Scrollable } from "@/core";
 import { Variant } from "@/core/AppText";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import images from "@/assets/images";
+import globalStyles from "@/styles/globalStyles";
 
 type Props = {
-    id: number;
-    name: string;
-    role: string;
-    skills?: string;
+    item: any;
+
     isSelected: boolean;
     onPress: (id: number) => void;
 };
 
-const AddMemberCard: React.FC<Props> = ({ id, name, role, skills, isSelected, onPress }) => {
+const AddMemberCard: React.FC<Props> = ({ item, isSelected, onPress }) => {
     return (
         <TouchableOpacity
             style={[
                 styles.cardContainer,
                 isSelected && { borderColor: colors.primary, borderWidth: 1 },
             ]}
-            onPress={() => onPress(id)}
+            onPress={() => onPress(item)}
             activeOpacity={0.8}
         >
             <View style={styles.row}>
-                <Image source={images.profilePlaceholder} style={styles.image} />
+                <Image source={item?.avatar ? { uri: item?.avatar } : images.profilePlaceholder} style={styles.image} />
                 <View style={styles.textContainer}>
                     <AppText color={colors.black} variant={Variant.captionMedium}>
-                        {name}
+                        {item?.name}
                     </AppText>
-                    <AppText variant={Variant.caption} color={colors.textGray}>
-                        {role}
+                    <AppText variant={Variant.smallCaption} color={colors.textGray}>
+                        {item?.role}
                     </AppText>
                 </View>
 
@@ -58,11 +57,16 @@ const AddMemberCard: React.FC<Props> = ({ id, name, role, skills, isSelected, on
                     </View>
                 </View>
             </View>
-            {skills && (
-                <AppText variant={Variant.smallCaption} color={colors.textGray}>
-                    {skills}
-                </AppText>
-            )}
+            {item?.techStack && (
+                <Scrollable horizontal containerStyle={globalStyles.flexRowGap}>
+                    {item?.techStack?.map((stack: any) =>
+                        <AppText variant={Variant.smallCaption} color={colors.textGray}>
+                            {stack}
+                        </AppText>
+                    )}
+                </Scrollable>
+            )
+            }
         </TouchableOpacity>
     );
 };

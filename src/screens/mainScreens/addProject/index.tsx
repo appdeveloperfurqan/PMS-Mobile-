@@ -1,32 +1,50 @@
-import React from "react";
-import { Image, View, StyleSheet } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { useForm, SubmitHandler } from "react-hook-form";
+import { useSelector } from "react-redux";
 
-import { colors, hp, wp } from "@/theme";
+import { colors, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
-import { AppButton, AppText, FormField, Pressable, Scrollable } from "@/core";
-import { Variant } from "@/core/AppText";
-import TagCard from "@/components/projectDetails/TagCard";
-import { screenNames } from "@/navigation/screenNames";
-import { CrossGray, UploadFile } from "@/assets/svg";
-import images from "@/assets/images";
-import { styles as localStyles, styles } from "./styles";
-import UploadFileSection from "@/components/UploadFileSection";
+import { AppButton, Scrollable, FormField } from "@/core";
+import { styles as localStyles } from "./styles";
+import AddMembersSection from "@/components/addMember/AddMembersSection";
+import {
+  bakcendTecsData,
+  platformsData,
+  prioritiesData,
+  statusesData,
+} from "@/utilities/dummyData";
+import {
+  useGetAllClientsQuery,
+  useGetAllManagersQuery,
+} from "@/services/apis/userSlice";
+import { useCreateProjectMutation } from "@/services/apis/projectsSlice";
+import { generatePresignedPutUrl, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { showToast, toastTypes } from "@/utilities/toastConfig";
+import moment from "moment";
 
 interface FormValues {
-  projectName: string;
-  platform: string;
+  name: string;
   description: string;
-  backendTechnology: string;
+  platform: string;
+  aiModule: boolean;
+  backend: string;
   status: string;
   priority: string;
-  hasBlockers: boolean;
-  RnDProject: boolean;
-  aiModuleAttached: boolean;
+  startDate: string | null;
+  endDate: string | null;
+  assignedPM: string;
+  assignedLead: string;
+  assignedDevs: string[];
+  assignedQA: string;
+  client: string;
   requirements: string;
+  rndProject: boolean;
+  hasBlocker: boolean;
+  documents: string[];
 }
 
 type RootStackParamList = {
@@ -36,6 +54,34 @@ type RootStackParamList = {
 
 const AddProject: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const selectedUsers = useSelector((state: any) => state.selectUsers.users);
+  const userInfo = useSelector((state: any) => state.auth.userInfo);
+  const token = useSelector((state: any) => state.auth.token)
+  const { data: managersResponse } = useGetAllManagersQuery();
+  const { data: clientsResponse } = useGetAllClientsQuery();
+  const [createProject, { isLoading }] = useCreateProjectMutation();
+  const [managersData, setManagersData] = useState<any[]>([]);
+  const [clientsData, setClientsData] = useState<any[]>([]);
+  const [isLoadingProject, setIsLoadingProject] = useState(false)
+  useEffect(() => {
+    setManagersData(
+      managersResponse?.data?.map((item: any) => ({
+        _id: item.id,
+        name: item.name,
+        value: item.name,
+      })) ?? []
+    );
+  }, [managersResponse]);
+
+  useEffect(() => {
+    setClientsData(
+      clientsResponse?.data?.map((item: any) => ({
+        _id: item.id,
+        name: item.name,
+        value: item.name,
+      })) ?? []
+    );
+  }, [clientsResponse]);
 
   const {
     control,
@@ -43,23 +89,77 @@ const AddProject: React.FC = () => {
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      projectName: "",
-      platform: "",
+      name: "",
       description: "",
-      backendTechnology: "",
-      status: "",
-      priority: "",
-      hasBlockers: false,
-      RnDProject: false,
-      aiModuleAttached: false,
+      platform: "",
+      aiModule: false,
+      backend: "",
+      status: "planning",
+      priority: "medium",
+      startDate: null,
+      endDate: null,
+      assignedPM: "",
+      assignedLead: "",
+      assignedDevs: [],
+      assignedQA: "",
+      client: "",
       requirements: "",
+      rndProject: false,
+      hasBlocker: false,
+      documents: [],
     },
   });
 
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    console.log("Form Submitted:", data);
-    // navigation.navigate("ProjectDetailScreen", { id: "123" });
+  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    try {
+      setIsLoadingProject(true)
+      console.log("Form Submitted:", data);
+
+      let documents: string[] = [];
+
+      if (data?.documents?.length) {
+        const uploads = await Promise.all(
+          data.documents.map(async (item: any) => {
+            const docData = {
+              fileName: item?.fileName,
+              fileType: item?.fileType,
+              fileSize: item?.size,
+            };
+            console.log('docData:::::::::', item)
+            const { uploadUrl, fileUrl } = await generatePresignedPutUrl(docData, token);
+            console.log('fileUrl:::::::::', fileUrl, uploadUrl)
+            await uploadFileToS3WithPut(uploadUrl, item?.mediaUrl);
+            return fileUrl;
+          })
+        );
+        documents = uploads;
+      }
+      const payload = {
+        ...data,
+        documents,
+        c: userInfo?.id,
+        platform: data?.platform?.value,
+        backendTechnology: data?.backend?.value,
+        priority: data?.priority?.value,
+        status: data?.status?.value,
+        assignedPM: data?.assignedPM?._id,
+        client: data?.client?._id,
+        startDate: moment(data?.startDate).format("YYYY-MM-DD"),
+        endDate: moment(data?.endDate).format("YYYY-MM-DD"),
+      };
+      console.log("Payload to send:", payload);
+      const resp = await createProject(payload).unwrap();
+      console.log('resp:::::::::', resp)
+      setIsLoadingProject(false)
+      showToast(resp?.data?.message, "Success", toastTypes.success);
+      navigation.goBack()
+    } catch (error) {
+      console.log('error:::::::::', error?.message)
+      setIsLoadingProject(false)
+
+    }
   };
+
 
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
@@ -68,28 +168,28 @@ const AddProject: React.FC = () => {
 
         <Scrollable hasInput>
           <View style={localStyles.form}>
-            {/* Project Name */}
+
             <FormField
               type="textInput"
               control={control}
-              name="projectName"
+              name="name"
               label="Project Name"
               placeholder="Project Name"
               rules={{ required: "Project name is required" }}
-              error={errors.projectName?.message}
+              error={errors.name?.message}
             />
 
-            {/* Platform */}
             <FormField
               type="dropdown"
               control={control}
               name="platform"
               label="Platform"
+              dropDownData={platformsData}
               rules={{ required: "Please select a platform" }}
               error={errors.platform?.message}
+              height={hp(33)}
             />
 
-            {/* Description */}
             <FormField
               type="textInput"
               control={control}
@@ -107,98 +207,121 @@ const AddProject: React.FC = () => {
               error={errors.description?.message}
             />
 
-            {/* Backend Technology */}
+
             <FormField
               type="dropdown"
               control={control}
-              name="backendTechnology"
+              name="backend"
               label="Backend Technology"
+              dropDownData={bakcendTecsData}
               rules={{ required: "Please select backend technology" }}
-              error={errors.backendTechnology?.message}
+              error={errors.backend?.message}
             />
 
-            {/* Status */}
             <FormField
               type="dropdown"
               control={control}
               name="status"
               label="Status"
+              dropDownData={statusesData}
               rules={{ required: "Please select status" }}
               error={errors.status?.message}
             />
 
-            {/* Priority */}
             <FormField
               type="dropdown"
               control={control}
               name="priority"
               label="Priority"
+              dropDownData={prioritiesData}
               rules={{ required: "Please select priority" }}
               error={errors.priority?.message}
             />
 
-            {/* Toggles */}
+
+            <FormField type="toggle" control={control} name="hasBlocker" label="Has Blockers" />
+            <FormField type="toggle" control={control} name="rndProject" label="R&D Project" />
+            <FormField type="toggle" control={control} name="aiModule" label="AI Module Attached" />
+
+
             <FormField
-              type="toggle"
+              type="datePicker"
               control={control}
-              name="hasBlockers"
-              label="Has Blockers"
-            />
-            <FormField
-              type="toggle"
-              control={control}
-              name="RnDProject"
-              label="R&D Project"
-            />
-            <FormField
-              type="toggle"
-              control={control}
-              name="aiModuleAttached"
-              label="AI Module Attached"
+              name="startDate"
+              label="Start Date*"
+              rules={{ required: "Start Date is required" }}
+              error={errors.startDate?.message}
             />
 
-            {/* Members */}
-            <AppText variant={Variant.bodyMedium} style={globalStyles.label}>
-              Add Members
-            </AppText>
-            <Pressable
-              onPress={() => navigation.navigate(screenNames.ADD_MEMBER)}
-              style={[globalStyles.inputWrapper, globalStyles.rowJustify]}
-            >
-              <AppText color={colors.black_3}>Select Members</AppText>
-              <TagCard
-                style={styles.tagCard}
-                textColor={colors.primary}
-                label="Select Members"
-                borderColor={colors.primary}
-                bgColor={colors.lightBlue}
+            <FormField
+              type="datePicker"
+              control={control}
+              name="endDate"
+              label="End Date*"
+              rules={{ required: "End Date is required" }}
+              error={errors.endDate?.message}
+            />
+
+
+            <AddMembersSection />
+
+
+            <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
+              <FormField
+                type="dropdown"
+                control={control}
+                name="assignedPM"
+                label="Project Manager"
+                placeholder="Project Manager"
+                dropDownData={managersData}
+                rules={{ required: "Please select project manager" }}
+                error={errors.assignedPM?.message}
+                wrapperStyle={{ width: "49%" }}
+                height={hp(23)}
               />
-            </Pressable>
+              <FormField
+                type="dropdown"
+                control={control}
+                name="client"
+                label="Client"
+                placeholder="Client"
+                dropDownData={clientsData}
+                rules={{ required: "Please select client" }}
+                error={errors.client?.message}
+                wrapperStyle={{ width: "49%" }}
+                height={hp(23)}
+              />
+            </View>
 
-            {/* Requirements */}
             <FormField
               type="textInput"
               control={control}
               name="requirements"
               label="Requirements & Notes"
-              placeholder="Detailed project description"
+              placeholder="Detailed project requirements"
               multiline
               error={errors.requirements?.message}
               style={{ marginTop: hp(2) }}
             />
 
-
-            <UploadFileSection
-
+            <FormField
+              type="uploadFile"
+              control={control}
+              name="documents"
+              rules={{ required: "Please add documents" }}
+              error={errors.documents?.message}
+              style={{ marginTop: hp(2) }}
             />
           </View>
 
-          {/* Footer */}
+          {/* Submit Button */}
           <View style={localStyles.footer}>
             <AppButton
               onPress={handleSubmit(onSubmit)}
-              text="Create Chat"
+              text="Create Project"
               style={localStyles.button}
+              isLoading={isLoadingProject}
+              disabled={isLoadingProject}
             />
           </View>
         </Scrollable>

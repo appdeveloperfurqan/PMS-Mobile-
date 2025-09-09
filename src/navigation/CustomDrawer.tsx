@@ -147,7 +147,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         iconName="user-o"
                         label="Contracts"
                         icon={<ContractIcon />}
-                        onPress={() => navigation.navigate("ReferFriend")}
+                        onPress={() => {}}
                     />
                     <CustomDrawerItem
                         library={iconLibName.Feather}

@@ -8,6 +8,7 @@ import { colors, wp, hp } from "@/theme";
 import { BarIcon, BellIcon, DelIcon, EditIconBlack } from "@/assets/svg";
 import { DrawerActions, useNavigation } from "@react-navigation/native";
 import images from "@/assets/images";
+import { screenNames } from "@/navigation/screenNames";
 
 interface Props {
   title?: string;
@@ -48,7 +49,7 @@ const TabHeader: React.FC<Props> = ({
       {/* Left Section */}
       <View style={globalStyles.flexRowGap}>
         {home && (
-          <Pressable onPress={onProfilePress}>
+          <Pressable onPress={() => navigation.navigate(screenNames.PROFILE)}>
             <Image
               source={image ? { uri: image } : images.profilePlaceholder}
               style={styles.profileImage}
@@ -66,10 +67,11 @@ const TabHeader: React.FC<Props> = ({
             />
           </Pressable>
         )}
-
-        <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
-          {title}
-        </AppText>
+        <Pressable disabled={!home} onPress={() => navigation.navigate(screenNames.PROFILE)}>
+          <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
+            {title}
+          </AppText>
+        </Pressable>
       </View>
 
       {/* Right Section */}

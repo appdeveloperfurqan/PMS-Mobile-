@@ -1,6 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, FlatList } from "react-native";
-import { useNavigation, NavigationProp } from "@react-navigation/native";
+import { useNavigation, NavigationProp, useFocusEffect } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
@@ -17,6 +17,8 @@ import { screenNames } from "@/navigation/screenNames";
 import { useAllProjectsQuery, useGetProjectsStatsQuery } from "@/services/apis/projectsSlice";
 import { prioritiesData, projectStatus } from "@/utilities/dummyData";
 import CustomeLoader from "@/core/CustomeLoader";
+import { useDispatch } from "react-redux";
+import { clearUsers, selectUsersBulk } from "@/store/selectUsers";
 
 type RootStackParamList = {
   Projects: undefined;
@@ -33,13 +35,19 @@ type Project = {
 const Projects: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const filterSheetRef = useRef<any>(null);
+  const dispatch = useDispatch();
   const filterData = [
     { key: "status", label: "Status", data: projectStatus },
     { key: "priority", label: "Priority", data: prioritiesData },
   ]
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ status: "", priority: "" });
-
+  useFocusEffect(
+    useCallback(() => {
+      console.log('Projects useFocusEffect')
+      dispatch(clearUsers())
+    }, [])
+  )
   const { data: projectData, isLoading } = useAllProjectsQuery(
     { page: 1, limit: 10, ...filters },
     { refetchOnMountOrArgChange: true }

@@ -1,30 +1,38 @@
 import React, { useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { AppButton, AppText, Pressable } from "@/core";
-import { colors, hp, wp } from "@/theme";
+import { colors, getFontSize, hp, wp } from "@/theme";
 import { Variant } from "@/core/AppText";
 import { UploadFile, CrossGray, FileICon } from "@/assets/svg";
 import globalStyles from "@/styles/globalStyles";
-import { generatePresignedPutUrl, selectDocument, truncateText, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { selectDocument, truncateText } from "@/utilities/helperFunctions";
 
 interface UploadedFile {
-    filename: string;
-    size: string;
+    fileName: string;
+    fileSize: string;
 }
+
 interface UploadFileSectionProps {
-    error?: string
+    error?: string;
+    onChange?: (files: UploadedFile[]) => void;
 }
-const UploadFileSection: React.FC<UploadFileSectionProps> = ({ error }) => {
+const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error }) => {
+    console.log("error", error)
     const [selectedFiles, setSelectedFiles] = useState<UploadedFile[]>([]);
 
     const handleSelectDocument = async () => {
         const result = await selectDocument();
-        if (result) setSelectedFiles((prevFiles) => [...prevFiles, ...result]);
-
+        if (result?.length) {
+            const updatedFiles = [...selectedFiles, ...result];
+            setSelectedFiles(updatedFiles);
+            onChange?.(updatedFiles);
+        }
     };
 
     const handleRemoveFile = (index: number) => {
-        setSelectedFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+        const updatedFiles = selectedFiles.filter((_, i) => i !== index);
+        setSelectedFiles(updatedFiles);
+        onChange?.(updatedFiles); // ✅ Also update parent after removal
     };
 
     return (
@@ -43,9 +51,11 @@ const UploadFileSection: React.FC<UploadFileSectionProps> = ({ error }) => {
                     <View style={globalStyles.flexRowGap}>
                         <FileICon height={wp(8)} width={wp(8)} />
                         <View>
-                            <AppText variant={Variant.body}>{truncateText(file.filename, 25)}</AppText>
+                            <AppText variant={Variant.body}>
+                                {truncateText(file.fileName, 25)}
+                            </AppText>
                             <AppText color={colors.textGray} variant={Variant.caption}>
-                                {file.size}
+                                {file.fileSize}
                             </AppText>
                         </View>
                     </View>
@@ -55,6 +65,7 @@ const UploadFileSection: React.FC<UploadFileSectionProps> = ({ error }) => {
                     </Pressable>
                 </View>
             ))}
+
             {error && <AppText style={styles.errorText}>{error}</AppText>}
         </View>
     );
@@ -76,8 +87,9 @@ const styles = StyleSheet.create({
     },
     browseButton: {
         width: wp(30),
-        height: hp(4.5),
+        height: hp(4),
         marginTop: hp(1),
+        backgroundColor: "transparent"
     },
     fileCard: {
         borderWidth: 1,
@@ -86,6 +98,12 @@ const styles = StyleSheet.create({
         padding: wp(3),
         marginBottom: hp(1),
         ...globalStyles.rowJustify,
+    },
+    errorText: {
+        color: colors.red,
+        fontSize: getFontSize(12),
+        marginTop: hp(1.5),
+        marginLeft: wp(0.5),
     },
 });
 

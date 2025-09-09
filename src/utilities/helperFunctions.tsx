@@ -16,6 +16,7 @@ import { Variant } from "@/core/AppText";
 import { color } from "react-native-elements/dist/helpers";
 import { BASE_URL } from "./var";
 import axios from "axios";
+import { size } from "lodash";
 
 export const isIOS: boolean = Platform.OS === "ios";
 
@@ -174,6 +175,7 @@ export const uploadFileToS3WithPut = async (
   presignedUrl: string,
   filePath: string
 ): Promise<void> => {
+  console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
   try {
     const fileStat = await RNFS.stat(filePath);
     const file = await RNFS.readFile(fileStat.path, "base64");
@@ -187,7 +189,7 @@ export const uploadFileToS3WithPut = async (
       },
       body: buffer,
     });
-    
+
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Upload failed:", errorText);
@@ -199,27 +201,32 @@ export const uploadFileToS3WithPut = async (
   }
 };
 export const generatePresignedPutUrl = async (body: any, token: string) => {
-  // console.log("body::::::", body);
-  const res = await axios.post(
-    `${BASE_URL}s3/presigned-url`,
-    body,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+
+  try {
+    console.log("body::::::", body, token);
+    const res = await axios.post(
+      `${BASE_URL}s3/presigned-url`,
+      body,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = res.data?.data;
+    console.log("data::::::231", res)
+    if (!data?.uploadUrl) {
+      throw new Error("Presigned URL or fileUrl is missing in response.");
     }
-  );
 
-  const data = res.data?.data;
-  console.log("data::::::231", data)
-  if (!data?.uploadUrl) {
-    throw new Error("Presigned URL or fileUrl is missing in response.");
+    return {
+      uploadUrl: data.uploadUrl,
+      fileUrl: data.fileUrl
+    };
+  } catch (error) {
+    console.log("error::::::226", error)
   }
-
-  return {
-    uploadUrl: data.uploadUrl,
-    fileUrl: data.fileUrl
-  };
 };
 export const uploadSingleFileToS3WithPut = async (
   presignedUrl: string,
@@ -286,6 +293,7 @@ export const extractDocumentData = (documents: any) => {
     mediaUrl: item?.uri.replace('file://', ''),
     fileName: item?.name,
     fileSize: formatFileSize(item?.size),
+    size: item?.size,
     fileType: item?.type
   }));
 };

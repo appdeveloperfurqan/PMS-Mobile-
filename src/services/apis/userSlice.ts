@@ -40,6 +40,10 @@ export const userApi = apiSlice.injectEndpoints({
       query: () => `users?role=pm`,
       providesTags: ["Users"],
     }),
+    getAllClients: builder.query<any, void>({
+      query: () => `users?role=client`,
+      providesTags: ["Users"],
+    }),
     createUser: builder.mutation<any, any>({
       query: (body) => ({
         url: "users",
@@ -71,6 +75,7 @@ export const {
   useGetUserByIdQuery,
   useGetUsersStatsQuery,
   useGetAllManagersQuery,
+  useGetAllClientsQuery,
   useCreateUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
