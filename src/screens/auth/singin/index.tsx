@@ -15,9 +15,9 @@ import { useSigninMutation } from '@/services/apis/authApi'
 import { showToast, toastTypes } from '@/utilities/toastConfig'
 import { login } from '@/store/authSlice'
 
-const Signin = ({navigation }) => {
+const Signin = ({ }) => {
   const dispatch = useDispatch()
-  // const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { control, handleSubmit } = useForm({
     defaultValues: {
       email: __DEV__ ? 'super-admin@mailinator.com' : '',

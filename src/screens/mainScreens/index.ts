@@ -17,6 +17,7 @@ import PrivacyPolicy from "./privacyPolicy";
 import HelpSupport from "./helpSupport";
 import ViewTeamMember from "./viewTeamMember";
 import EditTeamMember from "./editTeamMember";
+import EditProject from "./editProject";
 
 export {
     Splash,
@@ -37,5 +38,6 @@ export {
     PrivacyPolicy,
     HelpSupport,
     ViewTeamMember,
-    EditTeamMember
+    EditTeamMember,
+    EditProject,
 };

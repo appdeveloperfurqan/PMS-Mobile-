@@ -13,6 +13,7 @@ import { styles as localStyles } from "./styles";
 import AddMembersSection from "@/components/addMember/AddMembersSection";
 import {
   bakcendTecsData,
+  frontendTecsData,
   platformsData,
   prioritiesData,
   statusesData,
@@ -31,7 +32,8 @@ interface FormValues {
   description: string;
   platform: string;
   aiModule: boolean;
-  backend: string;
+  backendTechnology: string;
+  frontendTechnology: string;
   status: string;
   priority: string;
   startDate: string | null;
@@ -93,15 +95,15 @@ const AddProject: React.FC = () => {
       description: "",
       platform: "",
       aiModule: false,
-      backend: "",
+      backendTechnology: "",
+      frontendTechnology: "",
       status: "planning",
       priority: "medium",
       startDate: null,
       endDate: null,
       assignedPM: "",
-      assignedLead: "",
-      assignedDevs: [],
-      assignedQA: "",
+      // assignedDevs: [],
+      // assignedQA: "",
       client: "",
       requirements: "",
       rndProject: false,
@@ -109,8 +111,12 @@ const AddProject: React.FC = () => {
       documents: [],
     },
   });
-
+  console.log("selectedUsers", selectedUsers)
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    if (!selectedUsers?.length) {
+      showToast('Please select at least one user', 'Error', toastTypes.error)
+      return
+    }
     try {
       setIsLoadingProject(true)
       console.log("Form Submitted:", data);
@@ -126,10 +132,16 @@ const AddProject: React.FC = () => {
               fileSize: item?.size,
             };
             console.log('docData:::::::::', item)
-            const { uploadUrl, fileUrl } = await generatePresignedPutUrl(docData, token);
+            const { uploadUrl, fileUrl, fileKey } = await generatePresignedPutUrl(docData, token);
             console.log('fileUrl:::::::::', fileUrl, uploadUrl)
             await uploadFileToS3WithPut(uploadUrl, item?.mediaUrl);
-            return fileUrl;
+            return {
+              name: item?.fileName,
+              url: fileUrl,
+              type: item?.fileType,
+              uploadedAt: new Date(),
+              fileKey: fileKey
+            };
           })
         );
         documents = uploads;
@@ -137,16 +149,26 @@ const AddProject: React.FC = () => {
       const payload = {
         ...data,
         documents,
-        c: userInfo?.id,
+        //  `c`: userInfo?.id,
         platform: data?.platform?.value,
-        backendTechnology: data?.backend?.value,
+        backendTechnology: data?.backendTechnology?.value,
+        frontendTechnology: data?.frontendTechnology?.value,
         priority: data?.priority?.value,
         status: data?.status?.value,
         assignedPM: data?.assignedPM?._id,
         client: data?.client?._id,
         startDate: moment(data?.startDate).format("YYYY-MM-DD"),
         endDate: moment(data?.endDate).format("YYYY-MM-DD"),
+        assignedTeam: selectedUsers.map((dev: string) => {
+          return {
+            userId: dev?.id,
+            projectRole: dev?.position,
+            allocation: "full-day",
+            joiningDate: new Date(),
+          };
+        }),
       };
+      // return
       console.log("Payload to send:", payload);
       const resp = await createProject(payload).unwrap();
       console.log('resp:::::::::', resp)
@@ -211,11 +233,21 @@ const AddProject: React.FC = () => {
             <FormField
               type="dropdown"
               control={control}
-              name="backend"
+              name="backendTechnology"
               label="Backend Technology"
               dropDownData={bakcendTecsData}
               rules={{ required: "Please select backend technology" }}
               error={errors.backend?.message}
+            />
+
+            <FormField
+              type="dropdown"
+              control={control}
+              name="frontendTechnology" 
+              label="Frontend Technology"
+              dropDownData={frontendTecsData}
+              rules={{ required: "Please select frontend technology" }}
+              error={errors.frontend?.message}
             />
 
             <FormField

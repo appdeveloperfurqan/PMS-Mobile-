@@ -684,6 +684,14 @@ export const bakcendTecsData = [
   { _id: 4, name: ".NET", value: ".NET" },
   { _id: 5, name: "Java Spring", value: "Java Spring" },
 ];
+export const frontendTecsData = [
+  { _id: 1, name: "React", value: "React" },
+  { _id: 2, name: "Next.js", value: "Next.js" },
+  { _id: 3, name: "Vue.js", value: "Vue.js" },
+  { _id: 4, name: "Angular", value: "Angular" },
+  { _id: 5, name: "HTML", value: "HTML" },
+  { _id: 6, name: "CSS", value: "CSS" },
+];
 export const statusesData = [
   { _id: 1, name: "Planning", value: "planning" },
   { _id: 2, name: "Figma Design", value: "figma" },

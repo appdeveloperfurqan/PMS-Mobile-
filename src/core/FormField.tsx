@@ -74,7 +74,6 @@ const FormField = <T extends FieldValues>({
 }: FormFieldProps<T>): ReactElement => {
 
   const { dirtyFields } = useFormState({ control });
-
   if (type === "fieldArray") {
     const { fields, append, remove } = useFieldArray({
       control,
@@ -187,6 +186,7 @@ const FormField = <T extends FieldValues>({
               />
             );
           case "uploadFile":
+            console.log("value", value);
             return (
               <UploadFileSection
                 value={value}

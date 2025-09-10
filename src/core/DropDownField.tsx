@@ -12,6 +12,7 @@ import { colors, hp, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import RbSheetComponet from './RbSheetComponet';
 import AppButton from './AppButton';
+import { truncateText } from '@/utilities/helperFunctions';
 
 export interface DropDownItem {
   id: string | number;
@@ -30,6 +31,7 @@ interface DropDownFieldProps {
   height?: number;
   wrapperStyle?: ViewStyle | ViewStyle[];
   multiple?: boolean;
+  textLength?: number;
 }
 
 const DropDownField: React.FC<DropDownFieldProps> = ({
@@ -43,6 +45,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
   height,
   wrapperStyle,
   multiple = false,
+  textLength = 40
 }) => {
   const bottomSheetRef = useRef<any>(null);
   const [focused, setFocused] = useState(false);
@@ -104,7 +107,7 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
               { color: selectedValues.length ? colors.black : colors.black_3 },
             ]}
           >
-            {renderSelectedText()}
+            {truncateText(renderSelectedText(), textLength)}
           </AppText>
 
           <VectorIcons

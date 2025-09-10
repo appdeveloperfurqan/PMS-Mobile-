@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { AppButton, AppText, Pressable, Scrollable } from "@/core";
+import { AppButton, AppText, Pressable, RbSheetComponet, Scrollable } from "@/core";
 import { colors, getFontSize, hp, wp } from "@/theme";
 import { Variant } from "@/core/AppText";
 import globalStyles from "@/styles/globalStyles";
@@ -10,39 +10,23 @@ import { image1, image4 } from "@/utilities/dummyData";
 import { truncateText } from "@/utilities/helperFunctions";
 
 interface DocumentTabProps {
-  project: any;
+  data: any;
   onPress: (item: any) => void;
 }
 
-const teamsData = [
-  {
-    title: "Project Requirements.pdf",
-    photo: image4,
-    description: "2.4 MB • Uploaded by Sarah Wilson • Jan 19, 2024",
-  },
-  {
-    title: "Wireframes.fig",
-    photo: image1,
-    description: "5.1 MB • Uploaded by John Doe • Jan 20, 2024",
-  },
-  {
-    title: "API Docs.docx",
-    photo: image1,
-    description: "1.2 MB • Uploaded by Sarah Wilson • Jan 21, 2024",
-  },
-];
 
-const renderItem = ({ item }: any) => (
-  <Pressable onPress={() => {}}>
+
+const renderItem = ({ item, onPress }: any) => (
+  <Pressable onPress={() => onPress?.(item)}>
     <View style={styles.item}>
       <View style={styles.row}>
         <DocGray height={wp(8)} width={wp(8)} />
         <View style={styles.textContainer}>
           <AppText color={colors.black} variant={Variant.body}>
-            {item?.title}
+            {item?.name}
           </AppText>
           <AppText variant={Variant.caption} color={colors.textGray}>
-            {truncateText(item?.description, 35)}
+            {truncateText(item?.type, 35)}
           </AppText>
         </View>
         <DownloadCurved width={wp(7)} height={wp(7)} />
@@ -51,22 +35,24 @@ const renderItem = ({ item }: any) => (
   </Pressable>
 );
 
-const DocumentTab: React.FC<DocumentTabProps> = ({ project }) => {
+const DocumentTab: React.FC<DocumentTabProps> = ({ data }) => {
+  const pdfViewerSheetRef = useRef(null);
+  console.log("data", data)
   return (
     <Scrollable containerStyle={styles.container}>
       {/* Title */}
       <View style={globalStyles.rowJustify}>
         <View>
           <AppText variant={Variant.regularFontSemiBold}>
-            {project?.title || "Project Documents"}
+            Project Documents
           </AppText>
           <AppText color={colors.textGray} variant={Variant.body}>
             Uploaded files and documentation
           </AppText>
         </View>
-        <AppButton
+        {/* <AppButton
           text="Upload"
-          onPress={() => {}}
+          onPress={() => { }}
           style={{
             height: hp(3.5),
             width: wp(22),
@@ -77,16 +63,21 @@ const DocumentTab: React.FC<DocumentTabProps> = ({ project }) => {
             fontSize: getFontSize(12),
           }}
           startIcon={<UploadIcon width={wp(4.5)} height={wp(4.5)} />}
-        />
+        /> */}
       </View>
 
       <FlatList
-        data={teamsData}
-        renderItem={renderItem}
+        data={data}
+        renderItem={({ item }) => renderItem({ item, onPress: () => pdfViewerSheetRef.current?.open() })}
         keyExtractor={(item, index) => `${item.title}-${index}`}
         contentContainerStyle={{ gap: hp(1), marginTop: hp(2) }}
         showsVerticalScrollIndicator={false}
       />
+      <RbSheetComponet height={hp(50)} ref={pdfViewerSheetRef}>
+        <View>
+
+        </View>
+      </RbSheetComponet>
     </Scrollable>
   );
 };

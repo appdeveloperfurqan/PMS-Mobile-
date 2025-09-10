@@ -53,6 +53,7 @@ const AddMember: React.FC = () => {
     { refetchOnMountOrArgChange: true }
   );
 
+
   // Handle filters
   const handleApplyFilters = (newFilters: any) => {
     setFilters({
@@ -73,14 +74,19 @@ const AddMember: React.FC = () => {
   }, [data]);
 
   useEffect(() => {
-    setSelected(selectedUsers);
-  }, [selectedUsers]);
+    if (members.length && selectedUsers.length) {
+      const preSelected = members.filter((member) =>
+        selectedUsers.some((sel) => sel._id === member._id)
+      );
+      setSelected(preSelected);
+    }
+  }, [members, selectedUsers]);
 
   const toggleSelect = useCallback(
     (item: Member) => {
-      if (selected.some((m) => m.id === item.id)) {
-        setSelected((prev) => prev.filter((m) => m.id !== item.id));
-        dispatch(removeUser(item.id));
+      if (selected.some((m) => m._id === item._id)) {
+        console.log("selected::::::", selected)
+        setSelected((prev) => prev.filter((m) => m._id !== item._id));
       } else {
         setSelected((prev) => [...prev, item]);
       }
@@ -104,7 +110,7 @@ const AddMember: React.FC = () => {
       setPage((prev) => prev + 1);
     }
   };
-  console.log("padaghvda asdfasdsa", page, totalPages, page < totalPages)
+
   return (
     <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
       <View style={globalStyles.container}>

@@ -8,9 +8,12 @@ const ProjectDetailsCard = ({ label, divider, project }: { label?: string, divid
     const cartSummary = [
         { label: 'Platform', detail: project?.platform },
         { label: 'Backend', detail: project?.backendTechnology },
+        { label: 'Frontend', detail: project?.frontendTechnology },
         { label: 'Phase', detail: 'frontend' },
         { label: 'Priority', detail: project?.priority },
+        { label: 'Progress', detail: project?.progress },
     ];
+    
     return (
         <View style={styles.cardContainer}>
             {label && <AppText color={colors.black} variant={Variant.regularFontBold}>

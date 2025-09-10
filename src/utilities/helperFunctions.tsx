@@ -222,7 +222,8 @@ export const generatePresignedPutUrl = async (body: any, token: string) => {
 
     return {
       uploadUrl: data.uploadUrl,
-      fileUrl: data.fileUrl
+      fileUrl: data.fileUrl,
+      fileKey: data.fileKey
     };
   } catch (error) {
     console.log("error::::::226", error)

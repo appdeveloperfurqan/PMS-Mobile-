@@ -46,6 +46,7 @@ export const screenNames = {
   HELP_SUPPORT: 'helpSupport',
   VIEW_TEAM_MEMBER: 'viewteamMember',
   EDIT_TEAM_MEMBER: 'editteamMember',
+  EDIT_PROJECT: 'editProject',  
 } as const;
 
 

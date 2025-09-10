@@ -78,7 +78,7 @@ const TabHeader: React.FC<Props> = ({
       <View style={[globalStyles.flexRowGap, styles.rightIcons]}>
         {editIcon && (
           <Pressable style={[styles.iconButton, styles.editButton]} onPress={onEditPress}>
-            <EditIconBlack height={wp(5)} width={wp(5)} />
+            <EditIconBlack height={wp(6.8)} width={wp(6.8)} />
           </Pressable>
         )}
 

@@ -41,7 +41,10 @@ export interface CreateProject {
         fileKey?: string;
     }>;
 }
-
+export interface updateProject  {
+    id: string;
+    data: CreateProject
+}
 export const projectsApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         signin: builder.mutation<SigninResponse, SigninRequest>({
@@ -76,11 +79,16 @@ export const projectsApi = apiSlice.injectEndpoints({
                 method: "POST",
                 body: data,
             }),
-            invalidatesTags: [
-                { type: "Project" as const, id: "LIST" },
-                { type: "Project" as const, id: "LIST-USER" },
-            ],
+            invalidatesTags: ["projects"],
         }),
+        updateProject: builder.mutation<void, updateProject>({
+            query: (data) => ({
+                url: `projects/${data.id}`,
+                method: "PUT",
+                body: data?.data,
+            }),
+            invalidatesTags: ["projects"],
+        })
     }),
     overrideExisting: false,
 })
@@ -91,5 +99,6 @@ export const {
     useGetProjectByIdQuery,
     useGetProjectsStatsQuery,
     useGetProjectsChatsQuery,
-    useCreateProjectMutation
+    useCreateProjectMutation,
+    useUpdateProjectMutation
 } = projectsApi

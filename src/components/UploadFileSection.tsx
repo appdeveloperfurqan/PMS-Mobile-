@@ -10,15 +10,17 @@ import { selectDocument, truncateText } from "@/utilities/helperFunctions";
 interface UploadedFile {
     fileName: string;
     fileSize: string;
+
 }
 
 interface UploadFileSectionProps {
     error?: string;
+    value?: any;
     onChange?: (files: UploadedFile[]) => void;
 }
-const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error }) => {
-    console.log("error", error)
-    const [selectedFiles, setSelectedFiles] = useState<UploadedFile[]>([]);
+const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error, value }) => {
+    
+    const [selectedFiles, setSelectedFiles] = useState<UploadedFile[]>(value || []);
 
     const handleSelectDocument = async () => {
         const result = await selectDocument();
@@ -32,7 +34,7 @@ const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error }
     const handleRemoveFile = (index: number) => {
         const updatedFiles = selectedFiles.filter((_, i) => i !== index);
         setSelectedFiles(updatedFiles);
-        onChange?.(updatedFiles); // ✅ Also update parent after removal
+        onChange?.(updatedFiles);
     };
 
     return (
@@ -46,7 +48,7 @@ const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error }
                 <AppButton text="Browse File" style={styles.browseButton} secondary disabled />
             </Pressable>
 
-            {selectedFiles.map((file, index) => (
+            {value.map((file, index) => (
                 <View key={index} style={styles.fileCard}>
                     <View style={globalStyles.flexRowGap}>
                         <FileICon height={wp(8)} width={wp(8)} />

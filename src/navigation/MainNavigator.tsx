@@ -32,6 +32,7 @@ const MainNavigator = () => {
       <Stack.Screen name={screenNames.CHNAGE_PASSWORD} component={ui.ChangePassword} />
       <Stack.Screen name={screenNames.VIEW_TEAM_MEMBER} component={ui.ViewTeamMember} />
       <Stack.Screen name={screenNames.EDIT_TEAM_MEMBER} component={ui.EditTeamMember} />
+      <Stack.Screen name={screenNames.EDIT_PROJECT} component={ui.EditProject} />
 
 
     </Stack.Navigator>

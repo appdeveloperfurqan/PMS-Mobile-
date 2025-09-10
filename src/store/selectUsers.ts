@@ -20,7 +20,7 @@ const selectUsers = createSlice({
     },
     selectUsersBulk: (state, action: PayloadAction<Member[]>) => {
       const newUsers = action.payload.filter(
-        (user) => !state.users.find((u) => u.id === user.id)
+        (user) => !state.users.find((u) => u._id === user._id)
       );
       state.users.push(...newUsers);
     },
