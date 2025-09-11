@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View, Pressable } from 'react-native';
+import { StyleSheet, View, Pressable, Image } from 'react-native';
 import { AppText, RbSheetComponet } from '@/core';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
@@ -7,6 +7,10 @@ import MediaPreviewSheet from './MediaPreviewSheet';
 import { RbSheetRef } from '@/core/RbSheetComponet';
 import RenderMediaItem from './RenderMediaItem';
 import BlurModalView from './BlurModalView';
+import { useSelector } from 'react-redux';
+import globalStyles from '@/styles/globalStyles';
+import images from '@/assets/images';
+import { Variant } from '@/core/AppText';
 
 export interface ChatItem {
     id: string | number | undefined;
@@ -19,11 +23,13 @@ export interface ChatItem {
     location?: boolean;
     audio?: boolean;
     temporaryText?: boolean;
-    document?: boolean;
+    contentType?: string;
     poll?: boolean;
     paid_reply?: boolean;
     reply_for?: boolean;
     locked?: boolean;
+    content?: string;
+
 }
 
 interface User {
@@ -54,8 +60,10 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     disableBlur,
     onPressPaidReply,
 }) => {
-    const isSender = item?.type !== 'send';
     const [showModal, setShowModal] = useState(false);
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    // console.log("item::::::::::::::::::::#$#", userInfo);
+    const isSender = item?.sender?._id !== userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
     const itemRef = useRef<View>(null);
     const mediaPreviewRef = useRef<RbSheetRef>(null);
@@ -74,9 +82,10 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
             item?.contact ||
             item?.reply ||
             item?.location ||
-            item?.audio ||
-            item?.temporaryText ||
-            item?.document ||
+            item?.contentType == 'audio' ||
+            item?.contentType == 'image' ||
+            item?.contentType == 'file' ||
+            item?.contentType == 'video' ||
             item?.poll
         ) {
             return (
@@ -112,6 +121,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
 
     return (
         <Pressable disabled={disableBlur} ref={itemRef} onLongPress={handleLongPress}>
+
             {renderMediaContent() || (
                 <View
                     style={[
@@ -119,18 +129,26 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                         isSender ? styles.sentMessage : styles.receivedMessage,
                     ]}
                 >
+                    {isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
                     {renderPaidReplyHeader()}
-                    <View
+                    <View>
+                        {isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
+                        <View
 
-                        style={[styles.messageBubble, {
-                            backgroundColor: !isSender ? colors.primary : colors.whiteF2
-                        }]}
-                    >
-                        <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item.text}</AppText>
-                        {renderFooter()}
+                            style={[styles.messageBubble, {
+                                backgroundColor: !isSender ? colors.primary : colors.whiteF2
+                            }]}
+                        >
+                            <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
+                            {renderFooter()}
+                        </View>
                     </View>
+
+
                 </View>
             )}
+
+
             <BlurModalView
                 visible={showModal}
                 onClose={() => setShowModal(false)}
@@ -155,6 +173,8 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         padding: wp(1),
         marginVertical: hp(0.5),
+        flexDirection: "row",
+        gap: wp(2),
     },
     sentMessage: {
         alignSelf: 'flex-start',
@@ -167,6 +187,7 @@ const styles = StyleSheet.create({
     messageBubble: {
         padding: wp(3),
         borderRadius: 12,
+        minWidth: wp(30),
     },
     paidReplyHeader: {
         backgroundColor: '#16252C4D',
@@ -213,6 +234,7 @@ const styles = StyleSheet.create({
         resizeMode: 'contain',
         marginLeft: wp(1.5),
     },
+
 });
 
 export default RenderChatItem;

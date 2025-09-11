@@ -6,14 +6,11 @@ import { colors, hp, wp } from '@/theme';
 import { AppText, RbSheetComponet } from '@/core';
 import MediaPreviewSheet from './MediaPreviewSheet';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
+import { ChatItem } from './RenderChatItem';
+import CustomeLoader from '@/core/CustomeLoader';
 
 interface ChatVideoProps {
-    item: {
-        type?: 'send' | 'receive' | string;
-        text?: string;
-        mediaUrl?: string[];
-        timestamp?: string | number;
-    };
+    item: ChatItem
     longPressed?: () => void;
     disableBlur?: boolean;
 }
@@ -21,7 +18,7 @@ interface ChatVideoProps {
 const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur }) => {
     const pnfSheetRef = useRef(null);
     const dummyVideo = 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-    console.log("file?.mediaTypeee", item?.mediaType)
+    console.log("file?.mediaTypeee", item?.content)
     return (
         <View
             style={[styles.gradientContainer, {
@@ -36,10 +33,11 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                 <View style={styles.videoContainer}>
                     <Video
                         style={styles.video}
-                        source={{ uri: item.mediaUrl?.[0] ?? dummyVideo }}
+                        source={{ uri: item?.content ?? dummyVideo }}
                         useNativeControls
                         paused
                         muted
+                        // renderLoader={<CustomeLoader />}
                     />
                 </View>
             </Pressable>
@@ -74,7 +72,7 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                 height={hp(84)}
                 bgColor={colors.whiteF2}
                 children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
+                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item?.content} type={'video'} />
                 }
             />
 

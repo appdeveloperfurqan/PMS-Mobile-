@@ -5,6 +5,7 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import Sound from "react-native-sound";
 import { Slider } from "react-native-elements";
@@ -12,6 +13,9 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { colors, getFontSize, hp, wp } from "@/theme";
 import { AppText } from "@/core";
 import { Variant } from "@/core/AppText";
+import { useSelector } from "react-redux";
+import images from "@/assets/images";
+import globalStyles from "@/styles/globalStyles";
 
 interface AudioPlayComponentProps {
   item: {
@@ -27,7 +31,10 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
   file,
   myMsgs,
 }) => {
-  const isSent = !myMsgs;
+  const userInfo = useSelector((state: any) => state.auth.userInfo);
+  // console.log("item::::::::::::::::::::#$#", item);
+  const isSent = item?.sender?._id == userInfo?.id;
+  // console.log("isSent", userInfo?.id, item?.sender?._id);
   const [sound, setSound] = useState<Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [duration, setDuration] = useState<number>(0);
@@ -91,63 +98,68 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
 
   return (
     <View style={isSent ? styles.send : styles.receive}>
-      <View
+      {!isSent && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
+      <View style={{width: "100%"}}>
+        {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
+        <View
 
-        style={[styles.chatItemCommon, isSent ? styles.send1 : styles.receive1]}
-      >
-        <View style={styles.audioContainer}>
-          <Pressable style={{}} onPress={handlePlayPause} disabled={!sound}>
-            {!sound ? (
-              <ActivityIndicator size="large" />
-            ) : !isPlaying ? (
+          style={[styles.chatItemCommon, isSent ? styles.send1 : styles.receive1]}
+        >
+          <View style={styles.audioContainer}>
+            <Pressable style={{}} onPress={handlePlayPause} disabled={!sound}>
+              {!sound ? (
+                <ActivityIndicator size="large" />
+              ) : !isPlaying ? (
+                <VectorIcons
+                  name={iconLibName.FontAwesome6}
+                  iconName="play"
+                  size={wp(7)}
+                  color={isSent ? colors.borderGray : colors.black}
+                />
+              ) : (
+                <VectorIcons
+                  name={iconLibName.FontAwesome6}
+                  iconName="pause"
+                  size={wp(7)}
+                  color={isSent ? colors.borderGray : colors.black}
+                />
+              )}
+            </Pressable>
+            <Slider
+              style={styles.slider}
+              step={0.001}
+              maximumValue={duration}
+
+              value={currentTime}
+              onSlidingComplete={handleSliderChange}
+              disabled={!sound}
+              thumbStyle={[styles.thumbStyle, { backgroundColor: isSent ? colors.borderGray : colors.black }]}
+              minimumTrackTintColor={isSent ? colors.whiteF2 : colors.black}
+              maximumTrackTintColor={isSent ? colors.grayOverlay : colors.grayOverlay}
+              trackStyle={{ height: 4 }}
+
+
+            />
+          </View>
+          <AppText color={isSent ? colors.borderGray : colors.black} variant={Variant.captionMedium}>
+            {isPlaying
+              ? formatDuration(Math.ceil(currentTime))
+              : formatDuration(duration)}
+          </AppText>
+          <View style={styles.footer}>
+            {item.starred && (
               <VectorIcons
-                name={iconLibName.FontAwesome6}
-                iconName="play"
-                size={wp(7)}
-                color={isSent ? colors.borderGray : colors.black}
-              />
-            ) : (
-              <VectorIcons
-                name={iconLibName.FontAwesome6}
-                iconName="pause"
-                size={wp(7)}
-                color={isSent ? colors.borderGray : colors.black}
+                name={iconLibName.AntDesign}
+                iconName="star"
+                size={24}
+                color="grey"
               />
             )}
-          </Pressable>
-          <Slider
-            style={styles.slider}
-            step={0.001}
-            maximumValue={duration}
-          
-            value={currentTime}
-            onSlidingComplete={handleSliderChange}
-            disabled={!sound}
-            thumbStyle={[styles.thumbStyle, { backgroundColor: isSent ? colors.borderGray : colors.black }]}
-            minimumTrackTintColor={isSent ?  colors.whiteF2 : colors.black}
-            maximumTrackTintColor={isSent ? colors.grayOverlay  : colors.grayOverlay}
-            trackStyle={{ height: 4}}
-            
-
-          />
-        </View>
-        <AppText color={isSent ? colors.borderGray : colors.black} variant={Variant.captionMedium}>
-          {isPlaying
-            ? formatDuration(Math.ceil(currentTime))
-            : formatDuration(duration)}
-        </AppText>
-        <View style={styles.footer}>
-          {item.starred && (
-            <VectorIcons
-              name={iconLibName.AntDesign}
-              iconName="star"
-              size={24}
-              color="grey"
-            />
-          )}
-          <AppText color={isSent ? colors.borderGray : colors.gray} variant={Variant.smallCaption} style={styles.timestampText}>12:00</AppText>
+            <AppText color={isSent ? colors.borderGray : colors.gray} variant={Variant.smallCaption} style={styles.timestampText}>12:00</AppText>
+          </View>
         </View>
       </View>
+
     </View>
   );
 };
@@ -169,6 +181,7 @@ const styles = StyleSheet.create({
   receive: {
     alignSelf: "flex-start",
     width: "75%",
+    flexDirection: "row"
   },
   send: {
     alignSelf: "flex-end",
@@ -194,7 +207,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "100%",
     alignItems: "center",
-    height:hp(4)
+    height: hp(4)
   },
   slider: {
     flex: 1,

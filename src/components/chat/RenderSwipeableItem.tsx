@@ -2,13 +2,13 @@ import React, { memo, useRef } from 'react';
 import { Dimensions, Image, Pressable, StyleSheet, View, ViewStyle, ImageStyle } from 'react-native';
 import Swipeable, { SwipeableProps } from 'react-native-gesture-handler/Swipeable';
 import { Pin, Pinned } from '@/assets/svg';
-import { formatTimeAMPM, truncateText } from '@/utilities/helperFunctions';
+import { formatTimeAMPM, getLastMessage, truncateText } from '@/utilities/helperFunctions';
 import { AppText } from '@/core';
 import { colors, hp, wp } from '@/theme';
 import images from '@/assets/images';
-import { Images } from '@/assets';
 import { Variant } from '@/core/AppText';
 import LinearGradient from 'react-native-linear-gradient';
+
 
 interface ChatItem {
     id: string | number;
@@ -16,10 +16,13 @@ interface ChatItem {
     chat_id?: string | number;
     photo?: string;
     name?: string;
-    lastMessage?: string;
+    lastMessage?: {
+        content?: string;
+    };
     timestamp?: number;
     seen?: boolean;
     pinned?: boolean;
+    chatType?: string
 }
 
 interface RenderSwipeableItemProps {
@@ -125,17 +128,19 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(({
                         <View style={styles.textContainer}>
                             <View style={styles.header}>
                                 <AppText variant={Variant.bodySemiBold}>{item?.name}</AppText>
-                                <View style={styles.timeContainer}>
-                                    <AppText variant={Variant.smallCaption} style={styles.timeText}>
-                                        {item?.timestamp ? formatTimeAMPM(item.timestamp) : "12:00"}
-                                    </AppText>
-                                    {!item?.seen && <View style={{ height: 8, width: 8, backgroundColor: '#2DA1D7', borderRadius: 50 }} />}
-                                    {item.pinned && <Pinned />}
-                                </View>
+                                <AppText color={colors.textGray}>
+                                    {truncateText(getLastMessage(item?.lastMessage) || "", 32)}
+                                </AppText>
                             </View>
-                            <AppText color={colors.textGray}>
-                                {item?.lastMessage === "" ? "media" : truncateText(item?.lastMessage || "", 32)}
-                            </AppText>
+                            <View style={styles.timeContainer}>
+                                <AppText color={colors.primary} variant={Variant.caption} style={{ marginBottom: hp(1) }}>
+                                    {item?.chatType}
+                                </AppText>
+                                <AppText variant={Variant.smallCaption} style={styles.timeText}>
+                                    {item?.timestamp ? formatTimeAMPM(item.timestamp) : "12:00"}
+                                </AppText>
+                                {item?.pinned && <Pinned />}
+                            </View>
                         </View>
                     </View>
                 </View>
@@ -158,24 +163,23 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     image: {
-        width: hp(7),
-        height: hp(7),
+        width: hp(6.8),
+        height: hp(6.8),
         borderBottomLeftRadius: 10,
         borderTopLeftRadius: 10,
     } as ImageStyle,
     textContainer: {
-        paddingHorizontal: wp(2),
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: wp(2.5),
         flex: 1,
     } as ViewStyle,
     header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
+        gap: 5,
     } as ViewStyle,
     timeContainer: {
-        flexDirection: 'row',
         justifyContent: 'center',
-        alignItems: 'center',
-        gap: 10,
+        alignItems: 'flex-end',
     } as ViewStyle,
     timeText: {
         color: colors.textGray,

@@ -6,31 +6,27 @@ import ImagesListItem from './ImagesListItem';
 import { hp, wp } from '@/theme';
 import DocumentFile from './DocumentFile';
 import ChatVideo from './ChatVideo';
+import { ChatItem } from './RenderChatItem';
+import { useSelector } from 'react-redux';
 
-// Define the message/media item type
-interface MediaItem {
-    mediaType?: 'image' | 'audio' | 'document' | 'video';
-    mediaUrl?: string[];
-    reply?: boolean;
-    [key: string]: any; // fallback for other props
-}
 
 interface RenderMediaItemProps {
-    item: MediaItem;
+    item: ChatItem;
     myMsgs?: boolean;
     longPressed?: () => void;
     disableBlur?: boolean;
 }
 
 const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPressed, disableBlur }) => {
-    const isSent = !myMsgs;
-
-    if (item.mediaType === 'image' && item?.mediaUrl?.[0]) {
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    const isSent = item?.sender?._id == userInfo?.id;
+    // console.log("item::::::::::::::::::::#$#", userInfo);
+    if (item?.contentType == 'image') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
                 <ImagesListItem
                     item={item}
-                    imagesData={item.mediaUrl ?? []}
+                    imagesData={[item?.content]}
                     myMsgs={myMsgs}
                     longPressed={longPressed}
                     disableBlur={disableBlur}
@@ -54,21 +50,19 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
         );
     }
 
-    if (item.mediaType === 'audio' && item.mediaUrl?.[0]) {
+    if (item?.contentType == 'audio') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
-                <AudioPlayComponent item={item} file={item.mediaUrl[0]} myMsgs={myMsgs} />
+                <AudioPlayComponent item={item} file={item?.content} myMsgs={myMsgs} />
             </View>
         );
     }
 
-    if (item.mediaType === 'document' && item.mediaUrl?.[0]) {
+    if (item?.contentType == 'file') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
                 <DocumentFile
                     item={item}
-                    file={item.mediaUrl[0]}
-                    myMsgs={myMsgs}
                     longPressed={longPressed}
                     disableBlur={disableBlur}
                 />
@@ -76,7 +70,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
         );
     }
 
-    if (item.mediaType === 'video') {
+    if (item.contentType === 'video') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
                 <ChatVideo

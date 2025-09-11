@@ -71,7 +71,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                             {index === 6 && imagesData?.length > 7 ? (
                                 <View>
                                     <Image
-                                        source={{ uri: image1 }}
+                                        source={{ uri: imgItem }}
                                         style={[getStyleForImage(index, imagesData?.length), styles.imagePlaceholder]}
                                     />
                                     <View style={styles.overlay}>
@@ -85,7 +85,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                                 </View>
                             ) : (
                                 <Image
-                                    source={{ uri: image1 }}
+                                    source={{ uri: imgItem }}
                                     style={getStyleForImage(index, imagesData?.length)}
                                 />
                             )}
@@ -109,7 +109,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                 height={hp(77)}
                 bgColor={colors.whiteF2}
                 children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
+                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item?.content} />
                 }
             />
 

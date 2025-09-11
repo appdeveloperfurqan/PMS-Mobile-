@@ -50,7 +50,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
                                 {data?.name?.toUpperCase() ?? 'Furqan Hameed'}
                             </AppText>
                         </View>
-                        <AppText variant={Variant.caption} style={styles.onlineText}>online</AppText>
+                        <AppText variant={Variant.caption} color={colors.textGray}>Tap to see details</AppText>
                     </View>
 
                     <View style={styles.callIcons}>

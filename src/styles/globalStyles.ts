@@ -213,6 +213,17 @@ const globalStyles = StyleSheet.create({
     backgroundColor: colors.blue,
     // marginTop: hp(1)
   },
+  senderImage: {
+    width: hp(4),
+    height: hp(4),
+    borderRadius: hp(3.5),
+    resizeMode: 'contain',
+    marginRight: hp(1),
+  },
+  senderName: {
+    textAlign: "left",
+    marginBottom: wp(1)
+  }
 });
 
 export default globalStyles;

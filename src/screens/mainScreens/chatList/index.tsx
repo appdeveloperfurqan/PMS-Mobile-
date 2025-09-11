@@ -10,6 +10,8 @@ import { RootStackParamList } from '@/navigation/types';
 import { colors, hp, wp } from '@/theme';
 import { screenNames } from '@/navigation/screenNames';
 import { styles } from './styles';
+import { useGetChatListsQuery } from '@/services/apis/chatSlice';
+import CustomeLoader from '@/core/CustomeLoader';
 
 
 interface ChatItem {
@@ -24,7 +26,12 @@ const ChatList: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const [search, setSearch] = useState<string>('');
     const [chatData, setChatData] = useState<ChatItem[]>(chatListData);
-
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [refreshing, setRefreshing] = useState(false)
+    const [filters, setFilters] = useState({
+        date: '',
+    })
     // Function to handle pinning an item
     const togglePinConversation = (chat_id: string) => {
         setChatData(prevChatData =>
@@ -34,10 +41,25 @@ const ChatList: React.FC = () => {
         );
     };
 
+    const { data, isFetching, error } = useGetChatListsQuery({
+        page,
+        limit: 10
+    }, { refetchOnMountOrArgChange: true })
 
+    console.log("data:::chatws", data?.data)
     const handleDelete = (chat_id: string) => {
         setChatData(prevChatData => prevChatData.filter(item => item.chatId !== chat_id));
     };
+    const handleLoadMore = () => {
+        if (!isFetching && page < totalPages) {
+            setPage((prev) => prev + 1);
+        }
+    };
+    const handleRefresh = () => {
+        setRefreshing(true)
+        setPage(1)
+        setFilters({  date: '' })
+    }
 
     const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
         <RenderSwipeableItem
@@ -46,7 +68,7 @@ const ChatList: React.FC = () => {
             onDelete={handleDelete}
             onPress={() => navigation.navigate(screenNames.CHATSCREEN,
                 {
-                    item: { ...chatData, id: item?.chatUserId },
+                    item: { ...item, id: item?._id },
                     data: item.type === "text" ?
                         DummyMessages :
                         item.type === "video" ? DummyVideoMessage : item.type === "audio" ? DummyVoiceMessages : item.type === "pdf" ? DummyPdfMessages : []
@@ -64,9 +86,17 @@ const ChatList: React.FC = () => {
                     <AppSearch search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
                 </View>
                 <FlatList
-                    data={chatData}
+                    showsVerticalScrollIndicator={false}
+                    data={data?.data}
                     renderItem={renderItem}
                     keyExtractor={item => item.chatUserId}
+                    onEndReached={handleLoadMore}
+                    onEndReachedThreshold={0.7}
+                    ListFooterComponent={
+                        isFetching && page > 1 ? (
+                            <CustomeLoader />
+                        ) : null
+                    }
                 />
             </View>
         </AppWrapper>

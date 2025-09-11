@@ -7,13 +7,11 @@ import { AppText } from '@/core';
 import images from '@/assets/images';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import { Variant } from '@/core/AppText';
+import { ChatItem } from './RenderChatItem';
+import { useSelector } from 'react-redux';
 
 interface DocumentFileProps {
-    item: {
-        mediaUrl: string[];
-        text?: string;
-        timestamp?: string | number;
-    };
+    item: ChatItem
     myMsgs: boolean;
     longPressed?: () => void;
     disableBlur?: boolean;
@@ -29,8 +27,10 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
     longPressed,
     disableBlur,
 }) => {
-    const pdfFile = isPDF(item?.mediaUrl?.[0]);
-    const isSent = !myMsgs;
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    const isSent = item?.sender?._id == userInfo?.id;
+    console.log("sadfasfadsfdsfa", item)
+    const pdfFile = isPDF(item?.content);
 
     const openPDFInBrowser = (pdfUrl: string) => {
         Linking.canOpenURL(pdfUrl)
@@ -46,7 +46,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
 
     return (
         <Pressable
-            onPress={() => openPDFInBrowser(item?.mediaUrl?.[0])}
+            onPress={() => openPDFInBrowser(item?.content)}
             onLongPress={longPressed}
             disabled={disableBlur}
         >
@@ -60,7 +60,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                         }}
                     >
                         <Pdf
-                            source={images.samplePdf}
+                            source={{ uri: item?.content }}
                             onError={(error) => {
                                 console.error(error);
                             }}
@@ -93,7 +93,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                         style={{ fontSize: getFontSize(14) }}
                                         color={isSent ? colors.white : colors.black}
                                     >
-                                        {item?.text}
+                                        PDF File
                                     </AppText>
                                 </View>
                             </View>

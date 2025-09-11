@@ -13,14 +13,15 @@ import { AppText } from '@/core';
 import globalStyles from '@/styles/globalStyles';
 import { colors, hp, wp } from '@/theme';
 import { dummyVideo, image1 } from '@/utilities/dummyData';
+import CustomeLoader from '@/core/CustomeLoader';
 
 // Define props interface
 interface MediaPreviewSheetProps {
     sheetRef: React.RefObject<any>;
     file?: {
         text?: string;
-        mediaUrl?: string[];
-        mediaType?: 'image' | 'video' | 'audio' | 'document';
+        content?: string;
+        contentType?: 'image' | 'video' | 'audio' | 'document';
         timestamp?: string | number | Date;
         [key: string]: any; // allow extra props
     };
@@ -29,8 +30,7 @@ interface MediaPreviewSheetProps {
 
 const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, type }) => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
-    const [mainImage, setMainImage] = useState<any>(image1);
-
+    const [mainImage, setMainImage] = useState<any>(file);
     const handleImageSelect = (image: any, index: number) => {
         setMainImage(image);
         setSelectedImageIndex(index);
@@ -53,25 +53,26 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
 
             {/* Content Area */}
             <View style={{ height: hp(90) }}>
-                {file?.mediaType === 'video' ? (
+                {type === 'video' ? (
                     <View style={styles.videoContainer}>
                         <Video
                             style={styles.videoStyle}
-                            source={{ uri: file.mediaUrl?.[0] ?? dummyVideo }}
+                            source={{ uri: file ?? dummyVideo }}
                             useNativeControls
                             paused={false}
                             repeat
                             muted={false}
                             controls={true}
+                            renderLoader={<CustomeLoader />}
                         />
                     </View>
                 ) : (
                     <View>
                         {mainImage && (
-                            <Image source={{ uri: image1 }} style={styles.mainImage} />
+                            <Image source={{ uri: file }} style={styles.mainImage} />
                         )}
                         <View style={styles.imagesContainer}>
-                            <ScrollView
+                            {/* <ScrollView
                                 contentContainerStyle={styles.scrollContainer}
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
@@ -96,7 +97,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                                         )}
                                     </TouchableOpacity>
                                 ))}
-                            </ScrollView>
+                            </ScrollView> */}
                         </View>
                     </View>
                 )}

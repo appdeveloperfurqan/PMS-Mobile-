@@ -23,8 +23,9 @@ import { DummyMessages, mediaOptions } from '@/utilities/dummyData';
 import { Variant } from '@/core/AppText';
 import RenderChatItem from '@/components/chatScreen/RenderChatItem';
 import { styles } from './styles';
-import { useGetChatByIdQuery } from '@/services/apis/chatSlice';
+import { useGetChatByIdQuery, useGetChatMessagesQuery } from '@/services/apis/chatSlice';
 import { useSelector } from 'react-redux';
+import CustomeLoader from '@/core/CustomeLoader';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -69,13 +70,13 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
     const chatData = route.params?.item ?? null;
     const isRequest = route.params?.isRequest;
-    const { data, isLoading, error } = useGetChatByIdQuery({
+    const { data, isLoading, error } = useGetChatMessagesQuery({
         chatId: chatData?._id ?? '',
         userId: userInfo?.id ?? '',
     }, {
         refetchOnMountOrArgChange: true,
     });
-    console.log('chatData:::::::', data);
+    console.log('chatData:::::::2323', data?.data?.messages);
     const [chatId, setChatId] = useState<string | undefined>(chatData?.chatId);
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
@@ -170,39 +171,41 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                 style={{ flex: 1 }}>
                 <ChatHeader data={chatData} onPressVideo={() => messageInfoRef.current?.open()} />
                 <View style={styles.chatContainer}>
-                    <View style={styles.messagesContainer}>
-                        <FlatList
-                            data={messages}
-                            renderItem={({ item }) =>
-                                <Swipeable
-                                    ref={(ref) => (swipeableRefs.current[item.id] = ref)} // Assign ref for each message
-                                    renderLeftActions={renderLeftActions} // Render custom left swipe action
-                                    onSwipeableWillOpen={() => handleSwipe(item.id, item)} // Handle swipe and log message details
-                                    leftThreshold={swipeThreshold} // Set swipe threshold
+                    {isLoading ? <CustomeLoader /> :
+                        <View style={styles.messagesContainer}>
+                            <FlatList
+                                data={data?.data?.messages}
+                                renderItem={({ item }) =>
+                                    <Swipeable
+                                        ref={(ref) => (swipeableRefs.current[item.id] = ref)} // Assign ref for each message
+                                        renderLeftActions={renderLeftActions} // Render custom left swipe action
+                                        onSwipeableWillOpen={() => handleSwipe(item.id, item)} // Handle swipe and log message details
+                                        leftThreshold={swipeThreshold} // Set swipe threshold
+                                    >
+
+                                        <RenderChatItem item={item} />
+                                    </Swipeable>
+                                }
+                                keyExtractor={(item) => item?.id?.toString()}
+                                showsVerticalScrollIndicator={false}
+                                inverted
+                            />
+
+                            {filesToUpload && (
+                                <View
+                                    style={{
+                                        marginVertical: 10,
+                                        ...globalStyles.rowCenter,
+                                        justifyContent: 'flex-end',
+                                    }}
                                 >
+                                    <AppText variant={Variant.caption}>uploading file </AppText>
+                                    <ActivityIndicator size="small" color="#fff" />
+                                </View>
+                            )}
+                        </View>
 
-                                    <RenderChatItem item={item} user={userInfo} senderData={chatData} {...messageProps} />
-                                </Swipeable>
-                            }
-                            keyExtractor={(item) => item?.id?.toString()}
-                            showsVerticalScrollIndicator={false}
-                            inverted
-                        />
-
-                        {filesToUpload && (
-                            <View
-                                style={{
-                                    marginVertical: 10,
-                                    ...globalStyles.rowCenter,
-                                    justifyContent: 'flex-end',
-                                }}
-                            >
-                                <AppText variant={Variant.caption}>uploading file </AppText>
-                                <ActivityIndicator size="small" color="#fff" />
-                            </View>
-                        )}
-                    </View>
-
+                    }
                     {swipedMessage && (
                         <ReplyCard
                             username={'name'}
