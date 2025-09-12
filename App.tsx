@@ -8,19 +8,21 @@ import { navigationRef } from '@/navigation/navigationRef'
 import { AppNavigator } from '@/navigation'
 import toastConfig from '@/utilities/toastConfig'
 import { store } from '@/store/store'
+import { SocketProvider } from '@/providers/socket-context'
+
 
 
 const App = () => {
   return (
     <NetworkProvider>
       <Provider store={store}>
-        {/* <SocketProvider> */}
+        <SocketProvider>
           <NavigationContainer ref={navigationRef}>
             <AppNavigator />
             {/* <OrderTrackingIcon /> */}
           </NavigationContainer>
           <Toast config={toastConfig} />
-        {/* </SocketProvider> */}
+        </SocketProvider>
       </Provider>
     </NetworkProvider>
   )

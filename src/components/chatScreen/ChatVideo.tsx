@@ -8,6 +8,7 @@ import MediaPreviewSheet from './MediaPreviewSheet';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { ChatItem } from './RenderChatItem';
 import CustomeLoader from '@/core/CustomeLoader';
+import { useSelector } from 'react-redux';
 
 interface ChatVideoProps {
     item: ChatItem
@@ -16,13 +17,13 @@ interface ChatVideoProps {
 }
 
 const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur }) => {
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef(null);
-    const dummyVideo = 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-    console.log("file?.mediaTypeee", item?.content)
     return (
         <View
             style={[styles.gradientContainer, {
-                backgroundColor: item?.type === 'send' ? colors.primary : colors.whiteF2
+                backgroundColor: isSent ? colors.primary : colors.whiteF2
             }]}
         >
             <Pressable
@@ -33,11 +34,11 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                 <View style={styles.videoContainer}>
                     <Video
                         style={styles.video}
-                        source={{ uri: item?.content ?? dummyVideo }}
+                        source={{ uri: item?.content }}
                         useNativeControls
                         paused
                         muted
-                        // renderLoader={<CustomeLoader />}
+                    // renderLoader={<CustomeLoader />}
                     />
                 </View>
             </Pressable>
@@ -57,14 +58,14 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
             </Pressable>
 
             {item?.text && (
-                <AppText color={item?.type === 'send' ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
+                <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
             )}
 
             <View style={styles.bottomRight}>
-                <AppText color={item?.type === 'send' ? colors.white : colors.gray} variant="caption">
+                <AppText color={isSent ? colors.white : colors.gray} variant="caption">
                     22:23
                 </AppText>
-                {item?.type === 'send' && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
+                {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
             </View>
 
             <RbSheetComponet

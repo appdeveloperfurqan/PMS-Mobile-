@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, {
     useSharedValue,
@@ -13,21 +13,21 @@ import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { colors, hp, wp } from '@/theme';
 import { Pressable } from '@/core';
 import { InputCamera, InputPlus, Send } from '@/assets/svg';
+import socketService from '@/services/socket.service';
+import { useSelector } from 'react-redux';
 
 const MAX_TRANSLATE_Y = -120;
 
 interface ChatSenderCompProps {
     onPressAddIcon: () => void;
-    onPressPaid: () => void;
+    chatId: string
+    setLocalMessages: (messages: any) => void
 }
 
-interface MediaData {
-    mediaType: string;
-    mediaUrl: string;
-    filename: string;
-}
 
-const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPressPaid }) => {
+
+const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages }) => {
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
     const { isRecording, recordTime, audioPath, startRecording, stopRecording } = useAudioRecorder();
     const [record, setRecord] = useState<boolean>(false);
     const [record1, setRecord1] = useState<boolean>(false);
@@ -37,12 +37,12 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
     const showMaxView = useSharedValue<boolean>(false);
     const hideFirstCircle = useSharedValue<number | boolean>(false);
     const scale = useSharedValue<number>(1);
-    const isFocused = useIsFocused(); // Check if the screen is focused
+    const isFocused = useIsFocused();
 
     useEffect(() => {
-        // Stop recording when the screen loses focus
+
         if (!isFocused && isRecording) {
-            handlePressOut(); // Stop the recording
+            handlePressOut();
         }
     }, [isFocused]);
 
@@ -110,29 +110,52 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
     };
 
     const getFilenameFromPath = (path: string): string => {
-        // Extract filename from the path by splitting it at '/' and getting the last segment
         return path.split('/').pop() ?? '';
     };
 
     const handleVoiceSubmit = async (path: string) => {
         console.log('Voice message submit attempt');
-        let filePath = path.replace("file:///", ""); // Ensure path is correctly formatted
+        let filePath = path.replace("file:///", "");
         const fileExists = await RNFetchBlob.fs.exists(filePath);
-        const filename = getFilenameFromPath(filePath); // Extract filename
+        const filename = getFilenameFromPath(filePath);
         if (fileExists) {
             console.log("File exists:", filename);
-            handleSendMesssage({ mediaType: 'audio', mediaUrl: path, filename }, 'audio');
+            handleSendMesssage();
         } else {
             console.error("File does not exist:", filename);
         }
     };
 
-    const handleSendMesssage = async (mediaData?: MediaData, mediaType?: string) => {
-        let msg = message;
+    const handleSendMesssage = async () => {
+        setLocalMessages((prevMessages: any) => {
+            const newMessage = {
+                content: message,
+                createdAt: new Date().toISOString(),
+                _id: Date.now().toString(),
+                chatId: chatId,
+                contentType: "text",
+                sender: {
+                    _id: userInfo?.id,
+                    name: userInfo?.name,
+                    profilePic: userInfo?.profilePic
+                },
+                senderName: userInfo?.name,
+                sending: true
+            };
+            return [...prevMessages, newMessage];
+        })
+        const messageOptions = {
+            messageType: "text",
+            contentType: "text",
+            // replyTo: undefined,
+            // attachments: undefined
+        };
+        socketService.sendMessage(
+            chatId,
+            message,
+            messageOptions
+        );
         setMessage('');
-        // const getID = await sendMessage(userInfo?.id, chatData?.id, msg, chatData?.chatId, mediaData, mediaType)
-        // setChatId(getID);
-        console.log("Sending message", msg, mediaData, mediaType);
     };
 
     return (
@@ -150,12 +173,12 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, onPress
                         multiline={true}
                         style={styles.inputStyle}
                         value={message}
-                        placeholderTextColor="#666666"
+                        placeholderTextColor={colors.grayOverlay}
                         onChangeText={text => setMessage(text)}
                     />
 
                     <Pressable style={styles.sendBtn} onPress={() => handleSendMesssage()}>
-                       <Send height={hp(2.5)} width={hp(2.5)} />
+                        <Send height={hp(2.5)} width={hp(2.5)} />
                     </Pressable>
 
                 </View>

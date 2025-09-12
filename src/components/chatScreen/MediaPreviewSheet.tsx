@@ -14,8 +14,8 @@ import globalStyles from '@/styles/globalStyles';
 import { colors, hp, wp } from '@/theme';
 import { dummyVideo, image1 } from '@/utilities/dummyData';
 import CustomeLoader from '@/core/CustomeLoader';
+import { Attachment } from './RenderChatItem';
 
-// Define props interface
 interface MediaPreviewSheetProps {
     sheetRef: React.RefObject<any>;
     file?: {
@@ -23,14 +23,14 @@ interface MediaPreviewSheetProps {
         content?: string;
         contentType?: 'image' | 'video' | 'audio' | 'document';
         timestamp?: string | number | Date;
-        [key: string]: any; // allow extra props
+        [key: string]: any;
     };
     type?: string;
 }
 
 const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, type }) => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
-    const [mainImage, setMainImage] = useState<any>(file);
+    const [mainImage, setMainImage] = useState<any>(file?.[0]);
     const handleImageSelect = (image: any, index: number) => {
         setMainImage(image);
         setSelectedImageIndex(index);
@@ -39,7 +39,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
     return (
 
         <View style={{ marginHorizontal: 10, backgroundColor: colors.whiteF2 }}>
-            {/* Header Close Button */}
+            
             <View style={{ alignItems: "flex-end", paddingHorizontal: 10 }}>
                 <Pressable onPress={() => { sheetRef?.current?.close(); }}>
                     <VectorIcons
@@ -51,7 +51,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                 </Pressable>
             </View>
 
-            {/* Content Area */}
+            
             <View style={{ height: hp(90) }}>
                 {type === 'video' ? (
                     <View style={styles.videoContainer}>
@@ -69,21 +69,21 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                 ) : (
                     <View>
                         {mainImage && (
-                            <Image source={{ uri: file }} style={styles.mainImage} />
+                            <Image source={{ uri: mainImage?.url }} style={styles.mainImage} />
                         )}
                         <View style={styles.imagesContainer}>
-                            {/* <ScrollView
+                            <ScrollView
                                 contentContainerStyle={styles.scrollContainer}
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
                             >
-                                {file?.mediaUrl?.map((image, index) => (
+                                {file?.map((image: Attachment, index: number) => (
                                     <TouchableOpacity
                                         key={index}
                                         onPress={() => handleImageSelect(image, index)}
                                     >
                                         <Image
-                                            source={{ uri: image1 }}
+                                            source={{ uri: image?.url }}
                                             style={[
                                                 styles.allImage,
                                                 {
@@ -97,12 +97,12 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                                         )}
                                     </TouchableOpacity>
                                 ))}
-                            </ScrollView> */}
+                            </ScrollView>
                         </View>
                     </View>
                 )}
 
-                {/* Text */}
+
                 <View style={styles.txtContainer}>
                     <AppText>{file?.text}</AppText>
                 </View>
@@ -155,7 +155,6 @@ const styles = StyleSheet.create({
         height: hp(8),
         width: hp(8),
         borderRadius: hp(1),
-        // marginLeft: wp(2),
         resizeMode: "cover",
     },
     overlay: {

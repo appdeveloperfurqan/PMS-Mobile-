@@ -23,9 +23,12 @@ import { DummyMessages, mediaOptions } from '@/utilities/dummyData';
 import { Variant } from '@/core/AppText';
 import RenderChatItem from '@/components/chatScreen/RenderChatItem';
 import { styles } from './styles';
-import { useGetChatByIdQuery, useGetChatMessagesQuery } from '@/services/apis/chatSlice';
-import { useSelector } from 'react-redux';
+import { chatApi, useGetChatMessagesQuery } from '@/services/apis/chatSlice';
+import { useDispatch, useSelector } from 'react-redux';
 import CustomeLoader from '@/core/CustomeLoader';
+import socketService from '@/services/socket.service';
+import { useSocket } from '@/providers/socket-context';
+import { current } from '@reduxjs/toolkit';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -66,70 +69,128 @@ const swipeThreshold = screenWidth * 0.02;
 const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const route = useRoute<RouteProp<RootStackParamList, 'ChatScreen'>>();
     const navigation = useNavigation<any>();
+    const dispatch = useDispatch();
+    const { isConnected } = useSocket();
+    const flatListRef = useRef<FlatList>(null);
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
     const chatData = route.params?.item ?? null;
-    const isRequest = route.params?.isRequest;
+    const [localMessages, setLocalMessages] = useState([]);
     const { data, isLoading, error } = useGetChatMessagesQuery({
         chatId: chatData?._id ?? '',
         userId: userInfo?.id ?? '',
     }, {
         refetchOnMountOrArgChange: true,
     });
-    console.log('chatData:::::::2323', data?.data?.messages);
-    const [chatId, setChatId] = useState<string | undefined>(chatData?.chatId);
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
+    useEffect(() => {
+        if (data?.data?.messages) {
+            setLocalMessages(data.data.messages);
+        }
+    }, [data]);
 
     const swipeableRefs = useRef<Record<string | number, Swipeable | null>>({});
     const mediaSheetRef = useRef<any>(null);
-    const locationSheetRef = useRef<any>(null);
-    const PaidSheetRef = useRef<any>(null);
     const messageInfoRef = useRef<any>(null);
 
     const [messages, setMessages] = useState<Message[]>(route.params?.data || DummyMessages);
-    const [showTabsModal, setShowTabsModal] = useState(false);
-    const [tabsModalPosition, setTabsModalPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-    const [lockedTab, setLockedTab] = useState(false);
-    const [activeTab, setActiveTab] = useState('channel');
     const [filesToUpload, setFilesToUpload] = useState<boolean>(false);
-
-    const [iosProps] = useState(
-        Platform.OS === 'ios'
-            ? {
-                behavior: 'padding' as const,
-            }
-            : {}
-    );
-
-    const handleLongPress = (item: any, position: { x: number; y: number }) => {
-        setTabsModalPosition(position);
-        setTimeout(() => {
-            setShowTabsModal(true);
-        }, 100);
-    };
-
-    //   const handleChatId = async () => {
-    //     if (userInfo?.id && chatData?.id) {
-    //       // const id = await getExistingChatId(userInfo?.id, chatData?.id);
-    //       const id = chatData?.chatId; // placeholder
-    //       setChatId(id);
-    //     }
-    //   };
 
     const hadleMessges = async (messages: Message[]) => {
         setMessages([...messages].reverse());
     };
+    useEffect(() => {
+        if (!isConnected) return;
 
-    const handlePresstab = (item: any) => {
-        if (item.lock) {
-            setLockedTab(true);
-            setActiveTab(item.name);
-        } else {
-            setLockedTab(false);
-            setActiveTab(item.name);
-        }
-    };
+        // Listen for incoming messages
+
+        socketService.onMessageReceived((data) => {
+            console.log("📨 New message received:", data);
+            dispatch(
+                chatApi.util.updateQueryData(
+                    "getChatMessages",
+                    {
+                        chatId: chatData?._id ?? "",
+                        userId: userInfo?.id ?? "",
+                    },
+                    (draft) => {
+                        console.log("draft::::", current(draft));
+
+                        // ✅ Make sure messages exist
+                        if (!draft.data?.messages) {
+                            draft.data = { ...draft.data, messages: [] };
+                        }
+
+                        // ✅ Access correct path
+                        const exists = draft.data.messages.find(
+                            (msg) => msg._id === data.message._id
+                        );
+
+                        if (exists) return;
+
+                        draft.data.messages.push(data.message); // ✅ safe mutation with immer
+                    }
+                )
+            );
+        });
+
+
+        // Listen for message edits
+        socketService.onMessageEdited((data) => {
+            console.log('✏️ Message edited:', data);
+            setMessages(prev => prev.map(msg =>
+                msg._id === data.messageId
+                    ? { ...msg, content: data.newContent, isEdited: true, editedAt: data.editedAt }
+                    : msg
+            ));
+        });
+
+        // Listen for message deletions
+        socketService.onMessageDeleted((data) => {
+            console.log('🗑️ Message deleted:', data);
+            setMessages(prev => prev.filter(msg => msg._id !== data.messageId));
+        });
+
+        // Listen for user typing
+        socketService.onUserTyping((data) => {
+            console.log('⌨️ User typing:', data);
+            if (data.userId !== userInfo?.id) {
+                // setTypingUsers(prev => {
+                //   if (data.isTyping) {
+                //     return prev.includes(data.username) ? prev : [...prev, data.username];
+                //   } else {
+                //     return prev.filter(user => user !== data.username);
+                //   }
+                // });
+            }
+        });
+
+        // Listen for user joined
+        socketService.onUserJoined((data) => {
+            console.log('👋 User joined:', data);
+            if (data.userId !== userInfo?.id) {
+                // setOnlineUsers(prev => [...prev, data.username]);
+            }
+        });
+
+        // Listen for user left
+        socketService.onUserLeft((data) => {
+            console.log('👋 User left:', data);
+            if (data.userId !== userInfo?.id) {
+                // setOnlineUsers(prev => prev.filter(user => user !== data.username));
+            }
+        });
+
+        // Listen for errors
+        socketService.onError((data) => {
+            console.error('❌ Socket error:', data.message);
+        });
+
+        return () => {
+            socketService.removeAllListeners();
+        };
+    }, [isConnected]);
 
     const handleSendMessage = async (mediaType: string, mediaData: any, msg: string) => {
         mediaSheetRef.current?.close();
@@ -156,13 +217,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         </View>
     );
 
-    const messageProps = {};
-
-    const handlePresstabsSettings = () => {
-        setShowTabsModal(false);
-        navigation.navigate('TabSettings');
-    };
-
     return (
         <AppWrapper color={colors.white} statusBarColor={colors.white}>
             <KeyboardAvoidingView behavior="padding"
@@ -174,13 +228,14 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                     {isLoading ? <CustomeLoader /> :
                         <View style={styles.messagesContainer}>
                             <FlatList
-                                data={data?.data?.messages}
+                                ref={flatListRef}
+                                data={localMessages}
                                 renderItem={({ item }) =>
                                     <Swipeable
-                                        ref={(ref) => (swipeableRefs.current[item.id] = ref)} // Assign ref for each message
-                                        renderLeftActions={renderLeftActions} // Render custom left swipe action
-                                        onSwipeableWillOpen={() => handleSwipe(item.id, item)} // Handle swipe and log message details
-                                        leftThreshold={swipeThreshold} // Set swipe threshold
+                                        ref={(ref) => (swipeableRefs.current[item.id] = ref)}
+                                        renderLeftActions={renderLeftActions}
+                                        onSwipeableWillOpen={() => handleSwipe(item.id, item)}
+                                        leftThreshold={swipeThreshold}
                                     >
 
                                         <RenderChatItem item={item} />
@@ -188,7 +243,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                                 }
                                 keyExtractor={(item) => item?.id?.toString()}
                                 showsVerticalScrollIndicator={false}
-                                inverted
+                                onContentSizeChange={(contentWidth, contentHeight) => {
+                                    flatListRef.current?.scrollToOffset({ offset: contentHeight, animated: true, });
+                                }}
                             />
 
                             {filesToUpload && (
@@ -216,12 +273,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
 
                     <View style={[styles.senderContainer, { backgroundColor: colors.white }]}>
                         <ChatSenderComp
-                            setMessages={setMessages}
                             onPressAddIcon={() => mediaSheetRef.current?.open()}
-                            userInfo={userInfo}
-                            chatData={chatData}
-                            setChatId={setChatId}
-                            onPressPaid={() => PaidSheetRef.current?.open()}
+                            chatId={chatData?._id}
+                            setLocalMessages={setLocalMessages}
                         />
                     </View>
                 </View>
@@ -239,7 +293,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                     ref={messageInfoRef}
                     height={hp(95)}
                     bgColor={colors.grayBg}
-
                     children={<MessageInfo ref={messageInfoRef} item={''} />}
                 />
             </KeyboardAvoidingView>

@@ -12,6 +12,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 LogBox.ignoreLogs([
   "ViewPropTypes will be removed from React Native",
   "VirtualizedLists should never be nested inside plain ScrollViews",
+  `Each child in a list should have a unique "key" prop.`
 ]);
 
 const RootNavigator = () => {

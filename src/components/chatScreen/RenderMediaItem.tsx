@@ -26,7 +26,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
                 <ImagesListItem
                     item={item}
-                    imagesData={[item?.content]}
+                    imagesData={item?.attachments}
                     myMsgs={myMsgs}
                     longPressed={longPressed}
                     disableBlur={disableBlur}

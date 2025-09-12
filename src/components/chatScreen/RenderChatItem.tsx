@@ -1,72 +1,66 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View, Pressable, Image } from 'react-native';
-import { AppText, RbSheetComponet } from '@/core';
+import { AppText } from '@/core';
 import { colors, getFontSize, hp, wp } from '@/theme';
-import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
-import MediaPreviewSheet from './MediaPreviewSheet';
-import { RbSheetRef } from '@/core/RbSheetComponet';
 import RenderMediaItem from './RenderMediaItem';
 import BlurModalView from './BlurModalView';
 import { useSelector } from 'react-redux';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
+import moment from 'moment';
+import MessageFooter from './MessageFooter';
+export interface Attachment {
+    name?: string;
+    type?: string;
+    size?: number;
+    url?: string;
+}
 
 export interface ChatItem {
     id: string | number | undefined;
-    type: 'send' | 'receive';
     text?: string;
     seenBy?: string[];
-    mediaUrl?: string[];
-    contact?: boolean;
     reply?: boolean;
-    location?: boolean;
     audio?: boolean;
-    temporaryText?: boolean;
     contentType?: string;
-    poll?: boolean;
-    paid_reply?: boolean;
-    reply_for?: boolean;
-    locked?: boolean;
     content?: string;
-
+    attachments?: Attachment[];
+    sender?: {
+        _id: string | number;
+        name?: string;
+        profilePic?: string
+    }
+    createdAt?: string | number;
+    chatType?: string;
+    sending: boolean
 }
 
-interface User {
-    id: string | number;
-    name?: string;
-}
-
-interface SenderData {
-    id: string | number;
-    name?: string;
-}
-
-interface ModalPosition {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
+export interface ModalPosition {
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
 }
 
 interface RenderChatItemProps {
     item: ChatItem;
     disableBlur?: boolean;
     onPressPaidReply?: () => void;
+    sending?: boolean
 }
+
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
     disableBlur,
-    onPressPaidReply,
+    sending
 }) => {
     const [showModal, setShowModal] = useState(false);
     const userInfo = useSelector((state: any) => state.auth.userInfo);
-    // console.log("item::::::::::::::::::::#$#", userInfo);
     const isSender = item?.sender?._id !== userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
     const itemRef = useRef<View>(null);
-    const mediaPreviewRef = useRef<RbSheetRef>(null);
     const handleLongPress = () => {
 
         itemRef.current?.measure?.((fx, fy, width, height, px, py) => {
@@ -77,17 +71,13 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     };
 
     const renderMediaContent = () => {
-        if (
-            item?.mediaUrl?.[0] ||
-            item?.contact ||
-            item?.reply ||
-            item?.location ||
-            item?.contentType == 'audio' ||
-            item?.contentType == 'image' ||
-            item?.contentType == 'file' ||
-            item?.contentType == 'video' ||
-            item?.poll
-        ) {
+        const isMedia =
+            item?.contentType === 'audio' ||
+            item?.contentType === 'image' ||
+            item?.contentType === 'file' ||
+            item?.contentType === 'video';
+
+        if (isMedia) {
             return (
                 <RenderMediaItem
                     item={item}
@@ -100,8 +90,8 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
         return null;
     };
 
-    const renderPaidReplyHeader = () =>
-        item?.paid_reply && (
+    const renderReplyHeader = () =>
+        item?.reply && (
             <View style={styles.paidReplyHeader}>
                 <AppText color={colors.primary} style={styles.username}>
                     @lopezlopez
@@ -111,13 +101,6 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 </AppText>
             </View>
         );
-
-    const renderFooter = () => (
-        <View style={styles.footer}>
-            <AppText color={!isSender ? colors.offwhite2 : colors.textGray} style={styles.messageTime}>12:00 </AppText>
-            {!isSender && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.whiteFA} />}
-        </View>
-    );
 
     return (
         <Pressable disabled={disableBlur} ref={itemRef} onLongPress={handleLongPress}>
@@ -130,9 +113,9 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                     ]}
                 >
                     {isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
-                    {renderPaidReplyHeader()}
                     <View>
                         {isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
+                        {renderReplyHeader()}
                         <View
 
                             style={[styles.messageBubble, {
@@ -140,7 +123,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                             }]}
                         >
                             <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
-                            {renderFooter()}
+                            <MessageFooter item={item} isSender={isSender} />
                         </View>
                     </View>
 
@@ -154,14 +137,6 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 onClose={() => setShowModal(false)}
                 item={item}
                 position={modalPosition}
-            />
-            <RbSheetComponet
-                ref={mediaPreviewRef}
-                height={hp(92)}
-                bgColor={colors.secondary}
-                children={
-                    <MediaPreviewSheet sheetRef={mediaPreviewRef} file={item} />
-                }
             />
         </Pressable>
     );
@@ -227,12 +202,6 @@ const styles = StyleSheet.create({
         marginTop: hp(1),
         paddingVertical: hp(1),
         backgroundColor: colors.green,
-    },
-    tickIcon: {
-        width: hp(2.1),
-        height: hp(1.5),
-        resizeMode: 'contain',
-        marginLeft: wp(1.5),
     },
 
 });

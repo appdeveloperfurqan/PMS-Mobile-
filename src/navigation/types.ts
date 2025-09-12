@@ -37,7 +37,7 @@ export type RootStackParamList = {
   [screenNames.EDIT_PROFILE]: undefined;
   [screenNames.RESET_PASSWORD]: undefined;
   [screenNames.PROJECT_DETAILS]: undefined;
-  [screenNames.HELP_CENTER]: undefined;
+  // [screenNames.HELP_CENTER]: undefined;
   [screenNames.NOTIFICATION]: undefined;
   [screenNames.CHATSCREEN]: undefined;
   [screenNames.ADD_PROJECT]: undefined;
@@ -52,9 +52,65 @@ export type RootStackParamList = {
   [screenNames.TERMS_SCREEN]: undefined;
   [screenNames.NOTIFICATION_SETTINGS]: undefined;
   [screenNames.HELP_SUPPORT]: undefined;
-  [screenNames.CHANGE_PASSWORD]: undefined;
+  // [screenNames.CHANGE_PASSWORD]: undefined;
   [screenNames.VIEW_TEAM_MEMBER]: undefined;
   [screenNames.EDIT_TEAM_MEMBER]: undefined;
   [screenNames.EDIT_PROJECT]: undefined;
 
 };
+export interface ChatMessage {
+  _id: string;
+  chatId: string;
+  sender: string;
+  senderName: string;
+  senderRole: string;
+  senderAvatar?: string;
+  contentTitle?: string;
+  fileSize?: string;
+  content?: string;
+  contentDescription?: string;
+  contentDescriptionType?: string;
+  contentType?: string;
+  internalMessageType?: string;
+  messageType?: string;
+  replyTo?: {
+    messageId: string;
+    content: string;
+    senderName: string;
+  };
+  attachments?: Array<{
+    name: string;
+    url: string;
+    size: number;
+    type: string;
+  }>;
+  poll?: {
+    question: string;
+    options: Array<{
+      text: string;
+      votes: string[];
+    }>;
+    allowMultipleAnswers: boolean;
+    endDate?: Date;
+  };
+  isEdited?: boolean;
+  editedAt?: Date;
+  isDeleted?: boolean;
+  deletedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+export interface TypingStatus {
+  userId: string;
+  username: string;
+  chatId: string;
+  isTyping: boolean;
+}
+
+export interface UserStatus {
+  userId: string;
+  username: string;
+  chatId: string;
+  isOnline?: boolean;
+  lastSeen?: Date;
+}

@@ -1,0 +1,175 @@
+import { io, Socket } from "socket.io-client";
+import { ChatMessage, TypingStatus, UserStatus } from "@/navigation/types";
+import { SOCKET_URL } from "@/utilities/var";
+
+class SocketService {
+  private socket: Socket | null = null;
+  private isConnected: boolean = false;
+
+  connect(token: string) {
+    try {
+      if (!token || token.trim() === "" || token === "undefined" || token === "null") {
+        console.error("❌ Invalid token provided for socket connection");
+        return null;
+      }
+
+      this.socket = io(SOCKET_URL, {
+        auth: { token },
+        transports: ["websocket"], // React Native prefers pure websockets
+      });
+
+      this.socket.on("connect", () => {
+        console.log("✅ Socket connected");
+        this.isConnected = true;
+      });
+
+      this.socket.on("disconnect", () => {
+        console.warn("⚠️ Socket disconnected");
+        this.isConnected = false;
+      });
+
+      this.socket.on("connect_error", (error) => {
+        console.error("❌ Socket connection error:", error);
+        this.isConnected = false;
+      });
+
+      return this.socket;
+    } catch (error) {
+      console.error("❌ Failed to initialize Socket.IO:", error);
+      return null;
+    }
+  }
+
+  getSocket() {
+    return this.socket;
+  }
+
+  isSocketConnected() {
+    return this.isConnected;
+  }
+
+  disconnect() {
+    if (this.socket) {
+      this.socket.disconnect();
+      this.socket = null;
+      this.isConnected = false;
+      console.log("🔌 Socket disconnected manually");
+    }
+  }
+
+  joinChat(chatId: string) {
+    this.socket?.emit("join-chat", { chatId });
+  }
+
+  leaveChat(chatId: string) {
+    this.socket?.emit("leave-chat", { chatId });
+  }
+
+  sendMessage(
+    chatId: string,
+    content: string,
+    options: {
+      messageType?: string;
+      contentType?: string;
+      replyTo?: string;
+      attachments?: any[];
+    } = {}
+  ) {
+    if (!this.socket || !this.isConnected) {
+      console.error("❌ Cannot send message: Socket not connected");
+      return;
+    }
+
+    const messageData = {
+      chatId,
+      content,
+      messageType: options.messageType || "text",
+      contentType: options.contentType || "text",
+      replyTo: options.replyTo,
+      attachments: options.attachments,
+    };
+    console.log("messageData tp send :::", messageData)
+    this.socket.emit("send-message", messageData);
+  }
+
+  editMessage(messageId: string, newContent: string) {
+    this.socket?.emit("edit-message", { messageId, newContent });
+  }
+
+  deleteMessage(messageId: string) {
+    this.socket?.emit("delete-message", { messageId });
+  }
+
+  forwardMessage(messageId: string, targetChatId: string) {
+    this.socket?.emit("forward-message", { messageId, targetChatId });
+  }
+
+  markMessageAsRead(messageId: string) {
+    this.socket?.emit("mark-message-read", { messageId });
+  }
+
+  startTyping(chatId: string) {
+    this.socket?.emit("typing-start", { chatId });
+  }
+
+  stopTyping(chatId: string) {
+    this.socket?.emit("typing-stop", { chatId });
+  }
+
+  onMessageReceived(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
+    this.socket?.on("receive-message", callback);
+  }
+
+  onMessageEdited(callback: (data: { messageId: string; newContent: string; editedAt: Date; chatId: string }) => void) {
+    this.socket?.on("message-edited", callback);
+  }
+
+  onMessageDeleted(callback: (data: { messageId: string; chatId: string }) => void) {
+    this.socket?.on("message-deleted", callback);
+  }
+
+  onMessageRead(callback: (data: { messageId: string; userId: string; chatId: string }) => void) {
+    this.socket?.on("message-read", callback);
+  }
+
+  onUserTyping(callback: (data: TypingStatus) => void) {
+    this.socket?.on("user-typing", callback);
+  }
+
+  onUserJoined(callback: (data: UserStatus) => void) {
+    this.socket?.on("user-joined", callback);
+  }
+
+  onUserLeft(callback: (data: UserStatus) => void) {
+    this.socket?.on("user-left", callback);
+  }
+
+  onMessageForwarded(callback: (data: { messageId: string; targetChatId: string; success: boolean }) => void) {
+    this.socket?.on("message-forwarded", callback);
+  }
+
+  onChatUpdated(
+    callback: (data: {
+      chatId: string;
+      lastMessage: { _id: string; content: string; senderName: string; createdAt: Date } | null;
+      lastMessageSentAt: Date | null;
+    }) => void
+  ) {
+    this.socket?.on("chat-updated", callback);
+  }
+
+  onChatReadConfirmed(callback: (data: { chatId: string; userId: string }) => void) {
+    this.socket?.on("chat-read-confirmed", callback);
+  }
+
+  onError(callback: (data: { message: string }) => void) {
+    this.socket?.on("error", callback);
+  }
+
+  removeAllListeners() {
+    this.socket?.removeAllListeners();
+  }
+}
+
+export const socketService = new SocketService();
+export default socketService;

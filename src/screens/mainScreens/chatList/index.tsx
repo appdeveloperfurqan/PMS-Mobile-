@@ -41,7 +41,7 @@ const ChatList: React.FC = () => {
         );
     };
 
-    const { data, isFetching, error } = useGetChatListsQuery({
+    const { data, isFetching, error, isLoading } = useGetChatListsQuery({
         page,
         limit: 10
     }, { refetchOnMountOrArgChange: true })
@@ -58,7 +58,7 @@ const ChatList: React.FC = () => {
     const handleRefresh = () => {
         setRefreshing(true)
         setPage(1)
-        setFilters({  date: '' })
+        setFilters({ date: '' })
     }
 
     const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
@@ -85,19 +85,22 @@ const ChatList: React.FC = () => {
                 <View style={{ marginTop: hp(1.5) }}>
                     <AppSearch search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
                 </View>
-                <FlatList
-                    showsVerticalScrollIndicator={false}
-                    data={data?.data}
-                    renderItem={renderItem}
-                    keyExtractor={item => item.chatUserId}
-                    onEndReached={handleLoadMore}
-                    onEndReachedThreshold={0.7}
-                    ListFooterComponent={
-                        isFetching && page > 1 ? (
-                            <CustomeLoader />
-                        ) : null
-                    }
-                />
+                {
+                    isLoading ? <CustomeLoader /> :
+                        <FlatList
+                            showsVerticalScrollIndicator={false}
+                            data={data?.data}
+                            renderItem={renderItem}
+                            keyExtractor={item => item.chatUserId}
+                            onEndReached={handleLoadMore}
+                            onEndReachedThreshold={0.7}
+                            ListFooterComponent={
+                                isFetching && page > 1 ? (
+                                    <CustomeLoader />
+                                ) : null
+                            }
+                        />
+                }
             </View>
         </AppWrapper>
     );

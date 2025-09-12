@@ -1,29 +1,18 @@
 import { View, Image, StyleSheet, Pressable } from 'react-native';
 import React, { useRef } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
 import MediaPreviewSheet from './MediaPreviewSheet';
-import { AppText, RbSheetComponet } from '@/core';
-import images from '@/assets/images';
+import { RbSheetComponet } from '@/core';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { colors, hp, wp } from '@/theme';
-import { image1 } from '@/utilities/dummyData';
-interface ImageData {
-    id: string | number;
-    url?: string;
-}
+import { useSelector } from 'react-redux';
+import { Attachment, ChatItem } from './RenderChatItem';
+import MessageFooter from './MessageFooter';
+import moment from 'moment';
 
-interface ChatItem {
-    text?: string;
-    mediaUrl?: string[];
-    mediaType?: 'image' | 'video' | 'audio' | 'document';
-    timestamp?: string | number | Date;
-    [key: string]: any; // allow extra props
-}
 
 interface ImagesListItemProps {
-    imagesData: ImageData[];
+    imagesData: Attachment[];
     item: ChatItem;
-    myMsgs?: boolean;
     longPressed?: () => void;
     disableBlur?: boolean;
 }
@@ -31,13 +20,13 @@ interface ImagesListItemProps {
 const ImagesListItem: React.FC<ImagesListItemProps> = ({
     imagesData,
     item,
-    myMsgs,
     longPressed,
     disableBlur,
 }) => {
-    const isSent = !myMsgs;
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef<any>(null);
-
+    
     // Define styles for images based on index and total length
     const getStyleForImage = (index: number, length: number) => {
         if (length === 1) return { width: wp(70), height: wp(60) };
@@ -55,7 +44,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                 style={[
                     styles.mainContainer,
                     {
-                        minHeight: imagesData?.length === 2 ? hp(22.5) : hp(32.5),
+                        minHeight: imagesData?.length === 2 ? hp(19.5) : hp(32.5),
                         backgroundColor: isSent ? colors.primary : colors.whiteF2
                     },
                 ]}
@@ -67,11 +56,11 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                     disabled={disableBlur}
                 >
                     {imagesData?.slice(0, 7).map((imgItem, index) => (
-                        <View key={imgItem.id} style={[styles.imageWrapper, getStyleForImage(index, imagesData.length)]}>
+                        <View key={index} style={[styles.imageWrapper, getStyleForImage(index, imagesData.length)]}>
                             {index === 6 && imagesData?.length > 7 ? (
                                 <View>
                                     <Image
-                                        source={{ uri: imgItem }}
+                                        source={{ uri: imgItem?.url }}
                                         style={[getStyleForImage(index, imagesData?.length), styles.imagePlaceholder]}
                                     />
                                     <View style={styles.overlay}>
@@ -85,7 +74,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                                 </View>
                             ) : (
                                 <Image
-                                    source={{ uri: imgItem }}
+                                    source={{ uri: imgItem?.url }}
                                     style={getStyleForImage(index, imagesData?.length)}
                                 />
                             )}
@@ -93,15 +82,13 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                     ))}
                 </Pressable>
 
-                {item?.text && (
+                {/* {item?.text && (
                     <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
-                )}
+                )} */}
 
-                <View style={styles.bottomRight}>
-                    <AppText variant="caption" color={isSent ? colors.offwhite1 : colors.textGray}>
-                        12:00 {/* {formatTimeAMPM(item?.timestamp)} */}
-                    </AppText>
-                    {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
+                <View style={{ padding: hp(1) }}>
+
+                    <MessageFooter time={moment(item?.createdAt).format("hh:mm A")} isSender={!isSent} />
                 </View>
             </View>
             <RbSheetComponet
@@ -109,7 +96,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                 height={hp(77)}
                 bgColor={colors.whiteF2}
                 children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item?.content} />
+                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item?.attachments} />
                 }
             />
 

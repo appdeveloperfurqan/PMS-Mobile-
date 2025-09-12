@@ -13,7 +13,7 @@ import globalStyles from '@/styles/globalStyles';
 import { colors, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { AppText } from '@/core';
-import RenderChatItem, { ChatItem } from '@/components/chatScreen/RenderChatItem';
+import RenderChatItem, { ChatItem, ModalPosition } from '@/components/chatScreen/RenderChatItem';
 import { Variant } from '@/core/AppText';
 import { CopyIcon, EditIcon, ForwardIcon, InfoIcon, ReplyIcon } from '@/assets/svg';
 interface BlurModalViewProps {
@@ -23,12 +23,7 @@ interface BlurModalViewProps {
     editEnable?: boolean;
     alreadyStarred?: boolean;
     starredmsg?: () => void;
-    position: {
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-    };
+    position: ModalPosition;
     onEdit?: () => void;
 }
 
