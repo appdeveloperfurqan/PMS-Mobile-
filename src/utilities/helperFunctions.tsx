@@ -1,7 +1,7 @@
 import { Platform, Text, View } from "react-native";
 import moment from "moment";
 import ImagePicker from "react-native-image-crop-picker";
-import DocumentPicker from 'react-native-document-picker'
+// import DocumentPicker from '@react-native-documents/picker'
 import { requestCameraPermission, requestStoragePermission } from "../permissions/MediaPermissions";
 import { Home, HomeFocus, Chat, ChatFocus, Projects, ProjectsFocus, Tasks, TasksFocus, Reports, ReportsFocus, User, UserFocus } from '@/assets/svg';
 import { showToast, toastTypes } from "./toastConfig";
@@ -17,6 +17,7 @@ import { color } from "react-native-elements/dist/helpers";
 import { BASE_URL } from "./var";
 import axios from "axios";
 import { size } from "lodash";
+import { pick, types } from "@react-native-documents/picker";
 
 export const isIOS: boolean = Platform.OS === "ios";
 
@@ -173,7 +174,7 @@ export const formatDeliveredDate = (dateString: string): string =>
 
 export const uploadFileToS3WithPut = async (
   presignedUrl: string,
-  filePath: string
+  filePath?: string
 ): Promise<void> => {
   console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
   try {
@@ -269,7 +270,7 @@ export const formatTimeAMPM = (timestamp: any) => {
     hour12: true, // Enable 12-hour format with AM/PM
   });
 };
-const types = {
+const fileTypes = {
   videos: [".mp4", ".avi", ".webm", ".mov"],
   images: [".jpeg", ".jpg", "png", "gif"],
   audios: [".wav", ".mp3", ".m4a"]
@@ -283,9 +284,9 @@ export function checkTypeAll(file: any) {
     return null
   }
   file = file?.toLowerCase()
-  if (types["videos"].some(x => file?.endsWith(x))) return "video"
-  else if (types["images"].some(x => file?.endsWith(x))) return "image"
-  else if (types["audios"].some(x => file?.endsWith(x))) return "audio"
+  if (fileTypes["videos"].some(x => file?.endsWith(x))) return "video"
+  else if (fileTypes["images"].some(x => file?.endsWith(x))) return "image"
+  else if (fileTypes["audios"].some(x => file?.endsWith(x))) return "audio"
   else if (file?.endsWith(".pdf")) return "pdf"
   else return "file"
 }
@@ -300,18 +301,15 @@ export const extractDocumentData = (documents: any) => {
 };
 export const selectDocument = async () => {
   try {
-    const selectedDocuments = await DocumentPicker.pick({
-      type: [DocumentPicker.types.allFiles],
+    const selectedDocuments = await pick({
+      type: [types.allFiles],
     });
+    // console.log('Selected Documents:', selectedDocuments);
     const documentData = extractDocumentData(selectedDocuments);
-    console.log('Extracted Document Data:', documentData);
+    // console.log('Extracted Document Data:', documentData);
     return documentData;
   } catch (err) {
-    if (DocumentPicker.isCancel(err)) {
-      console.log('User canceled document picker');
-    } else {
-      console.error('Document picker error:', err);
-    }
+    console.error('Document picker error:', err);
   }
 };
 export const formatFileSize = (sizeInBytes: number): string => {

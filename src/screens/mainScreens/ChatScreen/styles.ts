@@ -1,5 +1,6 @@
 import globalStyles from "@/styles/globalStyles";
-import { colors, getFontSize, wp } from "@/theme";
+import { colors, getFontSize, hp, wp } from "@/theme";
+import { isIOS } from "@/utilities/helperFunctions";
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
@@ -12,7 +13,7 @@ export const styles = StyleSheet.create({
         paddingHorizontal: wp(2.2),
     },
     senderContainer: {
-
+        paddingBottom: isIOS ? 0 : hp(3)
     },
     inputStyle: {
         ...globalStyles.rowCenter,

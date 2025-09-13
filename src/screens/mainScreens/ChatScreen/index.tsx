@@ -29,6 +29,7 @@ import CustomeLoader from '@/core/CustomeLoader';
 import socketService from '@/services/socket.service';
 import { useSocket } from '@/providers/socket-context';
 import { current } from '@reduxjs/toolkit';
+import { showToast, toastTypes } from '@/utilities/toastConfig';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -102,9 +103,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     };
     useEffect(() => {
         if (!isConnected) return;
-
-        // Listen for incoming messages
-
         socketService.onMessageReceived((data) => {
             console.log("📨 New message received:", data);
             dispatch(
@@ -115,28 +113,23 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                         userId: userInfo?.id ?? "",
                     },
                     (draft) => {
-                        console.log("draft::::", current(draft));
-
-                        // ✅ Make sure messages exist
                         if (!draft.data?.messages) {
                             draft.data = { ...draft.data, messages: [] };
                         }
-
-                        // ✅ Access correct path
                         const exists = draft.data.messages.find(
                             (msg) => msg._id === data.message._id
                         );
 
                         if (exists) return;
 
-                        draft.data.messages.push(data.message); // ✅ safe mutation with immer
+                        draft.data.messages.push(data.message);
                     }
                 )
             );
         });
 
 
-        // Listen for message edits
+
         socketService.onMessageEdited((data) => {
             console.log('✏️ Message edited:', data);
             setMessages(prev => prev.map(msg =>
@@ -146,13 +139,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             ));
         });
 
-        // Listen for message deletions
         socketService.onMessageDeleted((data) => {
             console.log('🗑️ Message deleted:', data);
             setMessages(prev => prev.filter(msg => msg._id !== data.messageId));
         });
 
-        // Listen for user typing
+
         socketService.onUserTyping((data) => {
             console.log('⌨️ User typing:', data);
             if (data.userId !== userInfo?.id) {
@@ -174,7 +166,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             }
         });
 
-        // Listen for user left
+
         socketService.onUserLeft((data) => {
             console.log('👋 User left:', data);
             if (data.userId !== userInfo?.id) {
@@ -182,9 +174,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             }
         });
 
-        // Listen for errors
+
         socketService.onError((data) => {
             console.error('❌ Socket error:', data.message);
+            showToast(data.message, 'Error', toastTypes.error);
         });
 
         return () => {
@@ -192,15 +185,22 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         };
     }, [isConnected]);
 
-    const handleSendMessage = async (mediaType: string, mediaData: any, msg: string) => {
-        mediaSheetRef.current?.close();
+    const handleSendMessage = async (attachments: any, content: any, mediaType: any) => {
         setFilesToUpload(true);
-        if (mediaType) {
-            // const getID = await sendMessage(userInfo?.id, chatData?.id, msg, chatData?.chatId, mediaData, mediaType);
-            // setChatId(getID);
-        }
+        const messageOptions = {
+            messageType: mediaType,
+            contentType: mediaType,
+            // replyTo: undefined,
+            attachments
+        };
         setFilesToUpload(false);
-        console.log('in main screen', mediaType, mediaData);
+        console.log('in main screen', mediaType);
+        socketService.sendMessage(
+            chatData?._id,
+            content || `Sent ${attachments.length} file${attachments.length > 1 ? 's' : ''}`,
+            messageOptions
+        );
+
     };
 
     const handleSwipe = (messageId: string | number, message: Message) => {
@@ -218,7 +218,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     );
 
     return (
-        <AppWrapper color={colors.white} statusBarColor={colors.white}>
+        <AppWrapper >
             <KeyboardAvoidingView behavior="padding"
                 keyboardVerticalOffset={keyboardVerticalOffset}
                 onMagicTap={Keyboard.dismiss}
@@ -287,7 +287,15 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                     height={hp(24)}
                     bgColor={colors.grayBg}
 
-                    children={<ChatActionSheet ref={mediaSheetRef} data={mediaOptions} handleSendData={handleSendMessage} />}
+                    children={
+                        <ChatActionSheet
+                            ref={mediaSheetRef}
+                            data={mediaOptions}
+                            handleSendData={handleSendMessage}
+                            onClose={() => mediaSheetRef.current?.close()}
+                            setLocalMessages={setLocalMessages}
+                            chatId={chatData?._id}
+                        />}
                 />
                 <RbSheetComponet
                     ref={messageInfoRef}

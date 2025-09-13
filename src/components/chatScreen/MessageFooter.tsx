@@ -5,6 +5,7 @@ import { colors, hp, iconLibName, wp } from '@/theme';
 import VectorIcons from '@/theme/vectorIcon';
 import moment from 'moment';
 import { ChatItem } from './RenderChatItem';
+import { ActivityIndicator } from 'react-native';
 
 interface MessageFooterProps {
     item: ChatItem;
@@ -12,7 +13,6 @@ interface MessageFooterProps {
 }
 
 const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender }) => {
-    console.log("item?.sending", item);
     return (
         <View style={styles.footer}>
             <AppText
@@ -21,8 +21,9 @@ const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender }) => {
             >
                 {moment(item?.createdAt).format("hh:mm A")}
             </AppText>
-            {!isSender && (
-                <VectorIcons name={iconLibName.Octicons} iconName={item?.sending ? 'clock' : "check"} size={wp(4)} color={colors.whiteFA} />
+            {item?.sending && <ActivityIndicator color={colors.whiteF2} size={'small'} />}
+            {(!isSender && !item?.sending) && (
+                <VectorIcons name={iconLibName.Octicons} iconName={"check"} size={wp(4)} color={colors.whiteFA} />
             )}
         </View>
     );

@@ -53,7 +53,7 @@ const AddMember: React.FC = () => {
     { refetchOnMountOrArgChange: true }
   );
 
-
+console.log("members:::::::::", data?.data)
   // Handle filters
   const handleApplyFilters = (newFilters: any) => {
     setFilters({

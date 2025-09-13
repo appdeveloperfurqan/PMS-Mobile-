@@ -179,11 +179,11 @@ export default DropDownField;
 const styles = StyleSheet.create({
   inputWrapper: {
     borderWidth: 1,
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 3,
-    backgroundColor: colors.transparent,
+    // shadowOpacity: 0.2,
+    // shadowRadius: 5,
+    // shadowOffset: { width: 0, height: 0 },
+    // elevation: 3,
+    backgroundColor: colors.grayBg,
     height: hp(6.2),
   },
   scrollContainer: {

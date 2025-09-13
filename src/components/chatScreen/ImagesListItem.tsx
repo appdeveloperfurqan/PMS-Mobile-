@@ -26,7 +26,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef<any>(null);
-    
+    console.log("imagesData::::", imagesData, item)
     // Define styles for images based on index and total length
     const getStyleForImage = (index: number, length: number) => {
         if (length === 1) return { width: wp(70), height: wp(60) };
@@ -88,7 +88,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
 
                 <View style={{ padding: hp(1) }}>
 
-                    <MessageFooter time={moment(item?.createdAt).format("hh:mm A")} isSender={!isSent} />
+                    <MessageFooter item={item} isSender={!isSent} />
                 </View>
             </View>
             <RbSheetComponet
@@ -96,7 +96,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                 height={hp(77)}
                 bgColor={colors.whiteF2}
                 children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item?.attachments} />
+                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
                 }
             />
 

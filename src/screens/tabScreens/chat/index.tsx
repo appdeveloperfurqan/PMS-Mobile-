@@ -35,22 +35,28 @@ const Chat: React.FC = () => {
 
   return (
     <AppWrapper>
-      <AppHeader title="Chat" leftIcon={
-        <Pressable onPress={() => createChatRef.current?.open()} >
-          <VectorIcons
-            name={iconLibName.MaterialIcons}
-            iconName="add-circle-outline" size={wp(7)}
-            color={colors.primary} />
-        </Pressable>
-      } />
-      <TabsView style={{marginTop:hp(2)}} width={92} tabs={tabs} />
-      <RbSheetComponet
-        height={hp(88)}
-        bgColor={colors.grayBg}
-        ref={createChatRef}
-      >
-        <CreateChatSheet onCLose={() => createChatRef.current?.close()} />
-      </RbSheetComponet>
+
+      <View style={{ backgroundColor: colors.grayBg, flex: 1 }}>
+
+        <AppHeader title="Chat" leftIcon={
+          <Pressable onPress={() => createChatRef.current?.open()} >
+            <VectorIcons
+              name={iconLibName.MaterialIcons}
+              iconName="add-circle-outline" size={wp(7)}
+              color={colors.primary} />
+          </Pressable>
+        } />
+        <TabsView style={{ marginTop: hp(2), }} width={92} tabs={tabs} />
+        <RbSheetComponet
+          height={hp(88)}
+          bgColor={colors.grayBg}
+          ref={createChatRef}
+        >
+          <CreateChatSheet onCLose={() => createChatRef.current?.close()} />
+        </RbSheetComponet>
+
+      </View>
+
     </AppWrapper>
   )
 }

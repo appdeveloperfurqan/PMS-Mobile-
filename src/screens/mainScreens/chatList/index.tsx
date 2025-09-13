@@ -80,29 +80,29 @@ const ChatList: React.FC = () => {
     );
 
     return (
-        <AppWrapper>
-            <View style={styles.container}>
-                <View style={{ marginTop: hp(1.5) }}>
-                    <AppSearch search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
-                </View>
-                {
-                    isLoading ? <CustomeLoader /> :
-                        <FlatList
-                            showsVerticalScrollIndicator={false}
-                            data={data?.data}
-                            renderItem={renderItem}
-                            keyExtractor={item => item.chatUserId}
-                            onEndReached={handleLoadMore}
-                            onEndReachedThreshold={0.7}
-                            ListFooterComponent={
-                                isFetching && page > 1 ? (
-                                    <CustomeLoader />
-                                ) : null
-                            }
-                        />
-                }
+
+        <View style={styles.container}>
+            <View style={{ marginTop: hp(1.5), }}>
+                <AppSearch search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
             </View>
-        </AppWrapper>
+            {
+                isLoading ? <CustomeLoader /> :
+                    <FlatList
+                        showsVerticalScrollIndicator={false}
+                        data={data?.data}
+                        renderItem={renderItem}
+                        keyExtractor={item => item.chatUserId}
+                        onEndReached={handleLoadMore}
+                        onEndReachedThreshold={0.7}
+                        ListFooterComponent={
+                            isFetching && page > 1 ? (
+                                <CustomeLoader />
+                            ) : null
+                        }
+                    />
+            }
+        </View>
+
     );
 };
 

@@ -14,23 +14,18 @@ import globalStyles from '@/styles/globalStyles';
 import { colors, hp, wp } from '@/theme';
 import { dummyVideo, image1 } from '@/utilities/dummyData';
 import CustomeLoader from '@/core/CustomeLoader';
-import { Attachment } from './RenderChatItem';
+import { Attachment, ChatItem } from './RenderChatItem';
+import images from '@/assets/images';
 
 interface MediaPreviewSheetProps {
     sheetRef: React.RefObject<any>;
-    file?: {
-        text?: string;
-        content?: string;
-        contentType?: 'image' | 'video' | 'audio' | 'document';
-        timestamp?: string | number | Date;
-        [key: string]: any;
-    };
-    type?: string;
+    file?: ChatItem
 }
 
-const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, type }) => {
+const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file }) => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
-    const [mainImage, setMainImage] = useState<any>(file?.[0]);
+    const [mainImage, setMainImage] = useState<any>(file?.attachments?.[0]);
+    console.log("file", file)
     const handleImageSelect = (image: any, index: number) => {
         setMainImage(image);
         setSelectedImageIndex(index);
@@ -53,11 +48,11 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
 
             
             <View style={{ height: hp(90) }}>
-                {type === 'video' ? (
+                {file?.contentType === 'video' ? (
                     <View style={styles.videoContainer}>
                         <Video
                             style={styles.videoStyle}
-                            source={{ uri: file ?? dummyVideo }}
+                            source={{ uri: file?.attachments?.[0]?.url ?? dummyVideo }}
                             useNativeControls
                             paused={false}
                             repeat
@@ -69,7 +64,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                 ) : (
                     <View>
                         {mainImage && (
-                            <Image source={{ uri: mainImage?.url }} style={styles.mainImage} />
+                            <Image source={{ uri: mainImage?.url }} style={styles.mainImage} defaultSource={images.profilePlaceholder}/>
                         )}
                         <View style={styles.imagesContainer}>
                             <ScrollView
@@ -77,7 +72,7 @@ const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file, t
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
                             >
-                                {file?.map((image: Attachment, index: number) => (
+                                {file?.attachments?.map((image: Attachment, index: number) => (
                                     <TouchableOpacity
                                         key={index}
                                         onPress={() => handleImageSelect(image, index)}

@@ -5,10 +5,11 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { AppText, RbSheetComponet } from "@/core";
 import MediaPickerRBSheet, { MediaItem } from "./MediaPickerRBSheet";
 import globalStyles from "@/styles/globalStyles";
-import { openCamera, openGalleryVideo, selectDocument } from "@/utilities/helperFunctions";
+import { generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
 import { CameraIcon } from "@/assets/svg";
+import { useSelector } from "react-redux";
 
-// ---------- Types ----------
+
 interface DocumentItem {
     uri?: string;
     type?: string;
@@ -23,6 +24,9 @@ interface ActionItem {
 interface ChatActionSheetProps {
     data: ActionItem[];
     handleSendData: (type: string, payload: any, message?: string) => void;
+    onClose?: () => void;
+    setLocalMessages: (messages: any) => void
+    chatId?: string
 }
 
 export type ChatActionSheetRef = {
@@ -30,42 +34,89 @@ export type ChatActionSheetRef = {
     close: () => void;
 };
 
-// ---------- Component ----------
+
 const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
-    ({ data, handleSendData }, ref) => {
+    ({ data, handleSendData, onClose, setLocalMessages, chatId }, ref) => {
         const pollRef = useRef<any>(null);
         const librarySheetRef = useRef<any>(null);
-        const pickerSheetRef = useRef<any>(null);
-
+        const userInfo = useSelector((state: any) => state.auth.userInfo);
         const [mainImage, setMainImage] = useState<MediaItem | undefined>();
         const [selectedImages, setSelectedImages] = useState<MediaItem[]>([]);
         const [selectedDoc, setSelectedDoc] = useState<DocumentItem[] | null>(null);
         const [selectLibrary, setSelectLibrary] = useState(false);
         const [mediaType, setMediaType] = useState("");
+        const token = useSelector((state: any) => state.auth.token);
+        const [isLoading, setIsLoading] = useState(false);
+        const handleSendMedia = async (message?: string) => {
+            librarySheetRef.current?.close();
+            setTimeout(() => {
+                onClose?.()
+            }, 600);
+            const newMessage = {
+                message,
+                createdAt: new Date().toISOString(),
+                _id: Date.now().toString(),
+                chatId: chatId,
+                contentType: mediaType,
+                attachments: selectedImages.map((img: any) => {
+                    return { name: img?.filename, url: img?.path }
+                }),
 
-        // ---------- Handlers ----------
-        const handleSendMedia = (message?: string) => {
-            if (selectedImages.length === 0) {
-                return Alert.alert("Error", "No media selected!");
+                sender: {
+                    _id: userInfo?.id,
+                    name: userInfo?.name,
+                    profilePic: userInfo?.profilePic
+                },
+                senderName: userInfo?.name,
+                sending: true
+            };
+            console.log('newMessage', newMessage);
+            setLocalMessages((prevMessages: any) => {
+                return [...prevMessages, newMessage];
+            })
+            // return
+            setIsLoading(true);
+            let imageKeys = []
+            if (selectedImages.length) {
+                const uploads = await Promise.all(
+                    selectedImages.map(async (img: MediaItem) => {
+                        // console.log('Image Path:', img)
+                        // return
+                        const imageData = {
+                            fileName: img?.filename,
+                            fileType: img?.mime,
+                            fileSize: img?.size,
+                        }
+                        const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
+                        await uploadFileToS3WithPut(uploadUrl, img?.path)
+                        return {
+                            name: img?.filename,
+                            url: fileUrl,
+                            size: img?.size,
+                            type: img?.mime || img?.type
+                        }
+                    })
+                )
+                imageKeys = uploads
             }
-            const payload = selectedImages.map(({ path, filename }) => ({
-                mediaUrl: path,
-                filename,
-            }));
-            handleSendData(mediaType, payload, message);
-        };
+
+
+            handleSendData(imageKeys, message, mediaType);
+            setIsLoading(false);
+        }
 
         const handleOpenGallery = async () => {
             try {
-                const { openGallery } = await import("@/utilities/helperFunctions");
-                const images = await openGallery();
-                setSelectedImages([images]);
-                setMainImage(images);
+                const images = await openGallery({ multiple: true });
+                console.log("images", images)
+                // return
+                setSelectedImages(images);
+                setMainImage(images?.[0]);
                 setMediaType("image");
                 // return
                 setTimeout(() => {
                     librarySheetRef?.current?.open();
-                }, 400);
+                }, 600);
             } catch (error) {
                 console.error("Gallery error:", error);
             }
@@ -99,7 +150,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             try {
                 const document = await selectDocument();
                 setSelectedDoc(document);
-                handleSendData("document", document, document?.[0]?.filename);
+                // handleSendData("document", document, document?.[0]?.filename);
             } catch (error) {
                 console.error("Document selection error:", error);
             }
@@ -117,7 +168,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             actions[title]?.() ?? console.log("No handler found for:", title);
         };
 
-        // ---------- Reusable Button ----------
+
         const ActionButton = ({
             title,
             icon,
@@ -184,6 +235,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                         selectedImages={selectedImages}
                         mainImage={mainImage}
                         setMainImage={setMainImage}
+                        isLoading={isLoading}
                     />
                 </RbSheetComponet>
             </View>

@@ -5,7 +5,8 @@ import {
     ScrollView,
     Pressable,
     TouchableOpacity,
-    TextInput
+    TextInput,
+    ActivityIndicator
 } from 'react-native';
 import React, { forwardRef, useState } from 'react';
 import { checkTypeAll } from '@/utilities/helperFunctions';
@@ -20,18 +21,22 @@ import { Send } from '@/assets/svg';
 
 export interface MediaItem {
     path?: string;
-    filename?: string;
+    filename?: string
+    size?: number;
+    type?: string;
+    mime?: string
 }
 
 interface MediaPickerRBSheetProps {
     selectedImages: MediaItem[];
-    mainImage: MediaItem | null;
+    mainImage?: MediaItem | null;
     setMainImage: (media: MediaItem) => void;
     handleSendData: (message: string) => void;
+    isLoading?: boolean
 }
 
 const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
-    ({ selectedImages, mainImage, setMainImage, handleSendData }, ref) => {
+    ({ selectedImages, mainImage, setMainImage, handleSendData, isLoading }, ref) => {
         const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
         const [message, setMesssage] = useState<string>("");
 
@@ -97,17 +102,12 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                                                         : 'transparent',
                                                 }
                                             ]}>
-                                                <Image
-                                                    source={{ uri: media?.path }}
-                                                    style={[
-                                                        styles.mediaThumbnail,
-                                                        {
-                                                            borderWidth: 1,
-                                                            borderColor: selectedImageIndex === index
-                                                                ? colors.white
-                                                                : 'transparent',
-                                                        }
-                                                    ]}
+                                                <Video
+                                                    source={{ uri: mainImage?.path }}
+                                                    style={styles.videoThumbnail}
+                                                    controls={true}
+                                                    paused={true}
+                                                    resizeMode="cover"
                                                 />
                                                 <View style={styles.playIcon}>
                                                     <VectorIcons
@@ -143,21 +143,20 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                     </View>
 
                     <View style={styles.bottomContainer}>
-
                         <View style={styles.inputContainer}>
-
                             <TextInput
                                 autoCapitalize="sentences"
                                 placeholder="Write something "
                                 multiline={true}
                                 style={styles.inputStyle}
                                 value={message}
+                                onChangeText={text => setMesssage(text)}
                                 placeholderTextColor="#666666"
 
                             />
                         </View>
                         <Pressable style={styles.sendButton} onPress={() => handleSendData(message)}>
-                            <Send height={hp(3)} width={hp(3)} />
+                            {isLoading ? <ActivityIndicator color={colors.white} size={"small"} /> : <Send height={hp(3)} width={hp(3)} />}
                         </Pressable>
                     </View>
                 </Scrollable>

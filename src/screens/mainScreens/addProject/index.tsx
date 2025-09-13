@@ -71,16 +71,21 @@ const AddProject: React.FC = () => {
         _id: item.id,
         name: item.name,
         value: item.name,
+        role: "pm"
       })) ?? []
     );
   }, [managersResponse]);
+  useEffect(() => {
+    console.log("selectedUsers::::::::::::", userInfo)
 
+  }, [])
   useEffect(() => {
     setClientsData(
       clientsResponse?.data?.map((item: any) => ({
         _id: item.id,
         name: item.name,
         value: item.name,
+        role: "client"
       })) ?? []
     );
   }, [clientsResponse]);
@@ -111,7 +116,6 @@ const AddProject: React.FC = () => {
       documents: [],
     },
   });
-  console.log("selectedUsers", selectedUsers)
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (!selectedUsers?.length) {
       showToast('Please select at least one user', 'Error', toastTypes.error)
@@ -120,7 +124,9 @@ const AddProject: React.FC = () => {
     try {
       setIsLoadingProject(true)
       console.log("Form Submitted:", data);
-
+      const { assignedPM, client, ...rest } = data
+      // console.log('rest:::::::::', assignedPM)
+      // return
       let documents: string[] = [];
 
       if (data?.documents?.length) {
@@ -147,7 +153,7 @@ const AddProject: React.FC = () => {
         documents = uploads;
       }
       const payload = {
-        ...data,
+        ...rest,
         documents,
         //  `c`: userInfo?.id,
         platform: data?.platform?.value,
@@ -155,14 +161,13 @@ const AddProject: React.FC = () => {
         frontendTechnology: data?.frontendTechnology?.value,
         priority: data?.priority?.value,
         status: data?.status?.value,
-        assignedPM: data?.assignedPM?._id,
-        client: data?.client?._id,
         startDate: moment(data?.startDate).format("YYYY-MM-DD"),
         endDate: moment(data?.endDate).format("YYYY-MM-DD"),
-        assignedTeam: selectedUsers.map((dev: string) => {
+        createdBy: userInfo?.id || "unknown",
+        assignedTeam: [...selectedUsers, ...assignedPM, ...client]?.map((dev: string) => {
           return {
-            userId: dev?.id,
-            projectRole: dev?.position,
+            userId: dev?._id,
+            projectRole: dev?.role,
             allocation: "full-day",
             joiningDate: new Date(),
           };
@@ -243,7 +248,7 @@ const AddProject: React.FC = () => {
             <FormField
               type="dropdown"
               control={control}
-              name="frontendTechnology" 
+              name="frontendTechnology"
               label="Frontend Technology"
               dropDownData={frontendTecsData}
               rules={{ required: "Please select frontend technology" }}
@@ -309,7 +314,8 @@ const AddProject: React.FC = () => {
                 rules={{ required: "Please select project manager" }}
                 error={errors.assignedPM?.message}
                 wrapperStyle={{ width: "49%" }}
-                height={hp(23)}
+                height={hp(30)}
+                multiple={true}
               />
               <FormField
                 type="dropdown"
@@ -321,7 +327,8 @@ const AddProject: React.FC = () => {
                 rules={{ required: "Please select client" }}
                 error={errors.client?.message}
                 wrapperStyle={{ width: "49%" }}
-                height={hp(23)}
+                height={hp(60)}
+                multiple={true}
               />
             </View>
 

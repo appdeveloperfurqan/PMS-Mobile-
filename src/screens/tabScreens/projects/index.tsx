@@ -68,7 +68,7 @@ const Projects: React.FC = () => {
   };
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper >
       <View style={globalStyles.container}>
 
         <TabHeader

@@ -9,6 +9,7 @@ import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { ChatItem } from './RenderChatItem';
 import CustomeLoader from '@/core/CustomeLoader';
 import { useSelector } from 'react-redux';
+import MessageFooter from './MessageFooter';
 
 interface ChatVideoProps {
     item: ChatItem
@@ -17,6 +18,7 @@ interface ChatVideoProps {
 }
 
 const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur }) => {
+    console.log("item::::::", item)
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef(null);
@@ -34,8 +36,8 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                 <View style={styles.videoContainer}>
                     <Video
                         style={styles.video}
-                        source={{ uri: item?.content }}
-                        useNativeControls
+                        source={{ uri: item?.attachments?.[0]?.url ?? "" }}
+                        // useNativeControls
                         paused
                         muted
                     // renderLoader={<CustomeLoader />}
@@ -61,19 +63,16 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                 <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
             )}
 
-            <View style={styles.bottomRight}>
-                <AppText color={isSent ? colors.white : colors.gray} variant="caption">
-                    22:23
-                </AppText>
-                {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
-            </View>
+            <View style={{ padding: hp(1) }}>
 
+                <MessageFooter item={item} isSender={!isSent} />
+            </View>
             <RbSheetComponet
                 ref={pnfSheetRef}
                 height={hp(84)}
                 bgColor={colors.whiteF2}
                 children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item?.content} type={'video'} />
+                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
                 }
             />
 

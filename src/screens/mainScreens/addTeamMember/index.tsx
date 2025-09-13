@@ -84,7 +84,7 @@ const AddTeamMember: React.FC = () => {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<FormValues>({
+  } = useForm<TeamFormValues>({
     defaultValues: {
       avatar: item?.avatar ? { path: item?.avatar } : null,
       name: item?.name ?? "",
@@ -127,7 +127,7 @@ const AddTeamMember: React.FC = () => {
     );
   };
 
-  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+  const onSubmit: SubmitHandler<TeamFormValues> = async (data) => {
     try {
       console.log("Form Submitted:", data);
       // return
@@ -137,7 +137,7 @@ const AddTeamMember: React.FC = () => {
         fileSize: data?.avatar?.size,
       }
 
-      const { uploadUrl, fileUrl } = await generatePresignedPutUrl(imageData, token);
+      const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
       await uploadFileToS3WithPut(uploadUrl, data?.avatar?.path)
       // console.log("response :::::", fileUrl)
       const dataToSend = {
@@ -150,7 +150,7 @@ const AddTeamMember: React.FC = () => {
         department: data?.department?.value,
         joinDate: moment(data?.joinDate).format("YYYY-MM-DD"),
       }
-      
+
       const res = await createUser(dataToSend);
       if (res?.data?.success) {
         showToast(res?.data?.message, 'Success', toastTypes.success)

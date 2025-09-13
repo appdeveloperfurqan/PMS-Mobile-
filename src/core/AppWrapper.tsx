@@ -1,50 +1,50 @@
-import React, { ReactNode } from "react"
-import { StatusBar, SafeAreaView, View, StatusBarStyle } from "react-native"
-import { colors } from "@/theme"
+import React, { memo, ReactNode } from 'react';
+import { View, StyleSheet, StatusBar, SafeAreaView, ViewStyle, StatusBarStyle } from 'react-native';
+import { colors, hp } from '@/theme';
+import { isIOS } from '@/utilities/helperFunctions';
 
 interface AppWrapperProps {
-  children: ReactNode
-  color?: string
-  statusBarColor?: string
-  withoutStatusBar?: boolean
+  children: ReactNode;
+  backgroundColor?: string;
+  style?: ViewStyle | ViewStyle[];
+  statusBarColor?: StatusBarStyle;
+  withoutStatusBar?: boolean;
 }
 
 const AppWrapper: React.FC<AppWrapperProps> = ({
   children,
-  color = colors.grayBg,
-  statusBarColor = colors.grayBg,
+  backgroundColor = colors.white,
+  style = {},
+  statusBarColor = 'dark-content',
   withoutStatusBar = false,
 }) => {
-  return (
-    <>
-      {!withoutStatusBar ? (
-        <>
-          <SafeAreaView style={{ flex: 0, backgroundColor: statusBarColor }} />
-          <SafeAreaView
-            style={{
-              flex: 1,
-              backgroundColor: color,
-            }}
-          >
-            <StatusBar barStyle={"dark-content" as StatusBarStyle} backgroundColor={statusBarColor} />
-            {children}
-          </SafeAreaView>
-        </>
-      ) : (
-        <>
-          <View
-            style={{
-              flex: 1,
-              backgroundColor: color,
-            }}
-          >
-            <StatusBar barStyle={"dark-content" as StatusBarStyle} backgroundColor={statusBarColor} />
-            {children}
-          </View>
-        </>
-      )}
-    </>
-  )
-}
+  const Wrapper = withoutStatusBar ? View : SafeAreaView;
 
-export default AppWrapper
+  return (
+    <Wrapper style={[styles.wrapper, { backgroundColor }]}>
+      {withoutStatusBar ? (
+        <StatusBar />
+      ) : (
+        <StatusBar
+          barStyle={statusBarColor}
+          backgroundColor={colors.grayBg}
+        />
+      )}
+      <View style={[styles.container, { backgroundColor }, style]}>
+        {children}
+      </View>
+    </Wrapper>
+  );
+};
+
+export default memo(AppWrapper);
+
+const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    marginTop: isIOS ? 0 : hp(5),
+  },
+});
