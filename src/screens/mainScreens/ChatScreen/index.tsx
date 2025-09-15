@@ -218,7 +218,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     );
 
     return (
-        <AppWrapper >
+        <AppWrapper backgroundColor={colors.white}>
             <KeyboardAvoidingView behavior="padding"
                 keyboardVerticalOffset={keyboardVerticalOffset}
                 onMagicTap={Keyboard.dismiss}
@@ -248,18 +248,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                                 }}
                             />
 
-                            {filesToUpload && (
-                                <View
-                                    style={{
-                                        marginVertical: 10,
-                                        ...globalStyles.rowCenter,
-                                        justifyContent: 'flex-end',
-                                    }}
-                                >
-                                    <AppText variant={Variant.caption}>uploading file </AppText>
-                                    <ActivityIndicator size="small" color="#fff" />
-                                </View>
-                            )}
                         </View>
 
                     }

@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
         paddingHorizontal: wp(2.2),
     },
     senderContainer: {
-        paddingBottom: isIOS ? 0 : hp(3)
+        paddingBottom: isIOS ? 0 : hp(2)
     },
     inputStyle: {
         ...globalStyles.rowCenter,

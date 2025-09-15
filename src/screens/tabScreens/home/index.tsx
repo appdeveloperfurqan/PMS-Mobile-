@@ -15,7 +15,7 @@ const Projects = () => {
 
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper >
       <View style={globalStyles.container}>
         {/* Header */}
         <TabHeader

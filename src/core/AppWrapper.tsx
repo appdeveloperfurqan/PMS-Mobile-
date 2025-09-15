@@ -13,7 +13,7 @@ interface AppWrapperProps {
 
 const AppWrapper: React.FC<AppWrapperProps> = ({
   children,
-  backgroundColor = colors.white,
+  backgroundColor = colors.grayBg,
   style = {},
   statusBarColor = 'dark-content',
   withoutStatusBar = false,
@@ -27,7 +27,8 @@ const AppWrapper: React.FC<AppWrapperProps> = ({
       ) : (
         <StatusBar
           barStyle={statusBarColor}
-          backgroundColor={colors.grayBg}
+          backgroundColor={backgroundColor}
+
         />
       )}
       <View style={[styles.container, { backgroundColor }, style]}>
@@ -45,6 +46,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    marginTop: isIOS ? 0 : hp(5),
+    marginTop: isIOS ? 0 : hp(2),
   },
 });

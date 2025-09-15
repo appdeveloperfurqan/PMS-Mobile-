@@ -15,6 +15,7 @@ import { Pressable } from '@/core';
 import { InputCamera, InputPlus, Send } from '@/assets/svg';
 import socketService from '@/services/socket.service';
 import { useSelector } from 'react-redux';
+import { delay, generatePresignedPutUrl, uploadFileToS3WithPut } from '@/utilities/helperFunctions';
 
 const MAX_TRANSLATE_Y = -120;
 
@@ -28,7 +29,8 @@ interface ChatSenderCompProps {
 
 const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
-    const { isRecording, recordTime, audioPath, startRecording, stopRecording } = useAudioRecorder();
+    const token = useSelector((state: any) => state.auth.token)
+    const { isRecording, recordTime, audioPath, startRecording, stopRecording, audioSize } = useAudioRecorder();
     const [record, setRecord] = useState<boolean>(false);
     const [record1, setRecord1] = useState<boolean>(false);
     const [message, setMessage] = useState<string>('');
@@ -73,8 +75,10 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     const handlePressOut = async () => {
         if (isRecording) {
             try {
-                await stopRecording();
-                handleVoiceSubmit(audioPath);
+                const { size }: any = await stopRecording();
+                // await delay(1000)
+                console.log("size::::", size)
+                handleVoiceSubmit(audioPath, size);
                 setRecord(false);
                 resetAnimation();
                 console.log('Recording stopped');
@@ -97,8 +101,10 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     const handlePressOut1 = async () => {
         if (isRecording) {
             try {
-                await stopRecording();
-                handleVoiceSubmit(audioPath);
+                const { size }: any = await stopRecording();
+                // await delay(1000)
+                console.log("size::::", size)
+                handleVoiceSubmit(audioPath, audioSize);
             } catch (error) {
                 console.error("Error during recording:", error);
             }
@@ -112,21 +118,73 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     const getFilenameFromPath = (path: string): string => {
         return path.split('/').pop() ?? '';
     };
-
-    const handleVoiceSubmit = async (path: string) => {
-        console.log('Voice message submit attempt');
+    const handleVoiceSubmit = async (path: string, size?: number) => {
         let filePath = path.replace("file:///", "");
+        console.log('Voice message submit attempt', path, filePath);
         const fileExists = await RNFetchBlob.fs.exists(filePath);
         const filename = getFilenameFromPath(filePath);
+
+        const audioFile = {
+            fileName: filename,
+            fileType: 'audio/webm',
+            fileSize: size,
+        }
+        // console.log("imageData", audioFile, audioSize)
+        // return
+        setLocalMessages((prevMessages: any) => {
+            const newMessage = {
+                content: message,
+                createdAt: new Date().toISOString(),
+                _id: Date.now().toString(),
+                chatId: chatId,
+                contentType: "audio",
+                sender: {
+                    _id: userInfo?.id,
+                    name: userInfo?.name,
+                    profilePic: userInfo?.profilePic
+                },
+                senderName: userInfo?.name,
+                sending: true,
+                attachments: [{
+                    name: filename,
+                    url: filePath,
+                    size: size,
+                    type: 'audio'
+                }]
+            };
+            return [...prevMessages, newMessage];
+        })
+        const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(audioFile, token);
+        console.log("uploadUrl", uploadUrl, fileUrl)
+        await uploadFileToS3WithPut(uploadUrl, filePath)
         if (fileExists) {
             console.log("File exists:", filename);
-            handleSendMesssage();
+            // handleSendMesssage();
+
+            const messageOptions = {
+                messageType: "audio",
+                contentType: "audio",
+                // replyTo: undefined,
+                attachments: [{
+                    name: filename,
+                    url: fileUrl,
+                    size: size,
+                    type: 'audio'
+                }]
+            };
+            const content = `Sent ${messageOptions?.attachments?.length} file${messageOptions?.attachments.length > 1 ? 's' : ''}`;
+
+            socketService.sendMessage(
+                chatId,
+                content,
+                messageOptions
+            );
         } else {
             console.error("File does not exist:", filename);
         }
     };
 
-    const handleSendMesssage = async () => {
+    const handleSendMesssage = async (attachments?: any) => {
         setLocalMessages((prevMessages: any) => {
             const newMessage = {
                 content: message,

@@ -20,7 +20,7 @@ interface ScreenWrapperProps {
 
 const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   children,
-  backgroundColor = colors.white,
+  backgroundColor = colors.grayBg,
   style = {},
   statusBarColor = "dark-content",
   withoutStatusBar = false,
@@ -28,13 +28,13 @@ const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   const Wrapper = withoutStatusBar ? View : SafeAreaView
 
   return (
-    <Wrapper style={[styles.wrapper, { backgroundColor }]}>
+    <Wrapper style={[styles.wrapper, {  backgroundColor: colors.grayBg  }]}>
       {withoutStatusBar ? (
         <StatusBar />
       ) : (
-        <StatusBar barStyle={statusBarColor} backgroundColor={backgroundColor} />
+        <StatusBar barStyle={statusBarColor}  backgroundColor={colors.black}/>
       )}
-      <View style={[styles.container, { backgroundColor }, style]}>
+      <View style={[styles.container, { backgroundColor: colors.grayBg }, style]}>
         {children}
       </View>
     </Wrapper>

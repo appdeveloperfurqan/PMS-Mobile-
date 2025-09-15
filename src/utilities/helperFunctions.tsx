@@ -20,6 +20,7 @@ import { size } from "lodash";
 import { pick, types } from "@react-native-documents/picker";
 
 export const isIOS: boolean = Platform.OS === "ios";
+export const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
 
 export const emptyFunction = (): void => { };
 export function capitalizeFirstLetter(str: string) {

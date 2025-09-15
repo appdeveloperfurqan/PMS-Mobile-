@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View, Pressable, Image } from 'react-native';
+import { StyleSheet, View, Pressable, Image, Text } from 'react-native';
 import { AppText } from '@/core';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import RenderMediaItem from './RenderMediaItem';
@@ -130,7 +130,9 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
 
                 </View>
             )}
-
+            {(!isSender && item?.sending) && <Text style={{ marginTop: -hp(0.5),marginBottom: hp(1), textAlign: "right", fontStyle: 'italic', color: colors.textGray }}>
+                Sending...
+            </Text>}
 
             <BlurModalView
                 visible={showModal}

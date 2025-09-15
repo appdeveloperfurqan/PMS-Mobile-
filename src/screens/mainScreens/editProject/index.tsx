@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
-import { useNavigation, NavigationProp, useRoute } from "@react-navigation/native";
+import { useNavigation, NavigationProp, useRoute, RouteProp } from "@react-navigation/native";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -27,31 +27,54 @@ import { showToast, toastTypes } from "@/utilities/toastConfig";
 import moment from "moment";
 import { selectUsersBulk } from "@/store/selectUsers";
 
+interface AssignedTeamMember {
+  userId: {
+    _id: string;
+    role: string;
+    name?: string;
+  };
+  projectRole: string;
+  allocation: string;
+  joiningDate: Date;
+}
+
+interface DocumentItem {
+  _id?: string | number;
+  fileName: string;
+  fileType: string;
+  mediaUrl: string;
+  fileSiz?: string;
+  size: number;
+  fileKey?: string;
+  uploadedAt?: Date;
+}
+
 interface FormValues {
   name: string;
   description: string;
-  platform: string;
+  platform: { label: string; value: string } | null;
   aiModule: boolean;
-  backendTechnology: string;
-  status: string;
-  priority: string;
-  startDate: string | null;
-  endDate: string | null;
-  assignedPM: string;
-  assignedLead: string;
+  backendTechnology: { label: string; value: string } | null;
+  status: { label: string; value: string } | null;
+  priority: { label: string; value: string } | null;
+  startDate: Date | null;
+  endDate: Date | null | undefined | string;
+  assignedPM: Array<{ _id: string; name: string; role: string }> | string;
+  assignedTeam: AssignedTeamMember[];
   assignedDevs: string[];
   assignedQA: string;
-  client: string;
+  client: Array<{ _id: string; name: string; role: string }> | string;
   requirements: string;
   rndProject: boolean;
   hasBlocker: boolean;
-  documents: string[];
+  documents: DocumentItem[];
 }
 
 type RootStackParamList = {
   AddProject: undefined;
   ProjectDetailScreen: { id: string };
 };
+
 const transformProjectApiDataToForm = (
   item: any,
   managersData: any[],
@@ -59,19 +82,14 @@ const transformProjectApiDataToForm = (
 ) => {
   if (!item) return undefined;
 
-  // Find matching dropdown options by value
   const platform = platformsData.find((p) => p.value === item?.platform) ?? null;
-  const backendTechnology =
-    bakcendTecsData.find((b) => b.value === item?.backendTechnology) ?? null;
+  const backendTechnology = bakcendTecsData.find((b) => b.value === item?.backendTechnology) ?? null;
   const status = statusesData.find((s) => s.value === item?.status) ?? null;
-  const priority =
-    prioritiesData.find((p) => p.value === item?.priority) ?? null;
+  const priority = prioritiesData.find((p) => p.value === item?.priority) ?? null;
 
-  const assignedPM =
-    managersData.find((m) => m._id === item?.assignedPM?._id) ?? null;
+  const assignedPM = managersData.find((m) => m._id === item?.assignedPM?._id) ?? null;
   const client = clientsData.find((c) => c?._id === item?.client?._id) ?? null;
 
-  // Transform documents
   const documents =
     item?.documents?.map((doc: any, i: number) => ({
       _id: i,
@@ -92,36 +110,48 @@ const transformProjectApiDataToForm = (
     priority,
     startDate: item?.startDate ? moment(item.startDate).toDate() : null,
     endDate: item?.endDate ? moment(item.endDate).toDate() : null,
-    assignedPM,
+    assignedPM: item?.assignedTeam
+      ?.filter((member: any) => member?.userId?.role?.toLowerCase() === "pm")
+      ?.map((member: any) => ({
+        ...member.userId,
+      })),
     assignedLead: item?.assignedLead ?? "",
-    assignedDevs: item?.assignedDevs ?? [],
-    assignedQA: item?.assignedQA ?? "",
-    client,
+    client: item?.assignedTeam
+      ?.filter((member: any) => member?.userId?.role?.toLowerCase() === "client")
+      ?.map((member: any) => ({
+        ...member.userId,
+      })),
     requirements: item?.requirements ?? "",
     rndProject: !!item?.rndProject,
     hasBlocker: !!item?.hasBlocker,
     documents,
   };
 };
+
 const EditProject: React.FC = () => {
-  const { item }: any = useRoute()?.params
+  const route = useRoute<RouteProp<RootStackParamList, "ProjectDetailScreen">>();
+  const { item }: any = route?.params ?? {};
+
   const dispatch = useDispatch();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const selectedUsers = useSelector((state: any) => state.selectUsers.users);
-  // console.log('item::::::::::56', selectedUsers)
-  const token = useSelector((state: any) => state.auth.token)
+  const token = useSelector((state: any) => state.auth.token);
+
   const { data: managersResponse } = useGetAllManagersQuery();
   const { data: clientsResponse } = useGetAllClientsQuery();
   const [updateProject, { isLoading }] = useUpdateProjectMutation();
+
   const [managersData, setManagersData] = useState<any[]>([]);
   const [clientsData, setClientsData] = useState<any[]>([]);
-  const [isLoadingProject, setIsLoadingProject] = useState(false)
+  const [isLoadingProject, setIsLoadingProject] = useState<boolean>(false);
+
   useEffect(() => {
     setManagersData(
       managersResponse?.data?.map((item: any) => ({
         _id: item.id,
         name: item.name,
         value: item.name,
+        role: "pm"
       })) ?? []
     );
   }, [managersResponse]);
@@ -132,18 +162,22 @@ const EditProject: React.FC = () => {
         _id: item.id,
         name: item.name,
         value: item.name,
+        role: "client"
       })) ?? []
     );
   }, [clientsResponse]);
 
   useEffect(() => {
     if (item?.assignedTeam) {
-      const updateUsers = item?.assignedTeam.map((user: any) => {
+      const updateUsers = item.assignedTeam
+        .filter((teamMember: any) => {
+          const role = teamMember?.userId?.role?.toLowerCase();
+          return role !== "client" && role !== "pm";
+        })
+        .map((teamMember: any) => ({
+          ...teamMember.userId,
+        }));
 
-        return {
-          ...user?.userId
-        }
-      })
       dispatch(selectUsersBulk(updateUsers ?? []));
     }
   }, [item?.assignedTeam]);
@@ -164,7 +198,6 @@ const EditProject: React.FC = () => {
     }
   }, [item, managersData, clientsData]);
 
-
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (!selectedUsers?.length) {
       showToast("Please select at least one user", "Error", toastTypes.error);
@@ -173,14 +206,14 @@ const EditProject: React.FC = () => {
 
     try {
       setIsLoadingProject(true);
-
+      const { assignedPM, client, ...rest } = data;
 
       const existingDocs = data?.documents?.filter((d) => d.mediaUrl?.startsWith("https")) || [];
       const localDocs = data?.documents?.filter((d) => !d.mediaUrl?.startsWith("https")) || [];
 
       const uploadedDocs = await Promise.all(
         localDocs.map(async (doc) => {
-          const { uploadUrl, fileUrl, fileKey } = await generatePresignedPutUrl(
+          const { uploadUrl, fileUrl, fileKey }: any = await generatePresignedPutUrl(
             {
               fileName: doc.fileName,
               fileType: doc.fileType,
@@ -211,7 +244,6 @@ const EditProject: React.FC = () => {
         ...uploadedDocs,
       ];
 
-
       const transformedPayload = Object.entries(dirtyFields).reduce((acc, [key]) => {
         const value = (data as any)[key];
         switch (key) {
@@ -219,41 +251,42 @@ const EditProject: React.FC = () => {
           case "backendTechnology":
           case "status":
           case "priority":
-            acc[key] = value?.value;
+            acc[key as keyof FormValues] = value?.value;
             break;
           case "assignedPM":
           case "client":
-            acc[key] = value?._id;
+            acc[key as keyof FormValues] = value?._id;
             break;
           case "startDate":
           case "endDate":
-            acc[key] = moment(value).format("YYYY-MM-DD");
+            acc[key as keyof FormValues] = moment(value).format("YYYY-MM-DD");
             break;
           case "documents":
-            acc[key] = documents;
+            acc[key as keyof FormValues] = documents as any;
             break;
           default:
-            acc[key] = value;
+            acc[key as keyof FormValues] = value;
         }
         return acc;
       }, {} as Partial<FormValues>);
 
+      transformedPayload.assignedTeam = [...selectedUsers, ...assignedPM, ...client]?.map((dev: any) => {
+        return {
+          userId: dev?._id,
+          projectRole: dev?.role,
+          allocation: "full-day",
+          joiningDate: new Date(),
+        };
+      });
 
-      transformedPayload.assignedTeam = selectedUsers.map((dev: any) => ({
-        userId: dev?.id,
-        projectRole: dev?.position,
-        allocation: "full-day",
-        joiningDate: new Date(),
-      }));
-
-      const dataToSend = { data: transformedPayload, id: item?._id };
+      const dataToSend: any = { data: transformedPayload, id: item?._id };
       console.log("🔑 FINAL PAYLOAD", dataToSend);
 
       const resp = await updateProject(dataToSend).unwrap();
 
       showToast(resp?.data?.message, "Success", toastTypes.success);
       navigation.goBack();
-    } catch (error) {
+    } catch (error: any) {
       console.log("❌ Update Error:", error?.message);
     } finally {
       setIsLoadingProject(false);
@@ -261,9 +294,8 @@ const EditProject: React.FC = () => {
   };
 
 
-
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper >
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Add Project" />
 
@@ -378,8 +410,8 @@ const EditProject: React.FC = () => {
                 rules={{ required: "Please select project manager" }}
                 error={errors.assignedPM?.message}
                 wrapperStyle={{ width: "49%" }}
-                height={hp(23)}
-                textLength={10}
+                height={hp(30)}
+                multiple={true}
               />
               <FormField
                 type="dropdown"
@@ -391,8 +423,8 @@ const EditProject: React.FC = () => {
                 rules={{ required: "Please select client" }}
                 error={errors.client?.message}
                 wrapperStyle={{ width: "49%" }}
-                height={hp(23)}
-                textLength={10}
+                height={hp(60)}
+                multiple={true}
               />
             </View>
 

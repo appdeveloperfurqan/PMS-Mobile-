@@ -53,7 +53,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
     if (item?.contentType == 'audio') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
-                <AudioPlayComponent item={item} file={item?.content} myMsgs={myMsgs} />
+                <AudioPlayComponent item={item} file={item} myMsgs={myMsgs} />
             </View>
         );
     }

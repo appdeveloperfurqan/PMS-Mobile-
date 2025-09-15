@@ -195,6 +195,7 @@ const FormField = <T extends FieldValues>({
               />
             );
           case "dropdown":
+            console.log("dropDownData", dropDownData);
             return (
               <DropDownField
                 value={value}

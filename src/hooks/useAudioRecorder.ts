@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { PermissionsAndroid, Platform } from "react-native"
+import { Platform } from "react-native"
 import AudioRecorderPlayer, {
   AudioEncoderAndroidType,
   AudioSourceAndroidType,
@@ -15,10 +15,10 @@ const useAudioRecorder = () => {
   const [isRecording, setIsRecording] = useState<boolean>(false)
   const [recordTime, setRecordTime] = useState<string>("00:00:00")
   const [audioPath, setAudioPath] = useState<string>("")
+  const [audioSize, setAudioSize] = useState<number>(0)
 
   useEffect(() => {
     return () => {
-      // Cleanup when component unmounts
       audioRecorderPlayer.removeRecordBackListener()
     }
   }, [audioRecorderPlayer])
@@ -42,19 +42,47 @@ const useAudioRecorder = () => {
       })
 
       setAudioPath(uri ?? "")
+      setAudioSize(0)
       setIsRecording(true)
     } catch (error: any) {
       console.error("Error in startRecording:", error.message)
     }
   }
 
-  const stopRecording = async (): Promise<string | undefined> => {
+  /**
+   * Stops the recording and returns the latest path + size immediately
+   */
+  const stopRecording = async (): Promise<{ path: string; size: number } | undefined> => {
     const result = await audioRecorderPlayer.stopRecorder()
     audioRecorderPlayer.removeRecordBackListener()
     setIsRecording(false)
     setRecordTime("00:00:00")
 
-    return result
+    if (result) {
+      try {
+        const cleanPath = result.replace("file://", "")
+
+        const exists = await RNFetchBlob.fs.exists(cleanPath)
+        if (!exists) {
+          console.warn("Audio file does not exist at:", cleanPath)
+          return { path: result, size: 0 }
+        }
+
+        const stat = await RNFetchBlob.fs.stat(cleanPath)
+        const sizeInBytes = Number(stat.size)
+
+        // ✅ Update state for UI
+        setAudioSize(sizeInBytes)
+        setAudioPath(result)
+
+        return { path: result, size: sizeInBytes } // ✅ Return fresh values
+      } catch (err) {
+        console.error("Error getting audio file size:", err)
+        return { path: result, size: 0 }
+      }
+    }
+
+    return undefined
   }
 
   const generateFilePath = (): string | undefined => {
@@ -63,14 +91,14 @@ const useAudioRecorder = () => {
       .getHours()
       .toString()
       .padStart(2, "0")}${currentDate.getMinutes().toString().padStart(2, "0")}${currentDate
-      .getSeconds()
-      .toString()
-      .padStart(2, "0")}`
-    const fileName = `recording_${formattedDate}.wav`
+        .getSeconds()
+        .toString()
+        .padStart(2, "0")}`
+    const fileName = `recording_${formattedDate}.m4a`
 
     return Platform.select<string | undefined>({
-      ios: undefined,
-      android: `${RNFetchBlob.fs.dirs.DownloadDir}/${fileName}`
+      ios: undefined, // let iOS handle default path
+      android: `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`
     })
   }
 
@@ -78,6 +106,7 @@ const useAudioRecorder = () => {
     isRecording,
     recordTime,
     audioPath,
+    audioSize,
     startRecording,
     stopRecording
   }

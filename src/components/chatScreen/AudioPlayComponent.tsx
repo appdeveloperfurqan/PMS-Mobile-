@@ -16,19 +16,16 @@ import { Variant } from "@/core/AppText";
 import { useSelector } from "react-redux";
 import images from "@/assets/images";
 import globalStyles from "@/styles/globalStyles";
+import { ChatItem } from "./RenderChatItem";
+import MessageFooter from "./MessageFooter";
 
 interface AudioPlayComponentProps {
-  item: {
-    starred?: boolean;
-    [key: string]: any;
-  };
-  file: string;
+  item: ChatItem;
   myMsgs: any;
 }
 
 const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
   item,
-  file,
   myMsgs,
 }) => {
   const userInfo = useSelector((state: any) => state.auth.userInfo);
@@ -56,10 +53,10 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
       if (sound) sound.release();
     };
   }, [sound]);
-
+  console.log("item", item?.attachments)
   useEffect(() => {
-    if (file) {
-      const soundObject = new Sound(file, undefined, (error) => {
+    if (item?.attachments?.length > 0) {
+      const soundObject = new Sound(item?.attachments?.[0]?.url, undefined, (error) => {
         if (!error) {
           setSound(soundObject);
           setDuration(soundObject.getDuration());
@@ -72,7 +69,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
         soundObject.release();
       };
     }
-  }, [file]);
+  }, [item]);
 
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -95,11 +92,13 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
       setCurrentTime(value);
     }
   };
+  const scaledDuration = Math.round(duration * 1000)
+  const scaledCurrentTime = Math.round(currentTime * 1000)
 
   return (
     <View style={isSent ? styles.send : styles.receive}>
-      {!isSent && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
-      <View style={{width: "100%"}}>
+      {!isSent && <Image source={item?.sender?.proitemPic ? { uri: item?.sender?.proitemPic } : images.proitemPlaceholder} style={globalStyles.senderImage} />}
+      <View style={{ width: "100%" }}>
         {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
         <View
 
@@ -127,36 +126,25 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
             </Pressable>
             <Slider
               style={styles.slider}
-              step={0.001}
-              maximumValue={duration}
-
-              value={currentTime}
-              onSlidingComplete={handleSliderChange}
+              step={1}
+              minimumValue={0}
+              maximumValue={scaledDuration}
+              value={scaledCurrentTime}
+              onSlidingComplete={(value) => handleSliderChange(value / 1000)}
               disabled={!sound}
               thumbStyle={[styles.thumbStyle, { backgroundColor: isSent ? colors.borderGray : colors.black }]}
               minimumTrackTintColor={isSent ? colors.whiteF2 : colors.black}
               maximumTrackTintColor={isSent ? colors.grayOverlay : colors.grayOverlay}
               trackStyle={{ height: 4 }}
-
-
             />
+
           </View>
           <AppText color={isSent ? colors.borderGray : colors.black} variant={Variant.captionMedium}>
             {isPlaying
               ? formatDuration(Math.ceil(currentTime))
               : formatDuration(duration)}
           </AppText>
-          <View style={styles.footer}>
-            {item.starred && (
-              <VectorIcons
-                name={iconLibName.AntDesign}
-                iconName="star"
-                size={24}
-                color="grey"
-              />
-            )}
-            <AppText color={isSent ? colors.borderGray : colors.gray} variant={Variant.smallCaption} style={styles.timestampText}>12:00</AppText>
-          </View>
+          <MessageFooter item={item} isSender={!isSent} />
         </View>
       </View>
 
