@@ -47,7 +47,8 @@ export const screenNames = {
   VIEW_TEAM_MEMBER: 'viewteamMember',
   EDIT_TEAM_MEMBER: 'editteamMember',
   EDIT_PROJECT: 'editProject',
-  ADD_PROJECT_CHAT: 'addProjectChat',  
+  ADD_PROJECT_CHAT: 'addProjectChat',
+  CHAT_DETAILS: 'chatDetails',
 } as const;
 
 

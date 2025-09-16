@@ -46,7 +46,7 @@ const EditProfile: React.FC = () => {
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
     console.log("Profile Updated:", data);
-    navigation.navigate("ProjectDetailScreen", { id: "123" });
+    // navigation.navigate("ProjectDetailScreen", { id: "123" });
   };
 
   return (
@@ -100,10 +100,7 @@ const EditProfile: React.FC = () => {
               placeholder="Enter phone"
               rules={{
                 required: "Phone number is required",
-                pattern: {
-                  value: /^[0-9]{10,15}$/,
-                  message: "Enter valid phone number",
-                },
+               
               }}
               error={errors.phoneNumber?.message}
             />

@@ -15,7 +15,9 @@ class SocketService {
 
       this.socket = io(SOCKET_URL, {
         auth: { token },
-        transports: ["websocket"], // React Native prefers pure websockets
+        transports: ["websocket"],
+        reconnectionAttempts: 5,
+        timeout: 15000,
       });
 
       this.socket.on("connect", () => {

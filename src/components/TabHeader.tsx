@@ -23,6 +23,7 @@ interface Props {
   notification?: boolean;
   delIcon?: boolean;
   image?: string;
+  leftIcon?: React.ReactNode;
 }
 
 const TabHeader: React.FC<Props> = ({
@@ -38,6 +39,7 @@ const TabHeader: React.FC<Props> = ({
   notification = true,
   delIcon = false,
   image,
+  leftIcon
 }) => {
   const navigation = useNavigation();
 
@@ -94,6 +96,7 @@ const TabHeader: React.FC<Props> = ({
             <View style={styles.notificationDot} />
           </Pressable>
         )}
+        {leftIcon}
 
         {home && (
           <Pressable onPress={handleDrawerOpen}>

@@ -81,6 +81,7 @@ import HelpIcon from './svg/helpIcon.svg'
 import BellGray from './svg/bellGray.svg'
 import TeamWhite from './svg/teamWhite.svg'
 import ClockWhite from './svg/clockWhite.svg'
+import ImageIcon from './svg/imageIcon.svg'
 // Loader
 import SvgLoader from './svg/svgLoader.svg'
 import UploadFile from './svg/uploadFile.svg'
@@ -165,5 +166,6 @@ export {
     UploadFile,
     ZipFileIcon,
     CrossGray,
-    TeamGray
+    TeamGray,
+    ImageIcon
 }

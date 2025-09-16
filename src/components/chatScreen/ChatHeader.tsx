@@ -6,6 +6,7 @@ import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import globalStyles from '@/styles/globalStyles';
 import { AppText } from '@/core';
 import { Variant } from '@/core/AppText';
+import { screenNames } from '@/navigation/screenNames';
 
 type RootStackParamList = {
     ChatProfile: undefined;
@@ -37,7 +38,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
 
             <Pressable
                 style={styles.item}
-                onPress={() => navigation.navigate('ChatProfile')}
+                onPress={() => navigation.navigate(screenNames.CHAT_DETAILS)}
             >
                 <View style={styles.chatContent}>
                     <View style={[styles.detail, { marginLeft: 10 }]}>

@@ -23,7 +23,7 @@ export type RootStackParamList = {
     chatItemId: string;
   };
   [screenNames.PROJECTS]: undefined;
-  
+
   // Drawer Screens
   [screenNames.ANALYTICS]: undefined;
   [screenNames.CONTRACTS]: undefined;
@@ -57,6 +57,7 @@ export type RootStackParamList = {
   [screenNames.EDIT_TEAM_MEMBER]: undefined;
   [screenNames.EDIT_PROJECT]: undefined;
   [screenNames.ADD_PROJECT_CHAT]: undefined;
+  [screenNames.CHAT_DETAILS]: undefined;
 
 };
 export interface ChatMessage {
