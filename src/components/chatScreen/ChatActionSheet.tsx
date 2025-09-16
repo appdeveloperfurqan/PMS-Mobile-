@@ -5,7 +5,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { AppText, RbSheetComponet } from "@/core";
 import MediaPickerRBSheet, { MediaItem } from "./MediaPickerRBSheet";
 import globalStyles from "@/styles/globalStyles";
-import { generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { checkTypeAll, generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
 import { CameraIcon } from "@/assets/svg";
 import { useSelector } from "react-redux";
 
@@ -14,6 +14,7 @@ interface DocumentItem {
     uri?: string;
     type?: string;
     name?: string;
+    fileType?: string;
 }
 
 interface ActionItem {
@@ -76,17 +77,19 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             })
             // return
             setIsLoading(true);
-            let imageKeys = []
+            let imageKeys: { name: string, url: string, size: number, type: string }[] = []
             if (selectedImages.length) {
                 const uploads = await Promise.all(
                     selectedImages.map(async (img: MediaItem) => {
                         // console.log('Image Path:', img)
                         // return
+                        console.log('mediaType', mediaType)
                         const imageData = {
                             fileName: img?.filename,
                             fileType: img?.mime,
                             fileSize: img?.size,
                         }
+                        console.log('imageData', imageData)
                         const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
                         await uploadFileToS3WithPut(uploadUrl, img?.path)
                         return {
@@ -104,7 +107,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             handleSendData(imageKeys, message, mediaType);
             setIsLoading(false);
         }
-
+        console.log("mediaType::::::", mediaType)
         const handleOpenGallery = async () => {
             try {
                 const images = await openGallery({ multiple: true });
@@ -149,7 +152,12 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const handleDocumentPick = async () => {
             try {
                 const document = await selectDocument();
-                setSelectedDoc(document);
+                setMainImage(document?.[0]);
+                 
+                setMediaType('file');
+                setSelectedImages(document);
+                librarySheetRef.current?.open();
+                // setSelectedDoc(document);
                 // handleSendData("document", document, document?.[0]?.filename);
             } catch (error) {
                 console.error("Document selection error:", error);

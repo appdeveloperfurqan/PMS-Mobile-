@@ -26,7 +26,7 @@ interface TabsViewProps {
 const TabsView: React.FC<TabsViewProps> = ({
     tabs,
     width,
-    tabIndex = 0,
+    tabIndex = 1,
     style,
     labelStyle,
     indicatorStyle,

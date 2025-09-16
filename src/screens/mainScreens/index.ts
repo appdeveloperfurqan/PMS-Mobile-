@@ -18,6 +18,7 @@ import HelpSupport from "./helpSupport";
 import ViewTeamMember from "./viewTeamMember";
 import EditTeamMember from "./editTeamMember";
 import EditProject from "./editProject";
+import AddProjectChat from "./addProjectChat";
 
 export {
     Splash,
@@ -40,4 +41,6 @@ export {
     ViewTeamMember,
     EditTeamMember,
     EditProject,
+    AddProjectChat
+
 };

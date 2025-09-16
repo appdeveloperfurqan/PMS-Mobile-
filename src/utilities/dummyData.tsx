@@ -607,6 +607,11 @@ export const projectStatus = [
   { _id: 6, name: 'Planning', value: 'planning' },
   { _id: 7, name: 'In Progress', value: 'in-progress' },
 ]
+export const chatTypeData = [
+  { _id: 1, name: 'Team Chat (Inhouse)', value: 'inhouse' },
+  { _id: 2, name: 'Client Chat', value: 'client' },
+  { _id: 3, name: 'Both (Team + Client)', value: 'both' },
+]
 export const prioritiesData = [
   { _id: 1, name: 'All Priorities', value: undefined },
   { _id: 2, name: 'Low', value: 'low' },

@@ -8,9 +8,11 @@ import { Pressable, RbSheetComponet } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { colors, hp, wp } from "@/theme"
 import CreateChatSheet from "@/components/bottomSheets/CreateChatSheet"
+import { useNavigation } from "@react-navigation/native"
+import { screenNames } from "@/navigation/screenNames"
 
 const Chat: React.FC = () => {
-
+  const navigation = useNavigation()
   const createChatRef = React.useRef<any>(null)
   const tabs: TabItem[] = [
     {
@@ -39,7 +41,7 @@ const Chat: React.FC = () => {
       <View style={{ backgroundColor: colors.grayBg, flex: 1 }}>
 
         <AppHeader title="Chat" leftIcon={
-          <Pressable onPress={() => createChatRef.current?.open()} >
+          <Pressable onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} >
             <VectorIcons
               name={iconLibName.MaterialIcons}
               iconName="add-circle-outline" size={wp(7)}

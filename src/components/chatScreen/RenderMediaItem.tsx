@@ -27,7 +27,6 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
                 <ImagesListItem
                     item={item}
                     imagesData={item?.attachments}
-                    myMsgs={myMsgs}
                     longPressed={longPressed}
                     disableBlur={disableBlur}
                 />
@@ -53,7 +52,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
     if (item?.contentType == 'audio') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
-                <AudioPlayComponent item={item} file={item} myMsgs={myMsgs} />
+                <AudioPlayComponent item={item} myMsgs={myMsgs} />
             </View>
         );
     }

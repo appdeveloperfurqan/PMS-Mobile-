@@ -294,10 +294,11 @@ export function checkTypeAll(file: any) {
 export const extractDocumentData = (documents: any) => {
   return documents.map((item: any) => ({
     mediaUrl: item?.uri.replace('file://', ''),
-    fileName: item?.name,
+    path: item?.uri,
+    filename: item?.name,
     fileSize: formatFileSize(item?.size),
     size: item?.size,
-    fileType: item?.type
+    mime: item?.type
   }));
 };
 export const selectDocument = async () => {

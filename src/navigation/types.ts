@@ -56,6 +56,7 @@ export type RootStackParamList = {
   [screenNames.VIEW_TEAM_MEMBER]: undefined;
   [screenNames.EDIT_TEAM_MEMBER]: undefined;
   [screenNames.EDIT_PROJECT]: undefined;
+  [screenNames.ADD_PROJECT_CHAT]: undefined;
 
 };
 export interface ChatMessage {
@@ -113,4 +114,18 @@ export interface UserStatus {
   chatId: string;
   isOnline?: boolean;
   lastSeen?: Date;
+}
+
+export interface CreateChatData {
+  project?: string;
+  chatType?: "inhouse" | "client" | "custom";
+  name: string;
+  description: string;
+  members: Array<{
+    userId: string;
+    isAdmin?: boolean;
+    isOwner?: boolean;
+    isSpeaker?: boolean;
+  }>;
+  isGroupChat?: boolean;
 }

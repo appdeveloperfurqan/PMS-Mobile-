@@ -133,8 +133,8 @@ const AddProject: React.FC = () => {
         const uploads = await Promise.all(
           data.documents.map(async (item: any) => {
             const docData = {
-              fileName: item?.fileName,
-              fileType: item?.fileType,
+              fileName: item?.filename,
+              fileType: item?.mime,
               fileSize: item?.size,
             };
             console.log('docData:::::::::', item)
@@ -142,9 +142,9 @@ const AddProject: React.FC = () => {
             console.log('fileUrl:::::::::', fileUrl, uploadUrl)
             await uploadFileToS3WithPut(uploadUrl, item?.mediaUrl);
             return {
-              name: item?.fileName,
+              name: item?.filename,
               url: fileUrl,
-              type: item?.fileType,
+              type: item?.mime,
               uploadedAt: new Date(),
               fileKey: fileKey
             };

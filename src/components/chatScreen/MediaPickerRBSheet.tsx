@@ -18,6 +18,7 @@ import { AppText, Scrollable } from '@/core';
 import { Variant } from '@/core/AppText';
 import Video from 'react-native-video';
 import { Send } from '@/assets/svg';
+import Pdf from 'react-native-pdf';
 
 export interface MediaItem {
     path?: string;
@@ -25,6 +26,8 @@ export interface MediaItem {
     size?: number;
     type?: string;
     mime?: string
+    mediaUrl?: string
+    fileType?: string
 }
 
 interface MediaPickerRBSheetProps {
@@ -41,7 +44,7 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
         const [message, setMesssage] = useState<string>("");
 
         const mainImageType = checkTypeAll(mainImage?.path);
-
+        // console.log("mainImageType", mainImageType)
         const handleMediaSelect = (index: number) => {
             setMainImage(selectedImages[index]);
             setSelectedImageIndex(index);
@@ -73,6 +76,29 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                                         paused={false}
                                         resizeMode="contain"
                                     />
+                                </View>
+                            ) : mainImageType === 'pdf' ? (
+                                <View style={styles.mainVideoContainer}>
+                                    <Pdf
+                                        source={{ uri: mainImage?.mediaUrl }}
+                                        onLoadComplete={(numberOfPages, filePath) => {
+                                            console.log(`Number of pages: ${numberOfPages}`)
+                                        }}
+                                        onPageChanged={(page, numberOfPages) => {
+                                            console.log(`Current page: ${page}`)
+                                        }}
+                                        onError={error => {
+                                            console.error("Error pdf", error)
+                                        }}
+                                        singlePage
+                                        style={{ flex: 1 }}
+                                        fitPolicy={0}
+                                    />
+                                </View>
+                            ) : mainImageType === 'file' ? (
+                                <View style={[globalStyles.cardContainer, styles.docContainer]}>
+                                    <VectorIcons name={iconLibName.Ionicons} iconName="document-text" size={50} color={colors.grayOverlay} />
+                                    <AppText style={{ marginTop: hp(1), maxWidth: wp(60), textAlign: "center" }} variant={Variant.bodyMedium} color={colors.textGray}>{mainImage?.fileName}</AppText>
                                 </View>
                             ) : (
                                 <Image
@@ -117,6 +143,18 @@ const MediaPickerRBSheet = forwardRef<any, MediaPickerRBSheetProps>(
                                                         color={colors.white}
                                                     />
                                                 </View>
+                                            </View>
+                                        ) : type === 'file' ? (
+                                            <View style={[
+                                                styles.videoThumbnailContainer,
+                                                {
+                                                    borderWidth: 1,
+                                                    borderColor: selectedImageIndex === index
+                                                        ? colors.borderGray
+                                                        : 'transparent',
+                                                }
+                                            ]}>
+                                                <VectorIcons name={iconLibName.Ionicons} iconName="document-text" size={wp(8)} color={colors.grayBlur} />
                                             </View>
                                         ) : (
                                             <Image
@@ -187,7 +225,17 @@ const styles = StyleSheet.create({
         height: hp(48),
         marginTop: hp(3),
         borderRadius: hp(1),
-        backgroundColor: colors.black,
+        // backgroundColor: colors.black,
+        overflow: "hidden"
+    },
+    docContainer: {
+        width: wp(92),
+        height: hp(48),
+        marginTop: hp(3),
+        borderRadius: hp(1),
+        // backgroundColor: colors.white,
+        alignItems: "center",
+        justifyContent: "center",
         overflow: "hidden"
     },
     mainVideo: {
@@ -210,7 +258,11 @@ const styles = StyleSheet.create({
         marginLeft: wp(2),
         borderRadius: hp(1),
         overflow: 'hidden',
-        backgroundColor: colors.black,
+        backgroundColor: colors.grayBg,
+        borderWidth: 1,
+        borderColor: colors.borderGray,
+        alignItems: "center",
+        justifyContent: "center"
     },
     videoThumbnail: {
         height: '100%',

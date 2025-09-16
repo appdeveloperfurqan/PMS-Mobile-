@@ -55,7 +55,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
   }, [sound]);
   console.log("item", item?.attachments)
   useEffect(() => {
-    if (item?.attachments?.length > 0) {
+    if (item?.attachments!.length > 0) {
       const soundObject = new Sound(item?.attachments?.[0]?.url, undefined, (error) => {
         if (!error) {
           setSound(soundObject);
@@ -97,7 +97,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
 
   return (
     <View style={isSent ? styles.send : styles.receive}>
-      {!isSent && <Image source={item?.sender?.proitemPic ? { uri: item?.sender?.proitemPic } : images.proitemPlaceholder} style={globalStyles.senderImage} />}
+      {!isSent && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
       <View style={{ width: "100%" }}>
         {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
         <View
@@ -147,7 +147,6 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
           <MessageFooter item={item} isSender={!isSent} />
         </View>
       </View>
-
     </View>
   );
 };

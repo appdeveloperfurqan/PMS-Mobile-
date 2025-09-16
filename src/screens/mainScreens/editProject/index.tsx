@@ -40,8 +40,8 @@ interface AssignedTeamMember {
 
 interface DocumentItem {
   _id?: string | number;
-  fileName: string;
-  fileType: string;
+  filename: string;
+  mime: string;
   mediaUrl: string;
   fileSiz?: string;
   size: number;
@@ -215,8 +215,8 @@ const EditProject: React.FC = () => {
         localDocs.map(async (doc) => {
           const { uploadUrl, fileUrl, fileKey }: any = await generatePresignedPutUrl(
             {
-              fileName: doc.fileName,
-              fileType: doc.fileType,
+              fileName: doc.filename,
+              fileType: doc.mime,
               fileSize: doc.size,
             },
             token
@@ -224,7 +224,7 @@ const EditProject: React.FC = () => {
           await uploadFileToS3WithPut(uploadUrl, doc.mediaUrl);
 
           return {
-            name: doc.fileName,
+            name: doc.filename,
             url: fileUrl,
             type: doc.fileType,
             uploadedAt: new Date(),
@@ -235,9 +235,9 @@ const EditProject: React.FC = () => {
 
       const documents = [
         ...existingDocs.map((doc) => ({
-          name: doc.fileName,
+          name: doc.filename,
           url: doc.mediaUrl,
-          type: doc.fileType,
+          type: doc.mime,
           uploadedAt: doc.uploadedAt || new Date(),
           fileKey: doc.fileKey || null,
         })),

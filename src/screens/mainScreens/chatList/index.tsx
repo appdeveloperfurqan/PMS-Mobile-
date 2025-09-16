@@ -46,7 +46,6 @@ const ChatList: React.FC = () => {
         limit: 10
     }, { refetchOnMountOrArgChange: true })
 
-    console.log("data:::chatws", data?.data)
     const handleDelete = (chat_id: string) => {
         setChatData(prevChatData => prevChatData.filter(item => item.chatId !== chat_id));
     };

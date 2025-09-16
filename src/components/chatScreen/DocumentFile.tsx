@@ -29,9 +29,8 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
 }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
-    console.log("sadfasfadsfdsfa", item)
-    const pdfFile = isPDF(item?.content);
-
+    const pdfFile = isPDF(item?.attachments?.[0]?.name);
+    const url = item?.attachments?.[0]?.url
     const openPDFInBrowser = (pdfUrl: string) => {
         Linking.canOpenURL(pdfUrl)
             .then((supported) => {
@@ -60,7 +59,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                         }}
                     >
                         <Pdf
-                            source={{ uri: item?.content }}
+                            source={{ uri: url }}
                             onError={(error) => {
                                 console.error(error);
                             }}
@@ -157,7 +156,7 @@ const styles = StyleSheet.create({
     card: {
         width: wp(60),
         height: hp(20),
-        borderRadius: hp(1.2),
+        borderRadius: hp(1.5),
         overflow: 'hidden',
     },
     secondCard: {

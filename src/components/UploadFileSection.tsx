@@ -8,7 +8,7 @@ import globalStyles from "@/styles/globalStyles";
 import { selectDocument, truncateText } from "@/utilities/helperFunctions";
 
 interface UploadedFile {
-    fileName: string;
+    filename: string;
     fileSize: string;
 
 }
@@ -54,7 +54,7 @@ const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error, 
                         <FileICon height={wp(8)} width={wp(8)} />
                         <View>
                             <AppText variant={Variant.body}>
-                                {truncateText(file.fileName, 25)}
+                                {truncateText(file.filename, 25)}
                             </AppText>
                             <AppText color={colors.textGray} variant={Variant.caption}>
                                 {file.fileSize}

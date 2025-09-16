@@ -11,7 +11,7 @@ import moment from 'moment';
 
 
 interface ImagesListItemProps {
-    imagesData: Attachment[];
+    imagesData?: Attachment[];
     item: ChatItem;
     longPressed?: () => void;
     disableBlur?: boolean;
