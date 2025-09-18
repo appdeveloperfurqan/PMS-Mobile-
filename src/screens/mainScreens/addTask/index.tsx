@@ -1,25 +1,16 @@
 import React from "react";
 import { View } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { colors } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
-import {
-  AppButton,
-  FormField,
-  Scrollable,
-} from "@/core";
+import { AppButton, FormField, Scrollable } from "@/core";
 import { styles } from "./styles";
-import {
-  useForm,
-  SubmitHandler,
-  useFieldArray,
-} from "react-hook-form";
-
+import { useForm, SubmitHandler } from "react-hook-form";
+import { taskValidation } from "@/utilities/validationSchemas";
 interface FormValues {
+  title: string;
   project: string;
-  chatName: string;
   description: string;
   priority: string;
   assignee: string;
@@ -42,14 +33,7 @@ const AddTask: React.FC = () => {
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      project: "",
-      chatName: "",
-      description: "",
-      priority: "",
-      assignee: "",
-      estimatedHours: "",
-      dueDate: "",
-      subtasks: [],
+      subtasks: [{ name: "" }],
     },
   });
 
@@ -61,18 +45,18 @@ const AddTask: React.FC = () => {
     <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Add Task" />
+
         <Scrollable hasInput>
           <View style={styles.form}>
-            {/* Chat & Project */}
             <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
               <FormField
                 type="textInput"
                 control={control}
-                name="chatName"
-                label="Chat name"
-                placeholder="Chat name"
-                rules={{ required: "Chat name is required" }}
-                error={errors.chatName?.message}
+                name="title"
+                label="Title"
+                placeholder="Task title"
+                rules={taskValidation.title}
+                error={errors?.title?.message}
                 style={{ width: "49%" }}
               />
               <FormField
@@ -80,14 +64,13 @@ const AddTask: React.FC = () => {
                 control={control}
                 name="project"
                 label="Project"
-                placeholder="Project"
-                rules={{ required: "Project is required" }}
+                placeholder="Select Project"
+                rules={taskValidation.project}
                 error={errors.project?.message}
                 wrapperStyle={{ width: "49%" }}
               />
             </View>
 
-            {/* Description */}
             <FormField
               type="textInput"
               control={control}
@@ -95,17 +78,10 @@ const AddTask: React.FC = () => {
               label="Description"
               placeholder="Description"
               multiline
-              rules={{
-                required: "Description is required",
-                minLength: {
-                  value: 5,
-                  message: "Description must be at least 5 characters",
-                },
-              }}
+              rules={taskValidation.description}
               error={errors.description?.message}
             />
 
-            {/* Priority & Assignee */}
             <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
               <FormField
                 type="dropdown"
@@ -113,7 +89,7 @@ const AddTask: React.FC = () => {
                 name="priority"
                 label="Priority"
                 placeholder="Priority"
-                rules={{ required: "Priority is required" }}
+                rules={taskValidation.priority}
                 error={errors.priority?.message}
                 wrapperStyle={{ width: "49%" }}
               />
@@ -123,13 +99,12 @@ const AddTask: React.FC = () => {
                 name="assignee"
                 label="Assignee"
                 placeholder="Assignee"
-                rules={{ required: "Assignee is required" }}
+                rules={taskValidation.assignee}
                 error={errors.assignee?.message}
                 wrapperStyle={{ width: "49%" }}
               />
             </View>
 
-            {/* Estimated hours & Due date */}
             <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
               <FormField
                 type="textInput"
@@ -137,7 +112,7 @@ const AddTask: React.FC = () => {
                 name="estimatedHours"
                 label="Estimated Hours"
                 placeholder="Estimated hours"
-                rules={{ required: "Estimated hours are required" }}
+                rules={taskValidation.estimatedHours}
                 error={errors.estimatedHours?.message}
                 style={{ width: "49%" }}
               />
@@ -147,7 +122,7 @@ const AddTask: React.FC = () => {
                 name="dueDate"
                 label="Due Date"
                 placeholder="Select date"
-                rules={{ required: "Due date is required" }}
+                rules={taskValidation.dueDate}
                 error={errors.dueDate?.message}
                 wrapperStyle={{ width: "49%" }}
               />
@@ -159,11 +134,11 @@ const AddTask: React.FC = () => {
               type="fieldArray"
               label="Subtasks"
               placeholder="Subtask name"
-              rules={{ required: "Subtask name is required" }}
+              rules={taskValidation.subtask}
+              error={errors.subtasks?.[0]?.name?.message}
             />
           </View>
 
-          {/* Footer */}
           <View style={styles.footer}>
             <AppButton
               onPress={handleSubmit(onSubmit)}
@@ -177,4 +152,4 @@ const AddTask: React.FC = () => {
   );
 };
 
-export default AddTask;
+export default AddTask
