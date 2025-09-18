@@ -10,18 +10,23 @@ import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
 import moment from 'moment';
 import MessageFooter from './MessageFooter';
+import ChatReplyItem from './ChatReplyItem';
 export interface Attachment {
     name?: string;
     type?: string;
     size?: number;
     url?: string;
 }
-
+export interface ReplyTo {
+    content: string;
+    messageId: ChatItem;
+    senderName: string;
+};
 export interface ChatItem {
-    id: string | number | undefined;
+    _id: string | number | undefined;
     text?: string;
     seenBy?: string[];
-    reply?: boolean;
+    replyTo?: ReplyTo;
     audio?: boolean;
     contentType?: string;
     content?: string;
@@ -33,18 +38,19 @@ export interface ChatItem {
     }
     createdAt?: string | number;
     chatType?: string;
-    sending: boolean
-    lastMessage: { createdAt?: string | undefined }
+    sending?: boolean
+    lastMessage?: { createdAt?: string | undefined }
     unreadCount?: {
         number: number
         length: number
     }
-    members: [{
+    members?: [{
         _id: string
         name: string
     }]
     pinned?: boolean
     name?: string
+    senderName?: string
 }
 
 export interface ModalPosition {
@@ -102,14 +108,17 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     };
 
     const renderReplyHeader = () =>
-        item?.reply && (
+        item?.replyTo && (
             <View style={styles.paidReplyHeader}>
-                <AppText color={colors.primary} style={styles.username}>
-                    @lopezlopez
-                </AppText>
-                <AppText style={styles.messageText}>
-                    Nullam euismod mauris sit amet vehicula dictum!! 😎
-                </AppText>
+                <View style={styles.replyHeaderLeft}>
+
+                    <AppText color={colors.primary} variant={Variant.captionMedium}>
+                        {item?.replyTo?.senderName}
+                    </AppText>
+                    <AppText variant={Variant.smallCaption}>
+                        {item?.replyTo?.content}
+                    </AppText>
+                </View>
             </View>
         );
 
@@ -121,16 +130,18 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                     style={[
                         styles.messageContainer,
                         isSender ? styles.sentMessage : styles.receivedMessage,
+
                     ]}
                 >
                     {isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
                     <View>
                         {isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
-                        {renderReplyHeader()}
+                        <ChatReplyItem item={item} />
                         <View
 
                             style={[styles.messageBubble, {
-                                backgroundColor: !isSender ? colors.primary : colors.whiteF2
+                                backgroundColor: !isSender ? colors.primary : colors.whiteF2,
+                                borderTopLeftRadius: item?.replyTo?.senderName ? 0 : 10, borderTopRightRadius: item?.replyTo?.senderName ? 0 : 10
                             }]}
                         >
                             <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
@@ -173,15 +184,24 @@ const styles = StyleSheet.create({
         minWidth: wp(30),
     },
     messageBubble: {
-        padding: wp(3),
+        padding: wp(2),
         borderRadius: 12,
-        minWidth: wp(30),
+        minWidth: wp(40),
     },
     paidReplyHeader: {
-        backgroundColor: '#16252C4D',
+        backgroundColor: colors.offwhite2,
         borderTopRightRadius: 10,
         borderTopLeftRadius: 10,
-        padding: wp(3),
+        padding: wp(1.5),
+        minWidth: wp(40),
+    },
+    replyHeaderLeft: {
+        backgroundColor: colors.grayOverlay2,
+        padding: wp(.5),
+        borderRadius: 6,
+        paddingHorizontal: wp(1.5),
+        borderLeftWidth: 1.5,
+        borderLeftColor: colors.blue
     },
     username: {
         fontSize: getFontSize(16),

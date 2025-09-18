@@ -146,7 +146,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         });
         socketService.onChatReadConfirmed((data) => {
             console.log('️ 👀 Message read:', data);
-            
+
         });
 
         handleMarkChatAsRead();
@@ -202,7 +202,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         const messageOptions = {
             messageType: mediaType,
             contentType: mediaType,
-            // replyTo: undefined,
+            replyTo: swipedMessage?._id ? swipedMessage._id : undefined,
             attachments
         };
         setFilesToUpload(false);
@@ -221,9 +221,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         }
         setSwipedMessageId(messageId);
         setSwipedMessage(message);
-    };
-    const handleMarkAsRead = (messageId: string) => {
-        socketService.markMessageAsRead(messageId);
+
     };
 
     const renderLeftActions = () => (
@@ -279,6 +277,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                             onPressAddIcon={() => mediaSheetRef.current?.open()}
                             chatId={chatData?._id}
                             setLocalMessages={setLocalMessages}
+                            replyTo={swipedMessage}
+                            closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
+                            handleSendCameraImage={handleSendMessage}
                         />
                     </View>
                 </View>
@@ -298,6 +299,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                             onClose={() => mediaSheetRef.current?.close()}
                             setLocalMessages={setLocalMessages}
                             chatId={chatData?._id}
+                            closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
                         />}
                 />
                 <RbSheetComponet

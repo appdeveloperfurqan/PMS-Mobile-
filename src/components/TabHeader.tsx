@@ -51,9 +51,9 @@ const TabHeader: React.FC<Props> = ({
       {/* Left Section */}
       <View style={globalStyles.flexRowGap}>
         {home && (
-          <Pressable onPress={() => navigation.navigate(screenNames.PROFILE)}>
+          <Pressable>
             <Image
-              source={image ? { uri: image } : images.profilePlaceholder}
+              source={images.AppLogo}
               style={styles.profileImage}
             />
           </Pressable>
@@ -70,7 +70,7 @@ const TabHeader: React.FC<Props> = ({
           </Pressable>
         )}
         <Pressable disabled={!home} onPress={() => navigation.navigate(screenNames.PROFILE)}>
-          <AppText color={colors.black} variant={Variant.regularFontSemiBold}>
+          <AppText style={{marginTop: home ? hp(0.5) : 0}} color={home ? colors.primary : colors.black} variant={home ? Variant.title : Variant.regularFontSemiBold}>
             {title}
           </AppText>
         </Pressable>
@@ -114,9 +114,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileImage: {
-    height: 40,
-    width: 40,
-    borderRadius: 20,
+    height: wp(11),
+    width: wp(11),
+    borderRadius: wp(10),
   },
   rightIcons: {
     gap: wp(2),

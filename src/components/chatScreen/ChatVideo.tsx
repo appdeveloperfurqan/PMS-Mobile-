@@ -77,7 +77,7 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                         <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
                     )}
 
-                    <View style={{ padding: hp(1) }}>
+                    <View style={{ padding: hp(0.5), paddingHorizontal: hp(1) }}>
 
                         <MessageFooter item={item} isSender={!isSent} />
                     </View>
@@ -100,7 +100,7 @@ export default ChatVideo;
 
 const styles = StyleSheet.create({
     gradientContainer: {
-        minHeight: hp(31),
+        minHeight: hp(29.5),
         width: hp(30),
         borderRadius: hp(1.4),
         overflow: 'hidden',

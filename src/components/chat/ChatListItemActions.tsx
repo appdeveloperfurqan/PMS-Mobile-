@@ -41,7 +41,7 @@ const styles = StyleSheet.create<{
 }>({
   container: {
     flexDirection: "row",
-    height: hp(7),
+    height: hp(12.2),
     justifyContent: "flex-end",
     backgroundColor: colors.gray,
     borderRadius: 11,
