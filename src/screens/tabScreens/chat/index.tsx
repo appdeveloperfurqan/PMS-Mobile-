@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native"
-import React from "react"
+import React, { useCallback } from "react"
 import TabsView, { TabItem } from "@/components/TabsView"
 import AppWrapper from "@/core/AppWrapper"
 import ChatList from "@/screens/mainScreens/chatList"
@@ -8,12 +8,21 @@ import { Pressable, RbSheetComponet } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { colors, hp, wp } from "@/theme"
 import CreateChatSheet from "@/components/bottomSheets/CreateChatSheet"
-import { useNavigation } from "@react-navigation/native"
+import { useFocusEffect, useNavigation } from "@react-navigation/native"
 import { screenNames } from "@/navigation/screenNames"
+import { useDispatch, useSelector } from "react-redux"
+import { clearUsers } from "@/store/selectUsers"
 
 const Chat: React.FC = () => {
   const navigation = useNavigation()
   const createChatRef = React.useRef<any>(null)
+  const userInfo = useSelector((state: any) => state.auth.userInfo)
+  const dispatch = useDispatch()
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(clearUsers())
+    }, [])
+  )
   const tabs: TabItem[] = [
     {
       key: "Unread",
@@ -41,6 +50,7 @@ const Chat: React.FC = () => {
       <View style={{ backgroundColor: colors.grayBg, flex: 1 }}>
 
         <AppHeader title="Chat" leftIcon={
+          userInfo.role === 'admin' &&
           <Pressable onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} >
             <VectorIcons
               name={iconLibName.MaterialIcons}

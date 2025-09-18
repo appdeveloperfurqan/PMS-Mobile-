@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
     KeyboardAvoidingView,
     View,
@@ -9,7 +9,7 @@ import {
     Keyboard,
 } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import ChatHeader from '@/components/chatScreen/ChatHeader';
 import { AppText, RbSheetComponet } from '@/core';
 import ReplyCard from '@/components/chatScreen/ReplyCard';
@@ -30,6 +30,7 @@ import socketService from '@/services/socket.service';
 import { useSocket } from '@/providers/socket-context';
 import { current } from '@reduxjs/toolkit';
 import { showToast, toastTypes } from '@/utilities/toastConfig';
+import { clearUsers } from '@/store/selectUsers';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -87,7 +88,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
     useEffect(() => {
         if (data?.data?.messages) {
-            setLocalMessages(data.data.messages);
+            setLocalMessages(data.data.messages)
         }
     }, [data]);
 
@@ -143,7 +144,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             console.log('🗑️ Message deleted:', data);
             setMessages(prev => prev.filter(msg => msg._id !== data.messageId));
         });
+        socketService.onChatReadConfirmed((data) => {
+            console.log('️ 👀 Message read:', data);
+            
+        });
 
+        handleMarkChatAsRead();
 
         socketService.onUserTyping((data) => {
             console.log('⌨️ User typing:', data);
@@ -184,7 +190,13 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             socketService.removeAllListeners();
         };
     }, [isConnected]);
-
+    const handleMarkChatAsRead = () => {
+        let data = {
+            chatId: chatData?._id,
+            userId: userInfo?.id
+        }
+        socketService.markChatAsRead(data);
+    }
     const handleSendMessage = async (attachments: any, content: any, mediaType: any) => {
         setFilesToUpload(true);
         const messageOptions = {
@@ -209,6 +221,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         }
         setSwipedMessageId(messageId);
         setSwipedMessage(message);
+    };
+    const handleMarkAsRead = (messageId: string) => {
+        socketService.markMessageAsRead(messageId);
     };
 
     const renderLeftActions = () => (

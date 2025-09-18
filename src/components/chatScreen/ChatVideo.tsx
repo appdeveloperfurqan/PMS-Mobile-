@@ -10,6 +10,9 @@ import { ChatItem } from './RenderChatItem';
 import CustomeLoader from '@/core/CustomeLoader';
 import { useSelector } from 'react-redux';
 import MessageFooter from './MessageFooter';
+import { Variant } from '@/core/AppText';
+import globalStyles from '@/styles/globalStyles';
+import images from '@/assets/images';
 
 interface ChatVideoProps {
     item: ChatItem
@@ -23,59 +26,72 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
     const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef(null);
     return (
-        <View
-            style={[styles.gradientContainer, {
-                backgroundColor: isSent ? colors.primary : colors.whiteF2
-            }]}
-        >
-            <Pressable
-                disabled={disableBlur}
-                onLongPress={longPressed}
-                onPress={() => pnfSheetRef.current?.open()}
-            >
-                <View style={styles.videoContainer}>
-                    <Video
-                        style={styles.video}
-                        source={{ uri: item?.attachments?.[0]?.url ?? "" }}
-                        // useNativeControls
-                        paused
-                        muted
-                    // renderLoader={<CustomeLoader />}
-                    />
-                </View>
-            </Pressable>
-
-            <Pressable
-                onLongPress={longPressed}
-                disabled={disableBlur}
-                onPress={() => pnfSheetRef.current?.open()}
-                style={styles.playIconContainer}
-            >
-                <VectorIcons
-                    name={iconLibName.Ionicons}
-                    color={colors.white}
-                    iconName="play"
-                    size={30}
+        <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
+            {!isSent &&
+                <Image
+                    source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                    style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
                 />
-            </Pressable>
+            }
+            <View>
 
-            {item?.text && (
-                <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
-            )}
+                {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
+                <View
+                    style={[styles.gradientContainer, {
+                        backgroundColor: isSent ? colors.primary : colors.whiteF2
+                    }]}
+                >
+                    <Pressable
+                        disabled={disableBlur}
+                        onLongPress={longPressed}
+                        onPress={() => pnfSheetRef.current?.open()}
+                    >
+                        <View style={styles.videoContainer}>
+                            <Video
+                                style={styles.video}
+                                source={{ uri: item?.attachments?.[0]?.url ?? "" }}
+                                // useNativeControls
+                                paused
+                                muted
+                                // renderLoader={<CustomeLoader />}
+                                resizeMode='cover'
+                            />
+                        </View>
+                    </Pressable>
 
-            <View style={{ padding: hp(1) }}>
+                    <Pressable
+                        onLongPress={longPressed}
+                        disabled={disableBlur}
+                        onPress={() => pnfSheetRef.current?.open()}
+                        style={styles.playIconContainer}
+                    >
+                        <VectorIcons
+                            name={iconLibName.Ionicons}
+                            color={colors.white}
+                            iconName="play"
+                            size={30}
+                        />
+                    </Pressable>
 
-                <MessageFooter item={item} isSender={!isSent} />
+                    {item?.text && (
+                        <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
+                    )}
+
+                    <View style={{ padding: hp(1) }}>
+
+                        <MessageFooter item={item} isSender={!isSent} />
+                    </View>
+                    <RbSheetComponet
+                        ref={pnfSheetRef}
+                        height={hp(84)}
+                        bgColor={colors.whiteF2}
+                        children={
+                            <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
+                        }
+                    />
+
+                </View>
             </View>
-            <RbSheetComponet
-                ref={pnfSheetRef}
-                height={hp(84)}
-                bgColor={colors.whiteF2}
-                children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
-                }
-            />
-
         </View>
     );
 };

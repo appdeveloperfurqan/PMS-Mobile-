@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
         marginTop: hp(2),
     },
     descriptionText: {
-        marginTop: hp(2),
+        marginVertical: hp(1),
         textAlign: "center",
     },
     buttonRow: {

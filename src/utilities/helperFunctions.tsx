@@ -18,6 +18,7 @@ import { BASE_URL } from "./var";
 import axios from "axios";
 import { size } from "lodash";
 import { pick, types } from "@react-native-documents/picker";
+import ReactNativeBlobUtil from "react-native-blob-util";
 
 export const isIOS: boolean = Platform.OS === "ios";
 export const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
@@ -180,6 +181,42 @@ export const uploadFileToS3WithPut = async (
   console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
   try {
     const fileStat = await RNFS.stat(filePath);
+    const file = await RNFS.readFile(fileStat.path, "base64");
+    const buffer = Buffer.from(file, "base64");
+
+    const response = await fetch(presignedUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": buffer.length.toString(),
+      },
+      body: buffer,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Upload failed:", errorText);
+      throw new Error(`Upload failed. Status: ${response.status}`);
+    }
+  } catch (err) {
+    console.error("uploadFileToS3WithPut error:", err);
+    throw err;
+  }
+};
+export const uploadFileToS3WithPut2 = async (
+  presignedUrl: string,
+  filePath?: string
+): Promise<void> => {
+  console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
+  let actualPath = filePath;
+  try {
+    if (!isIOS && filePath.startsWith("content://")) {
+      const stat = await ReactNativeBlobUtil.fs.stat(filePath);
+      actualPath = stat.path;
+      console.log("Converted path:", actualPath);
+    }
+
+    const fileStat = await RNFS.stat(actualPath);
     const file = await RNFS.readFile(fileStat.path, "base64");
     const buffer = Buffer.from(file, "base64");
 

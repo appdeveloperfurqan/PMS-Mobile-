@@ -126,10 +126,10 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
 
         const audioFile = {
             fileName: filename,
-            fileType: 'audio/webm',
+            fileType: 'audio/mpeg',
             fileSize: size,
         }
-        // console.log("imageData", audioFile, audioSize)
+        console.log("imageData", audioFile, audioSize)
         // return
         setLocalMessages((prevMessages: any) => {
             const newMessage = {

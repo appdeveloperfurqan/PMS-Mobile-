@@ -11,7 +11,7 @@ import { colors, hp, wp } from "@/theme";
 import { AnalyticsIcon, ContractIcon, LogoutIcon, OutDoor, Reports, SettingsIcon, Tasks, TeamIcon } from "@/assets/svg";
 import AppWrapper from "@/core/AppWrapper";
 import { screenNames } from "./screenNames";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { logout } from "@/store/authSlice";
 import LogoutModal from "@/components/LogoutModal";
 
@@ -42,9 +42,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     const { navigation, state } = props;
     const dispatch = useDispatch()
     const [loading, setLoading] = useState(false);
-    const userInfo = ''
-    const role = ''
-
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
     const [activeItem, setActiveItem] = useState("Home");
     const activeScreen = state?.routes[state.index]?.name;
     const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -78,18 +76,22 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     );
 
     return (
-        <AppWrapper>
+        <View>
             <View style={styles.drawerContainer}>
                 {/* Header Section */}
                 <Pressable
-                    onPress={() => { navigation.navigate("Profile"); }}
+                    onPress={() => {
+                        navigation.navigate(screenNames.Tab_NAVIGATION, {
+                            screen: screenNames.PROFILE
+                        });
+                    }}
                     style={styles.header}
                 >
                     <View style={styles.headerContent}>
                         <Image
                             source={
-                                userInfo?.profilePicture
-                                    ? { uri: userInfo?.profilePicture }
+                                userInfo?.avatar
+                                    ? { uri: userInfo?.avatar }
                                     : images.profilePlaceholder
                             }
                             style={styles.userImage}
@@ -108,11 +110,11 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
 
                 {/* Menu Section */}
                 <View style={styles.menu}>
-                    <CustomDrawerItem
+                    {(userInfo?.role === "admin" || userInfo?.role === "hr") && <CustomDrawerItem
                         label="Team"
                         icon={<TeamIcon />}
                         onPress={() => navigation.navigate(screenNames.TEAM)}
-                    />
+                    />}
 
                     <CustomDrawerItem
                         library={iconLibName.AntDesign}
@@ -147,7 +149,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         iconName="user-o"
                         label="Contracts"
                         icon={<ContractIcon />}
-                        onPress={() => {}}
+                        onPress={() => { }}
                     />
                     <CustomDrawerItem
                         library={iconLibName.Feather}
@@ -197,7 +199,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                 onPress={() => handleLogout()}
 
             />
-        </AppWrapper>
+        </View>
     );
 };
 

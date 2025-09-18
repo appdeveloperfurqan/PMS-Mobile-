@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
-import { useNavigation, NavigationProp } from '@react-navigation/native';
+import { useNavigation, NavigationProp, useRoute } from '@react-navigation/native';
 import AppWrapper from '@/core/AppWrapper';
 import { RootStackParamList } from '@/navigation/types';
 import { styles } from './styles';
@@ -10,16 +10,36 @@ import TabHeader from '@/components/TabHeader';
 import UploadImage from '@/components/UploadImage';
 import globalStyles from '@/styles/globalStyles';
 import { Variant } from '@/core/AppText';
-import { DelIcon, EditBlack, ImageIcon, UsersWhite } from '@/assets/svg';
+import { DelIcon, EditBlack, ImageIcon, LogoutIcon, UsersWhite } from '@/assets/svg';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { colors, wp } from '@/theme';
 import images from '@/assets/images';
 import LogoutModal from '@/components/LogoutModal';
+import ChatMembers, { MemberProps } from '@/components/chat/ChatMembers';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUsersBulk } from '@/store/selectUsers';
 
 const ChatDetails: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+    const { item } = useRoute<any>().params;
     const [image, setImage] = useState();
     const [showDelModal, setShowDelModal] = useState(false);
+    const [showRemoveModal, setShowRemoveModal] = useState(false);
+    const [selectedMember, setSelectedMember] = useState()
+    const dispatch = useDispatch();
+    const userInfo = useSelector((state: any) => state.auth.userInfo);
+    useEffect(() => {
+        if (item?.members) {
+            const updateUsers = item.members
+                .map((teamMember: any) => {
+                    return {
+                        ...teamMember,
+                        _id: teamMember.userId,
+                    };
+                })
+            dispatch(selectUsersBulk(updateUsers ?? []));
+        }
+    }, [item?.members]);
     return (
         <AppWrapper>
             <Scrollable containerStyle={styles.container}>
@@ -33,7 +53,7 @@ const ChatDetails: React.FC = () => {
                 <View style={styles.centerAlign}>
                     <UploadImage value={image} onChange={setImage} />
                     <View style={globalStyles.flexRowGap}>
-                        <AppText variant={Variant.regularFontMedium}>Chat Name</AppText>
+                        <AppText variant={Variant.regularFontMedium}>{item.name}</AppText>
                         <Pressable>
                             <EditBlack height={styles.iconSize.height} width={styles.iconSize.width} />
                         </Pressable>
@@ -81,52 +101,23 @@ const ChatDetails: React.FC = () => {
                             ))}
                     </View>
                 </View>
-
                 {/* Members Section */}
-                <View style={globalStyles.cardContainer}>
-                    <AppText color={colors.textGray} variant={Variant.smallCaption}>
-                        4 members
-                    </AppText>
-
-                    <View style={globalStyles.flexRowGap}>
-                        <Pressable style={styles.addMemberButton}>
-                            <UsersWhite height={wp(6)} width={wp(6)} />
-                        </Pressable>
-                        <AppText color={colors.black} variant={Variant.body}>
-                            Add members
-                        </AppText>
-                    </View>
-
-                    {Array(4)
-                        .fill(0)
-                        .map((_, index) => (
-                            <View key={index} style={styles.memberRow}>
-                                <View style={globalStyles.flexRowGap}>
-                                    <Image source={images.profilePlaceholder} style={styles.memberImage} />
-                                    <View>
-                                        <AppText variant={Variant.bodyMedium}>John Doe</AppText>
-                                        <AppText color={colors.textGray} variant={Variant.caption}>
-                                            John Doe
-                                        </AppText>
-                                    </View>
-                                </View>
-                                <VectorIcons
-                                    name={iconLibName.Ionicons}
-                                    iconName="remove-circle-outline"
-                                    size={styles.removeIcon.size}
-                                    color={styles.removeIcon.color}
-                                />
-                            </View>
-                        ))}
-                </View>
-
+                <ChatMembers
+                    membersCount={4}
+                    members={item?.members}
+                    onAddMember={() => console.log('Add member')}
+                    onRemoveMember={(member: MemberProps) => {
+                        setSelectedMember(member)
+                        setShowRemoveModal(true)
+                    }}
+                />
                 {/* Delete Chat */}
-                <Pressable onPress={() => setShowDelModal(true)} style={styles.deleteChatRow}>
+                {userInfo?.role === 'admin' && <Pressable onPress={() => setShowDelModal(true)} style={styles.deleteChatRow}>
                     <DelIcon height={styles.deleteIcon.height} width={styles.deleteIcon.width} />
                     <AppText color={colors.red} variant={Variant.body}>
                         Delete Chat
                     </AppText>
-                </Pressable>
+                </Pressable>}
             </Scrollable>
             <LogoutModal
                 label='Delete Chat'
@@ -134,6 +125,13 @@ const ChatDetails: React.FC = () => {
                 isVisible={showDelModal}
                 onClose={() => setShowDelModal(false)} buttonText='Delete'
                 Icon={<DelIcon height={wp(7)} width={wp(7)} />}
+            />
+            <LogoutModal
+                label='Remove Member'
+                description={`Are you sure you want to remove${'\n'} ${selectedMember?.userName} from this chat?`}
+                isVisible={showRemoveModal}
+                onClose={() => setShowRemoveModal(false)} buttonText='Remove'
+                Icon={<LogoutIcon height={wp(7)} width={wp(7)} />}
             />
 
         </AppWrapper>

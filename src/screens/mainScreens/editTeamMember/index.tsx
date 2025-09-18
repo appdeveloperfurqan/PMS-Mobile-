@@ -31,11 +31,11 @@ import {
   useGetAllManagersQuery,
   useUpdateUserMutation,
 } from "@/services/apis/userSlice";
-import { generatePresignedPutUrl } from "@/utilities/helperFunctions";
+import { generatePresignedPutUrl, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { screenNames } from "@/navigation/screenNames";
 
-// ✅ Utility functions
+// ✅ API → Form data
 const transformApiDataToForm = (item: any, managersData: any[]) => {
   if (!item) return undefined;
 
@@ -71,34 +71,59 @@ const transformApiDataToForm = (item: any, managersData: any[]) => {
   };
 };
 
-const transformFormToApiData = async (data: any, token: string, id: string) => {
-  console.log("data::::::::1212", data)
-  const imageData = data?.avatar
-    ? {
-      fileName: data.avatar.filename,
-      fileType: data.avatar.mime,
-      fileSize: data.avatar.size,
-    }
-    : null;
+// ✅ Form data → API payload (only dirty fields)
+const transformFormToApiData = async (
+  data: Partial<TeamFormValues>,
+  token: string,
+  id: string
+) => {
+  const payload: any = { userId: id };
 
-  let uploadUrl = data?.avatar?.path;
-  if (!data?.avatar?.path && imageData) {
-    const presigned = await generatePresignedPutUrl(imageData, token);
-    await uploadFileToS3WithPut(uploadUrl, img?.path)
-    uploadUrl = presigned?.uploadUrl;
+  // Handle avatar if changed
+  if (data?.avatar) {
+    const imageData = data.avatar?.filename
+      ? {
+        fileName: data.avatar.filename,
+        fileType: data.avatar.mime,
+        fileSize: data.avatar.size,
+      }
+      : null;
+    const { uploadUrl, fileUrl } = await generatePresignedPutUrl(imageData, token);
+    await uploadFileToS3WithPut(uploadUrl, data.avatar.path);
+    payload.avatar = fileUrl;
   }
 
-  return {
-    ...data,
-    userId: id,
-    avatar: uploadUrl,
-    techStack: data?.techStack?.map((item: any) => item?.name),
-    role: data?.role?.value,
-    reportManager: data?.reportManager?._id,
-    experienceLevel: data?.experienceLevel?.value,
-    department: data?.department?.value,
-    joinDate: moment(data?.joinDate).format("YYYY-MM-DD"),
-  };
+  // Handle techStack
+  if (data?.techStack) {
+    payload.techStack = data.techStack.map((item: any) => item?.name);
+  }
+
+  // Handle mapped fields
+  if (data?.role) payload.role = data.role.value;
+  if (data?.reportManager) payload.reportManager = data.reportManager._id;
+  if (data?.experienceLevel)
+    payload.experienceLevel = data.experienceLevel.value;
+  if (data?.department) payload.department = data.department.value;
+  if (data?.joinDate)
+    payload.joinDate = moment(data.joinDate).format("YYYY-MM-DD");
+
+  // Primitive fields
+  [
+    "name",
+    "email",
+    "phone",
+    "bio",
+    "position",
+    "experience",
+    "status",
+    "isActive",
+  ].forEach((field) => {
+    if (data[field as keyof TeamFormValues] !== undefined) {
+      payload[field] = data[field as keyof TeamFormValues];
+    }
+  });
+
+  return payload;
 };
 
 type RootStackParamList = {
@@ -119,7 +144,7 @@ export interface TeamFormValues {
   experienceLevel: any;
   experience: string;
   reportManager: any;
-  techStack: string[];
+  techStack: { _id: number; name: string; value: string }[];
   status: string;
   isActive: boolean;
 }
@@ -128,12 +153,11 @@ const EditTeamMember: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { params } = useRoute<any>();
   const item = params?.item;
-
+  const [isLoading, setIsLoading] = useState(false);
   const [customSkill, setCustomSkill] = useState("");
-
+  const [calcualtedLength, setCalcualtedLength] = useState(hp(22));
   const { data: managersResponse } = useGetAllManagersQuery();
-  const [updateUser, { isLoading: createUserLoading }] =
-    useUpdateUserMutation();
+  const [updateUser, { isLoading: updateUserLoading }] = useUpdateUserMutation();
   const managersData =
     managersResponse?.data?.map((item: any) => ({
       _id: item?.id,
@@ -141,7 +165,6 @@ const EditTeamMember: React.FC = () => {
       value: item?.name,
     })) ?? [];
 
-  const [calcualtedLength, setCalcualtedLength] = useState(hp(22));
   const token = useSelector((state: any) => state.auth.token);
 
   const {
@@ -150,21 +173,13 @@ const EditTeamMember: React.FC = () => {
     setValue,
     watch,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, dirtyFields },
   } = useForm<TeamFormValues>({
     defaultValues: transformApiDataToForm(item, managersData),
   });
 
-
   useEffect(() => {
     if (item && managersData?.length) {
-      const managersData =
-        managersResponse?.data?.map((item: any) => ({
-          _id: item?.id,
-          name: item?.name,
-          value: item?.name,
-        })) ?? [];
-
       reset(transformApiDataToForm(item, managersData));
       setCalcualtedLength(managersData?.length * hp(2) + hp(20));
     }
@@ -172,8 +187,7 @@ const EditTeamMember: React.FC = () => {
 
   const techStack = watch("techStack");
 
-
-
+  // ✅ Add custom skill
   const handleAddSkill = () => {
     if (
       customSkill.trim() &&
@@ -184,38 +198,47 @@ const EditTeamMember: React.FC = () => {
         name: customSkill.trim(),
         value: customSkill.trim(),
       };
-      setValue("techStack", [...techStack, newSkill]);
+      setValue("techStack", [...techStack, newSkill], { shouldDirty: true });
       setCustomSkill("");
     }
   };
 
+  // ✅ Remove skill
   const handleRemoveSkill = (skillToRemove: any) => {
     setValue(
       "techStack",
-      techStack.filter((skill) => skill.value !== skillToRemove.value)
+      techStack.filter((skill) => skill.value !== skillToRemove.value),
+      { shouldDirty: true }
     );
   };
 
+  // ✅ Submit
   const onSubmit: SubmitHandler<TeamFormValues> = async (data) => {
     try {
       if (!isDirty) {
         showToast("No changes detected", "Info", toastTypes.info);
         return;
       }
+      setIsLoading(true);
+      // Pick only dirty fields
+      const changedData: Partial<TeamFormValues> = {};
+      Object.keys(dirtyFields).forEach((key) => {
+        (changedData as any)[key] = (data as any)[key];
+      });
 
-      const dataToSend = await transformFormToApiData(data, token, item?.id);
-      console.log("res::::1", dataToSend)
+      const dataToSend = await transformFormToApiData(changedData, token, item?.id);
+      console.log("Final payload::::", dataToSend);
 
       const res = await updateUser(dataToSend);
-      console.log("res::::", res)
+      setIsLoading(false);
       if (res?.data?.success) {
         showToast(res?.data?.message, "Success", toastTypes.success);
         navigation.navigate(screenNames.DRAWER_NAVIGATION, {
-          screen: screenNames.TEAM, // 👈 target inside drawer
+          screen: screenNames.TEAM,
         });
       }
     } catch (error) {
-      console.log("Error in adding team member", error);
+      console.log("Error in updating team member", error);
     }
   };
 
@@ -427,8 +450,8 @@ const EditTeamMember: React.FC = () => {
               onPress={handleSubmit(onSubmit)}
               text="Save Changes"
               style={styles.button}
-              isLoading={createUserLoading}
-              disabled={createUserLoading}
+              isLoading={isLoading}
+              disabled={isLoading}
             />
           </View>
         </Scrollable>

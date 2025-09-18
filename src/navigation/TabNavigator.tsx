@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { screenNames } from './screenNames';
 import * as ui from '../screens';
-import { getIconTabBarIcon } from '@/utilities/helperFunctions';
+import { getIconTabBarIcon, isIOS } from '@/utilities/helperFunctions';
 import { colors, hp, shadows, wp } from '@/theme';
 
 type TabNavigatorParamList = {
@@ -35,7 +35,7 @@ const TabNavigator: React.FC = () => (
         tabBarIcon: ({ focused, size }) =>
           getIconTabBarIcon(route.name, focused, size = wp(8)),
         lazy: true,
-        unmountOnBlur: true, 
+        unmountOnBlur: true,
         tabBarHideOnKeyboard: true,
       })}
     >
@@ -51,15 +51,15 @@ const styles = StyleSheet.create({
   tabBarStyle: {
     backgroundColor: colors.white,
     justifyContent: 'center',
-    height: hp(11),
+    height: isIOS ? hp(11) : hp(9),
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderWidth: 1,
     borderBottomWidth: 0,
     borderColor: '#EBEEF2',
-    overflow: 'hidden', 
+    overflow: 'hidden',
     paddingTop: hp(2),
-    
+
   },
 });
 

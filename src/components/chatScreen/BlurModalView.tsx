@@ -8,7 +8,6 @@ import {
     View,
 } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
-import { isIOS } from '@/utilities/helperFunctions';
 import globalStyles from '@/styles/globalStyles';
 import { colors, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
@@ -77,7 +76,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                     blurRadius={10}
                     blurAmount={10}
                     blurType={'dark'}
-                    overlayColor={colors.blue}
+                    overlayColor={colors.grayOverlay}
                 />
 
                 <View

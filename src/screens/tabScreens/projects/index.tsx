@@ -17,7 +17,7 @@ import { screenNames } from "@/navigation/screenNames";
 import { useAllProjectsQuery, useGetProjectsStatsQuery } from "@/services/apis/projectsSlice";
 import { prioritiesData, projectStatus } from "@/utilities/dummyData";
 import CustomeLoader from "@/core/CustomeLoader";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { clearUsers, selectUsersBulk } from "@/store/selectUsers";
 
 type RootStackParamList = {
@@ -36,6 +36,7 @@ const Projects: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const filterSheetRef = useRef<any>(null);
   const dispatch = useDispatch();
+  const userInfo = useSelector((state: any) => state.auth.userInfo);
   const filterData = [
     { key: "status", label: "Status", data: projectStatus },
     { key: "priority", label: "Priority", data: prioritiesData },
@@ -127,7 +128,7 @@ const Projects: React.FC = () => {
         }
 
 
-        <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />
+        {userInfo?.role === 'admin' || userInfo?.role === 'pm' && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />}
       </View>
 
 

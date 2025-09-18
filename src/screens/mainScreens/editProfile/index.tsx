@@ -35,7 +35,7 @@ const EditProfile: React.FC = () => {
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      profileImage: userInfo?.profilePicture ? { path: userInfo?.profilePicture } : null,
+      profileImage: userInfo?.avatar ? { path: userInfo?.avatar } : null,
       fullName: userInfo?.name,
       email: userInfo?.email,
       phoneNumber: userInfo?.phone,
@@ -43,7 +43,7 @@ const EditProfile: React.FC = () => {
       bio: userInfo?.bio,
     },
   });
-
+  console.log("userInfo?.avatar ", userInfo?.avatar)
   const onSubmit: SubmitHandler<FormValues> = (data) => {
     console.log("Profile Updated:", data);
     // navigation.navigate("ProjectDetailScreen", { id: "123" });
@@ -100,7 +100,7 @@ const EditProfile: React.FC = () => {
               placeholder="Enter phone"
               rules={{
                 required: "Phone number is required",
-               
+
               }}
               error={errors.phoneNumber?.message}
             />
