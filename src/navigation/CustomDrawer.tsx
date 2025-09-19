@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 0.8,
         borderBottomColor: colors.borderGray2,
         paddingHorizontal: wp(4),
-        paddingTop: hp(2),
+        paddingTop: isIOS ? hp(6) : hp(2),
     },
     headerContent: {
         flexDirection: "row",

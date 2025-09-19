@@ -22,12 +22,15 @@ type RootStackParamList = {
 interface AddMembersSectionProps {
     title?: string;
     buttonLabel?: string;
+    chatType?: any;
 }
 
 const AddMembersSection: React.FC<AddMembersSectionProps> = ({
     title = "Add Members",
     buttonLabel = "Select Members",
+    chatType,
 }) => {
+    console.log("filters:::::::::", chatType)
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const dispatch = useDispatch();
     const selectedUsers = useSelector((state: any) => state.selectUsers.users);
@@ -43,7 +46,7 @@ const AddMembersSection: React.FC<AddMembersSectionProps> = ({
 
 
             <Pressable
-                onPress={() => navigation.navigate(screenNames.ADD_MEMBER)}
+                onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatType })}
                 style={[globalStyles.inputWrapper, { justifyContent: "flex-start", gap: wp(1) }]}
             >
                 <TeamGray height={wp(4.5)} width={wp(4.5)} />

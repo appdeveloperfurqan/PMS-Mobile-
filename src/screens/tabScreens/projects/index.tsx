@@ -67,7 +67,7 @@ const Projects: React.FC = () => {
     });
     filterSheetRef.current?.close();
   };
-
+  console.log("userInfo:::::", userInfo?.role)
   return (
     <AppWrapper >
       <View style={globalStyles.container}>
@@ -128,7 +128,7 @@ const Projects: React.FC = () => {
         }
 
 
-        {userInfo?.role === 'admin' || userInfo?.role === 'pm' && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />}
+        {(userInfo?.role === 'admin' || userInfo?.role === 'pm') && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />}
       </View>
 
 

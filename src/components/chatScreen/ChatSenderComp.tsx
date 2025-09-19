@@ -389,6 +389,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         alignItems: "center",
         // height: hp(4.8),
+        minHeight: hp(4.8),
         borderColor: colors.borderGray2,
         borderRadius: 30,
         backgroundColor: colors.grayBg

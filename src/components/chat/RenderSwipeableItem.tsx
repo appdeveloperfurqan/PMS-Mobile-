@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   actionContainer: {
     flex: 1,
     justifyContent: 'center',
-    borderRadius: 11,
+    borderRadius: 15,
   } as ViewStyle,
   iconContainer: {
     paddingHorizontal: wp(4.4),

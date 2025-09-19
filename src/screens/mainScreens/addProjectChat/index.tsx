@@ -5,7 +5,7 @@ import { colors, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
-import { AppButton, AppText, FormField, Pressable, Scrollable } from "@/core";
+import { AppButton, FormField, Scrollable } from "@/core";
 import { styles } from "./styles";
 import { useForm, SubmitHandler } from "react-hook-form";
 import AddMembersSection from "@/components/addMember/AddMembersSection";
@@ -32,23 +32,27 @@ const AddProjectChat: React.FC = () => {
     control,
     handleSubmit,
     formState: { errors },
+    watch,
   } = useForm<CreateChatData>({
     defaultValues: {
       project: "",
-      chatType: "inhouse",
+      chatType: "custom",
       name: "",
       description: "",
     },
   });
 
-  const { data: projects, isLoading } = useAllProjectsQuery(
-    { page: 1, limit: 10, },
+  const selectedProject = watch("project");
+  const selectedChatType = watch("chatType");
+  const { data: projects } = useAllProjectsQuery(
+    { page: 1, limit: 10 },
     { refetchOnMountOrArgChange: true }
   );
+
   useEffect(() => {
-    setProjectsData(projects?.data)
-  }, [projects])
-  console.log("asadasds", userinfo)
+    setProjectsData(projects?.data);
+  }, [projects]);
+
   const onSubmit: SubmitHandler<CreateChatData> = async (data) => {
     console.log("Form Submitted:", data);
     const initialMembers = selectedUsers.map((user: any) => ({
@@ -61,30 +65,32 @@ const AddProjectChat: React.FC = () => {
       userinfo?.role === "admin" ||
       userinfo?.role === "pm" ||
       userinfo?.role === "hr";
+
     initialMembers.push({
       userId: userinfo?.id,
       isAdmin: Boolean(isCurrentAdmin),
       isOwner: true,
       isSpeaker: false,
     });
+
     const chatData = {
       name: data.name,
       project: data.project?._id,
       chatType: data.chatType?.value,
       description: data.description,
       members: initialMembers,
-      isGroupChat: initialMembers.length > 1
-    }
+      isGroupChat: initialMembers.length > 1,
+    };
+
     const result = await createChat(chatData).unwrap();
-    console.log("result cerate achat::::::::", result)
     if (result?.success) {
-      showToast(result?.message, 'Success', toastTypes.success)
-      navigation.goBack()
+      showToast(result?.message, "Success", toastTypes.success);
+      navigation.goBack();
     }
   };
 
   return (
-    <AppWrapper >
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Create New Chat" />
         <Scrollable hasInput>
@@ -99,17 +105,22 @@ const AddProjectChat: React.FC = () => {
               error={errors.project?.message}
               dropDownData={projectsData}
             />
-            <FormField
-              type="dropdown"
-              control={control}
-              name="chatType"
-              label="Chat Type"
-              placeholder="Chat Type"
-              rules={{ required: "Chat type is required" }}
-              dropDownData={chatTypeData}
-              error={errors.chatType?.message}
-              height={hp(28)}
-            />
+
+            {/* 👇 Only show if project is selected */}
+            {selectedProject ? (
+              <FormField
+                type="dropdown"
+                control={control}
+                name="chatType"
+                label="Chat Type"
+                placeholder="Chat Type"
+                rules={{ required: "Chat type is required" }}
+                dropDownData={chatTypeData}
+                error={errors.chatType?.message}
+                height={hp(28)}
+              />
+            ) : null}
+
             <FormField
               type="textInput"
               control={control}
@@ -117,8 +128,9 @@ const AddProjectChat: React.FC = () => {
               label="Chat name"
               placeholder="Chat name"
               rules={{ required: "Chat name is required" }}
-              error={errors.chatName?.message}
+              error={errors.name?.message}
             />
+
             <FormField
               type="textInput"
               control={control}
@@ -135,7 +147,8 @@ const AddProjectChat: React.FC = () => {
               }}
               error={errors.description?.message}
             />
-            <AddMembersSection />
+
+            <AddMembersSection chatType={selectedChatType?.value} />
           </View>
 
           {/* Footer Button */}
@@ -154,4 +167,3 @@ const AddProjectChat: React.FC = () => {
 };
 
 export default AddProjectChat;
-
