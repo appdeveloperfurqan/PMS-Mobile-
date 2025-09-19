@@ -34,6 +34,17 @@ export interface ChatItem {
     createdAt?: string | number;
     chatType?: string;
     sending: boolean
+    lastMessage: { createdAt?: string | undefined }
+    unreadCount?: {
+        number: number
+        length: number
+    }
+    members: [{
+        _id: string
+        name: string
+    }]
+    pinned?: boolean
+    name?: string
 }
 
 export interface ModalPosition {
@@ -130,7 +141,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
 
                 </View>
             )}
-            {(!isSender && item?.sending) && <Text style={{ marginTop: -hp(0.5),marginBottom: hp(1), textAlign: "right", fontStyle: 'italic', color: colors.textGray }}>
+            {(!isSender && item?.sending) && <Text style={{ marginTop: -hp(0.5), marginBottom: hp(1), textAlign: "right", fontStyle: 'italic', color: colors.textGray }}>
                 Sending...
             </Text>}
 

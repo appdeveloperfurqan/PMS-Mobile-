@@ -184,7 +184,4 @@ export const taskValidation: Record<string, RegisterOptions> = {
   dueDate: {
     required: "Due date is required",
   },
-  subtask: {
-    required: "Subtask name is required",
-  },
 };

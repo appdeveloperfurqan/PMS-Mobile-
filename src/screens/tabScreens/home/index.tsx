@@ -12,7 +12,7 @@ const FILTERS = ["Frontend", "Backend", "Planning", "Design"];
 const Projects = () => {
   const navigation = useNavigation<any>();
   const userInfo = useSelector((state: any) => state.auth.userInfo);
-
+console.log("userInfo:::::", userInfo)
 
   return (
     <AppWrapper >
@@ -22,7 +22,7 @@ const Projects = () => {
           title={userInfo?.name}
           home
           onNotificationPress={() => console.log("Notification Pressed")}
-          image={userInfo?.image}
+          image={userInfo?.avatar}
         />
 
       </View>

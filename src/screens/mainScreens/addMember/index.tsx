@@ -42,7 +42,7 @@ const AddMember: React.FC = () => {
   const [totalPages, setTotalPages] = useState(1);
   const selectedUsers = useSelector((state: any) => state.selectUsers.users);
   const [selected, setSelected] = useState<Member[]>([]);
-
+  
   const FILTER_FIELDS = [
     { key: "role", label: "Role", data: rolesData },
     { key: "department", label: "Department", data: departmentsData },
@@ -53,7 +53,7 @@ const AddMember: React.FC = () => {
     { refetchOnMountOrArgChange: true }
   );
 
-console.log("members:::::::::", data?.data)
+  console.log("members:::::::::", data?.data)
   // Handle filters
   const handleApplyFilters = (newFilters: any) => {
     setFilters({
@@ -69,7 +69,9 @@ console.log("members:::::::::", data?.data)
   useEffect(() => {
     if (data?.data) {
       setTotalPages(data.pagination?.totalPages || 1);
-      setMembers((prev) => (page === 1 ? data.data : [...prev, ...data.data]));
+      const updatedMembers = data.data.filter((member) => member.role != 'pm' && member.role != 'client' );
+      console.log("updatedMembers", updatedMembers)
+      setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
     }
   }, [data]);
 
@@ -85,7 +87,7 @@ console.log("members:::::::::", data?.data)
   const toggleSelect = useCallback(
     (item: Member) => {
       if (selected.some((m) => m._id === item._id)) {
-        console.log("selected::::::", selected)
+        
         setSelected((prev) => prev.filter((m) => m._id !== item._id));
       } else {
         setSelected((prev) => [...prev, item]);

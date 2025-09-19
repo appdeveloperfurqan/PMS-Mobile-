@@ -90,7 +90,7 @@ class SocketService {
       replyTo: options.replyTo,
       attachments: options.attachments,
     };
-    console.log("messageData tp send :::", messageData)
+    // console.log("messageData tp send :::", messageData)
     this.socket.emit("send-message", messageData);
   }
 
@@ -108,6 +108,9 @@ class SocketService {
 
   markMessageAsRead(messageId: string) {
     this.socket?.emit("mark-message-read", { messageId });
+  }
+  markChatAsRead(data: { chatId: string; userId: any }) {
+    this.socket?.emit("mark-chat-read", data);
   }
 
   startTyping(chatId: string) {

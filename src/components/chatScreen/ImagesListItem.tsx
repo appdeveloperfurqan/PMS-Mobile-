@@ -1,13 +1,16 @@
 import { View, Image, StyleSheet, Pressable } from 'react-native';
 import React, { useRef } from 'react';
 import MediaPreviewSheet from './MediaPreviewSheet';
-import { RbSheetComponet } from '@/core';
+import { AppText, RbSheetComponet } from '@/core';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { colors, hp, wp } from '@/theme';
 import { useSelector } from 'react-redux';
 import { Attachment, ChatItem } from './RenderChatItem';
 import MessageFooter from './MessageFooter';
 import moment from 'moment';
+import globalStyles from '@/styles/globalStyles';
+import images from '@/assets/images';
+import { Variant } from '@/core/AppText';
 
 
 interface ImagesListItemProps {
@@ -26,7 +29,6 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef<any>(null);
-    console.log("imagesData::::", imagesData, item)
     // Define styles for images based on index and total length
     const getStyleForImage = (index: number, length: number) => {
         if (length === 1) return { width: wp(70), height: wp(60) };
@@ -39,66 +41,75 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
     };
 
     return (
-        <View>
-            <View
-                style={[
-                    styles.mainContainer,
-                    {
-                        minHeight: imagesData?.length === 2 ? hp(19.5) : hp(32.5),
-                        backgroundColor: isSent ? colors.primary : colors.whiteF2
-                    },
-                ]}
-            >
-                <Pressable
-                    onPress={() => pnfSheetRef.current?.open()}
-                    onLongPress={longPressed}
-                    style={styles.container}
-                    disabled={disableBlur}
+        <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
+            {!isSent &&
+                    <Image
+                        source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                        style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
+                    />
+            }
+            <View>
+                {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
+                <View
+                    style={[
+                        styles.mainContainer,
+                        {
+                            minHeight: imagesData?.length === 2 ? hp(19.5) : hp(32.5),
+                            backgroundColor: isSent ? colors.primary : colors.whiteF2
+                        },
+                    ]}
                 >
-                    {imagesData?.slice(0, 7).map((imgItem, index) => (
-                        <View key={index} style={[styles.imageWrapper, getStyleForImage(index, imagesData.length)]}>
-                            {index === 6 && imagesData?.length > 7 ? (
-                                <View>
+                    <Pressable
+                        onPress={() => pnfSheetRef.current?.open()}
+                        onLongPress={longPressed}
+                        style={styles.container}
+                        disabled={disableBlur}
+                    >
+                        {imagesData?.slice(0, 7).map((imgItem, index) => (
+                            <View key={index} style={[styles.imageWrapper, getStyleForImage(index, imagesData.length)]}>
+                                {index === 6 && imagesData?.length > 7 ? (
+                                    <View>
+                                        <Image
+                                            source={{ uri: imgItem?.url }}
+                                            style={[getStyleForImage(index, imagesData?.length), styles.imagePlaceholder]}
+                                        />
+                                        <View style={styles.overlay}>
+                                            <VectorIcons
+                                                name={iconLibName.Ionicons}
+                                                iconName="add-circle-outline"
+                                                size={30}
+                                                color={colors.white}
+                                            />
+                                        </View>
+                                    </View>
+                                ) : (
                                     <Image
                                         source={{ uri: imgItem?.url }}
-                                        style={[getStyleForImage(index, imagesData?.length), styles.imagePlaceholder]}
+                                        style={getStyleForImage(index, imagesData?.length)}
                                     />
-                                    <View style={styles.overlay}>
-                                        <VectorIcons
-                                            name={iconLibName.Ionicons}
-                                            iconName="add-circle-outline"
-                                            size={30}
-                                            color={colors.white}
-                                        />
-                                    </View>
-                                </View>
-                            ) : (
-                                <Image
-                                    source={{ uri: imgItem?.url }}
-                                    style={getStyleForImage(index, imagesData?.length)}
-                                />
-                            )}
-                        </View>
-                    ))}
-                </Pressable>
+                                )}
+                            </View>
+                        ))}
+                    </Pressable>
 
-                {/* {item?.text && (
+                    {/* {item?.text && (
                     <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
                 )} */}
 
-                <View style={{ padding: hp(1) }}>
+                    <View style={{ padding: hp(1) }}>
 
-                    <MessageFooter item={item} isSender={!isSent} />
+                        <MessageFooter item={item} isSender={!isSent} />
+                    </View>
                 </View>
+                <RbSheetComponet
+                    ref={pnfSheetRef}
+                    height={hp(77)}
+                    bgColor={colors.whiteF2}
+                    children={
+                        <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
+                    }
+                />
             </View>
-            <RbSheetComponet
-                ref={pnfSheetRef}
-                height={hp(77)}
-                bgColor={colors.whiteF2}
-                children={
-                    <MediaPreviewSheet sheetRef={pnfSheetRef} file={item} />
-                }
-            />
 
         </View>
     );

@@ -5,7 +5,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { AppText, RbSheetComponet } from "@/core";
 import MediaPickerRBSheet, { MediaItem } from "./MediaPickerRBSheet";
 import globalStyles from "@/styles/globalStyles";
-import { checkTypeAll, generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { checkTypeAll, generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
 import { CameraIcon } from "@/assets/svg";
 import { useSelector } from "react-redux";
 
@@ -91,7 +91,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                         }
                         console.log('imageData', imageData)
                         const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
-                        await uploadFileToS3WithPut(uploadUrl, img?.path)
+                        await uploadFileToS3WithPut2(uploadUrl, img?.path)
                         return {
                             name: img?.filename,
                             url: fileUrl,

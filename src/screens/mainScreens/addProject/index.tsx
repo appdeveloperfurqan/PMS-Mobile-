@@ -23,7 +23,7 @@ import {
   useGetAllManagersQuery,
 } from "@/services/apis/userSlice";
 import { useCreateProjectMutation } from "@/services/apis/projectsSlice";
-import { generatePresignedPutUrl, uploadFileToS3WithPut } from "@/utilities/helperFunctions";
+import { generatePresignedPutUrl, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import moment from "moment";
 
@@ -94,6 +94,7 @@ const AddProject: React.FC = () => {
     control,
     handleSubmit,
     formState: { errors },
+    getValues
   } = useForm<FormValues>({
     defaultValues: {
       name: "",
@@ -140,7 +141,7 @@ const AddProject: React.FC = () => {
             console.log('docData:::::::::', item)
             const { uploadUrl, fileUrl, fileKey } = await generatePresignedPutUrl(docData, token);
             console.log('fileUrl:::::::::', fileUrl, uploadUrl)
-            await uploadFileToS3WithPut(uploadUrl, item?.mediaUrl);
+            await uploadFileToS3WithPut2(uploadUrl, item?.mediaUrl);
             return {
               name: item?.filename,
               url: fileUrl,
@@ -280,7 +281,6 @@ const AddProject: React.FC = () => {
             <FormField type="toggle" control={control} name="rndProject" label="R&D Project" />
             <FormField type="toggle" control={control} name="aiModule" label="AI Module Attached" />
 
-
             <FormField
               type="datePicker"
               control={control}
@@ -295,7 +295,19 @@ const AddProject: React.FC = () => {
               control={control}
               name="endDate"
               label="End Date*"
-              rules={{ required: "End Date is required" }}
+              rules={{
+                required: "End Date is required",
+                validate: (value) => {
+                  const startDate = getValues("startDate"); // 👈 correctly fetch start date
+                  if (!startDate) {
+                    return "Please select Start Date first";
+                  }
+                  if (new Date(value) < new Date(startDate)) {
+                    return "End Date cannot be earlier than Start Date";
+                  }
+                  return true;
+                },
+              }}
               error={errors.endDate?.message}
             />
 

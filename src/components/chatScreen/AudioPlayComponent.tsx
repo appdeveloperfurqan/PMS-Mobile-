@@ -53,7 +53,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
       if (sound) sound.release();
     };
   }, [sound]);
-  console.log("item", item?.attachments)
+  
   useEffect(() => {
     if (item?.attachments!.length > 0) {
       const soundObject = new Sound(item?.attachments?.[0]?.url, undefined, (error) => {

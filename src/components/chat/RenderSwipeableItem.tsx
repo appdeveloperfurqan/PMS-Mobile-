@@ -46,7 +46,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
     };
 
     const rightActions = (progress: any, dragX: any) => {
-      handleSwipeThreshold(dragX, () => onDelete(item.chat_id));
+      handleSwipeThreshold(dragX, () => onDelete(item.id));
 
       return (
         <LinearGradient
@@ -63,7 +63,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
     };
 
     const leftActions = (progress: any, dragX: any) => {
-      handleSwipeThreshold(dragX, () => onDelete(item.chat_id));
+      handleSwipeThreshold(dragX, () => onDelete(item.id));
 
       return (
         <LinearGradient
@@ -87,7 +87,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
             closeSwipeable();
           } else if (direction === 'left') {
             closeSwipeable();
-            onPinToggle(item.chatId);
+            onPinToggle(item.id);
           }
         }}
         renderLeftActions={leftActions}
@@ -102,6 +102,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
               <AppText variant={Variant.bodySemiBold}>{item?.name}</AppText>
               <View style={globalStyles.flexRowGap}>
                 <TagCard
+                style={{  marginRight: wp(0),borderRadius: wp(2.5) }}
                   label={chatType}
                   bgColor={chatType === 'Team' ? colors.lightBlue : colors.lightOrange}
                   textColor={chatType === 'Team' ? colors.blue : colors.orange}
@@ -158,6 +159,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderGray2,
     borderRadius: wp(4),
     padding: hp(1),
+    backgroundColor: colors.grayBg,
   },
   image: {
     width: hp(6.8),

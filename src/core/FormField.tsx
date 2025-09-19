@@ -195,7 +195,7 @@ const FormField = <T extends FieldValues>({
               />
             );
           case "dropdown":
-            console.log("dropDownData", dropDownData);
+            // console.log("dropDownData", dropDownData);
             return (
               <DropDownField
                 value={value}
@@ -213,7 +213,7 @@ const FormField = <T extends FieldValues>({
               <DatePickerField
                 value={value}
                 onChange={onChange}
-                error={error?.message}
+                error={error}
                 label={label}
                 isDirty={isDirty}
                 {...restProps}

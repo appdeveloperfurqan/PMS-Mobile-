@@ -599,13 +599,15 @@ export const mockProjects = [
   }
 ];
 export const projectStatus = [
-  { _id: 1, name: 'All Statuses', value: undefined },
-  { _id: 2, name: 'Active', value: 'active' },
-  { _id: 3, name: 'Completed', value: 'completed' },
-  { _id: 4, name: 'On Hold', value: 'on-hold' },
-  { _id: 5, name: 'Cancelled', value: 'cancelled' },
-  { _id: 6, name: 'Planning', value: 'planning' },
-  { _id: 7, name: 'In Progress', value: 'in-progress' },
+  { _id: 1, name: "Planning", value: "planning" },
+  { _id: 2, name: "Figma Design", value: "figma" },
+  { _id: 3, name: "Frontend Development", value: "frontend" },
+  { _id: 4, name: "Backend Development", value: "backend" },
+  { _id: 5, name: "Testing", value: "testing" },
+  { _id: 6, name: "Blocked", value: "blocked" },
+  { _id: 7, name: "On Hold", value: "on-hold" },
+  { _id: 8, name: "Stopped", value: "stopped" },
+  { _id: 9, name: "Completed", value: "completed" },
 ]
 export const chatTypeData = [
   { _id: 1, name: 'Team Chat (Inhouse)', value: 'inhouse' },
@@ -619,6 +621,26 @@ export const prioritiesData = [
   { _id: 4, name: 'High', value: 'high' },
   { _id: 5, name: 'Critical', value: 'critical' },
 ]
+
+export const taskPriorities = [
+  { _id: 2, name: 'Low', value: 'low' },
+  { _id: 3, name: 'Medium', value: 'medium' },
+  { _id: 4, name: 'High', value: 'high' },
+  { _id: 5, name: 'Critical', value: 'critical' },
+]
+
+export const projectCategories = [
+  { _id: 1, name: "Development", value: "development" },
+  { _id: 2, name: "Testing", value: "testing" },
+  { _id: 3, name: "Design", value: "design" },
+  { _id: 4, name: "Documentation", value: "documentation" },
+  { _id: 5, name: "Review", value: "review" },
+  { _id: 6, name: "Deployment", value: "deployment" },
+  { _id: 7, name: "Maintenance", value: "maintenance" },
+  { _id: 8, name: "Research", value: "research" },
+  { _id: 9, name: "Other", value: "other" },
+];
+
 export const rolesData = [
   { _id: 1, name: 'All Roles', value: undefined },
   { _id: 2, name: 'Project Manager', value: "pm" },

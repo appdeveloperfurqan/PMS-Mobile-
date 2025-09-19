@@ -18,6 +18,8 @@ import { BASE_URL } from "./var";
 import axios from "axios";
 import { size } from "lodash";
 import { pick, types } from "@react-native-documents/picker";
+import ReactNativeBlobUtil from "react-native-blob-util";
+import { SubtaskInput, SubtaskOutput } from "@/navigation/types";
 
 export const isIOS: boolean = Platform.OS === "ios";
 export const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
@@ -90,6 +92,11 @@ export const truncateText = (text: string, maxLength: number): string => {
 export const formatedDate = (isoDateString: string): string => {
   if (!isoDateString) return "";
   return moment(isoDateString).format("DD/MM/YYYY");
+};
+
+export const formateApiDate = (isoDateString: string): string => {
+  if (!isoDateString) return "";
+  return moment(isoDateString).format("YYYY-MM-DD");
 };
 
 // Media functions
@@ -202,6 +209,42 @@ export const uploadFileToS3WithPut = async (
     throw err;
   }
 };
+export const uploadFileToS3WithPut2 = async (
+  presignedUrl: string,
+  filePath?: string
+): Promise<void> => {
+  console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
+  let actualPath = filePath;
+  try {
+    if (!isIOS && filePath.startsWith("content://")) {
+      const stat = await ReactNativeBlobUtil.fs.stat(filePath);
+      actualPath = stat.path;
+      console.log("Converted path:", actualPath);
+    }
+
+    const fileStat = await RNFS.stat(actualPath);
+    const file = await RNFS.readFile(fileStat.path, "base64");
+    const buffer = Buffer.from(file, "base64");
+
+    const response = await fetch(presignedUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": buffer.length.toString(),
+      },
+      body: buffer,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Upload failed:", errorText);
+      throw new Error(`Upload failed. Status: ${response.status}`);
+    }
+  } catch (err) {
+    console.error("uploadFileToS3WithPut error:", err);
+    throw err;
+  }
+};
 export const generatePresignedPutUrl = async (body: any, token: string) => {
 
   try {
@@ -231,6 +274,22 @@ export const generatePresignedPutUrl = async (body: any, token: string) => {
     console.log("error::::::226", error)
   }
 };
+
+export function convertSubtasksArrayNameToTitle(
+  subtasks: SubtaskInput[]
+): SubtaskOutput[] {
+  return subtasks.map(subtask => {
+    if ('title' in subtask) {
+      return subtask as SubtaskOutput;
+    }
+    const { name, ...rest } = subtask;
+    return {
+      title: name ?? "",
+      ...rest
+    };
+  });
+}
+
 export const uploadSingleFileToS3WithPut = async (
   presignedUrl: string,
   filePath: string

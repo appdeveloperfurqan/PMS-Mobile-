@@ -7,6 +7,7 @@ export const styles = StyleSheet.create({
         backgroundColor: colors.grayBg,
         flexGrow: 1,
         paddingHorizontal: wp(4),
+        paddingBottom: hp(4),
     },
     centerAlign: {
         alignItems: 'center',
@@ -50,28 +51,6 @@ export const styles = StyleSheet.create({
         width: hp(7),
         backgroundColor: colors.grayOverlay2,
         borderRadius: hp(0.5),
-    },
-    addMemberButton: {
-        height: hp(4.5),
-        width: hp(4.5),
-        backgroundColor: colors.primary,
-        borderRadius: hp(5),
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    memberRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: hp(1),
-    },
-    memberImage: {
-        height: hp(4.5),
-        width: hp(4.5),
-        borderRadius: hp(5),
-    },
-    removeIcon: {
-        size: wp(6),
-        color: colors.red,
     },
     deleteChatRow: {
         flexDirection: 'row',

@@ -38,7 +38,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
 
             <Pressable
                 style={styles.item}
-                onPress={() => navigation.navigate(screenNames.CHAT_DETAILS)}
+                onPress={() => navigation.navigate(screenNames.CHAT_DETAILS, { item: data })}
             >
                 <View style={styles.chatContent}>
                     <View style={[styles.detail, { marginLeft: 10 }]}>

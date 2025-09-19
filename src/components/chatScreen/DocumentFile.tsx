@@ -9,6 +9,9 @@ import { colors, getFontSize, hp, wp } from '@/theme';
 import { Variant } from '@/core/AppText';
 import { ChatItem } from './RenderChatItem';
 import { useSelector } from 'react-redux';
+import globalStyles from '@/styles/globalStyles';
+import { Image } from 'react-native';
+import MessageFooter from './MessageFooter';
 
 interface DocumentFileProps {
     item: ChatItem
@@ -44,109 +47,117 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
     };
 
     return (
-        <Pressable
-            onPress={() => openPDFInBrowser(item?.content)}
-            onLongPress={longPressed}
-            disabled={disableBlur}
-        >
-            {pdfFile ? (
-                <View style={styles.card}>
-                    <View
-                        style={{
-                            width: '100%',
-                            borderRadius: 5,
-                            height: hp(9),
-                        }}
-                    >
-                        <Pdf
-                            source={{ uri: url }}
-                            onError={(error) => {
-                                console.error(error);
-                            }}
-                            singlePage
-                            style={{ flex: 1 }}
-                            fitPolicy={0}
-                        />
-                    </View>
+        <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
+            {!isSent &&
+                <Image
+                    source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                    style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
+                />
+            }
+            <View>
+                {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
 
-                    <LinearGradient
-                        colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.whiteF2]}
-                        style={styles.gradient}
-                    >
-                        <View style={[styles.txtContainer, { borderBottomColor: isSent ? colors.blue : colors.borderGray2 }]}>
+                <Pressable
+                    onPress={() => openPDFInBrowser('')}
+                    onLongPress={longPressed}
+                    disabled={disableBlur}
+                >
+                    {pdfFile ? (
+                        <View style={styles.card}>
                             <View
                                 style={{
-                                    alignItems: 'center',
-                                    flexDirection: 'row',
-                                    flex: 1,
+                                    width: '100%',
+                                    borderRadius: 5,
+                                    height: hp(9),
                                 }}
                             >
-                                <VectorIcons
-                                    name={iconLibName.MaterialCommunityIcons}
-                                    iconName="file-document-outline"
-                                    size={30}
-                                    color={isSent ? colors.white : colors.black}
+                                <Pdf
+                                    source={{ uri: url }}
+                                    onError={(error) => {
+                                        console.error("Error loading PDF:", error);
+                                    }}
+                                    singlePage
+                                    style={{ flex: 1 }}
+                                    fitPolicy={0}
+                                    trustAllCerts={false}
                                 />
-                                <View style={{ marginLeft: wp(1.5) }}>
-                                    <AppText
-                                        style={{ fontSize: getFontSize(14) }}
-                                        color={isSent ? colors.white : colors.black}
-                                    >
-                                        PDF File
-                                    </AppText>
-                                </View>
                             </View>
-                        </View>
 
-                        <View style={styles.bottomRight}>
-                            <AppText color={isSent ? colors.white : colors.gray} variant={Variant.smallCaption}>
-                                22:23
-                            </AppText>
-                            {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
-                        </View>
-                    </LinearGradient>
-                </View>
-            ) : (
-                <View style={styles.secondCard}>
-                    <LinearGradient
-                        colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.offwhite1]}
-                        style={styles.gradient}
-                    >
-                        <View style={[styles.txtContainer, { borderBottomColor: isSent ? colors.blue : colors.borderGray2 }]}>
-                            <View
-                                style={{
-                                    alignItems: 'center',
-                                    flexDirection: 'row',
-                                    flex: 1,
-                                }}
+                            <LinearGradient
+                                colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.whiteF2]}
+                                style={styles.gradient}
                             >
-                                <VectorIcons
-                                    name={iconLibName.MaterialCommunityIcons}
-                                    iconName="file-document-outline"
-                                    size={30}
-                                    color={colors.white}
-                                />
-                                <View style={{ marginLeft: wp(1.5) }}>
-                                    <AppText
-                                        style={{ fontSize: getFontSize(14) }}
-                                        color={isSent ? colors.white : colors.black}
+                                <View style={[styles.txtContainer, { borderBottomColor: isSent ? colors.blue : colors.borderGray2 }]}>
+                                    <View
+                                        style={{
+                                            alignItems: 'center',
+                                            flexDirection: 'row',
+                                            flex: 1,
+                                        }}
                                     >
-                                        {item?.text}
-                                    </AppText>
+                                        <VectorIcons
+                                            name={iconLibName.MaterialCommunityIcons}
+                                            iconName="file-document-outline"
+                                            size={30}
+                                            color={isSent ? colors.white : colors.black}
+                                        />
+                                        <View style={{ marginLeft: wp(1.5) }}>
+                                            <AppText
+                                                style={{ fontSize: getFontSize(14) }}
+                                                color={isSent ? colors.white : colors.black}
+                                            >
+                                                PDF File
+                                            </AppText>
+                                        </View>
+                                    </View>
                                 </View>
-                            </View>
-                        </View>
 
-                        <View style={styles.bottomRight}>
-                            <AppText color={isSent ? colors.white : colors.gray} variant={Variant.smallCaption}>
-                                22:23
-                            </AppText>
-                            {isSent && <VectorIcons name={iconLibName.Octicons} iconName="check" size={wp(4)} color={colors.offwhite1} />}
+                                <View style={styles.bottomRight}>
+                                    <MessageFooter item={item} isSender={!isSent} />
+                                </View>
+                            </LinearGradient>
                         </View>
-                    </LinearGradient>
-                </View>
-            )}
-        </Pressable>
+                    ) : (
+                        <View style={styles.secondCard}>
+                            <LinearGradient
+                                colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.offwhite1]}
+                                style={styles.gradient}
+                            >
+                                <View style={[styles.txtContainer, { borderBottomColor: isSent ? colors.blue : colors.borderGray2 }]}>
+                                    <View
+                                        style={{
+                                            alignItems: 'center',
+                                            flexDirection: 'row',
+                                            flex: 1,
+                                        }}
+                                    >
+                                        <VectorIcons
+                                            name={iconLibName.MaterialCommunityIcons}
+                                            iconName="file-document-outline"
+                                            size={30}
+                                            color={isSent ? colors.white : colors.gray}
+                                        />
+                                        <View style={{ marginLeft: wp(1.5) }}>
+                                            <AppText
+                                                style={{ fontSize: getFontSize(14) }}
+                                                color={isSent ? colors.white : colors.black}
+                                            >
+                                                {item?.text || 'File'}
+                                            </AppText>
+                                        </View>
+                                    </View>
+                                </View>
+
+                                <View style={styles.bottomRight}>
+                                    <MessageFooter item={item} isSender={!isSent} />
+                                </View>
+                            </LinearGradient>
+                        </View>
+                    )}
+                </Pressable>
+            </View>
+        </View>
+
     );
 };
 
@@ -183,7 +194,7 @@ const styles = StyleSheet.create({
     bottomRight: {
         position: 'absolute',
         bottom: hp(0.7),
-        right: wp(1),
+        right: wp(2),
         gap: wp(2),
         flexDirection: 'row',
         justifyContent: 'space-between',
