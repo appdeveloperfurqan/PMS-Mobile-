@@ -13,6 +13,7 @@ interface LogoutModalProps {
     description: string;
     buttonText?: string;
     onPress?: () => void;
+    isLoading?: boolean
 }
 
 const LogoutModal: FC<LogoutModalProps> = ({
@@ -23,6 +24,7 @@ const LogoutModal: FC<LogoutModalProps> = ({
     description,
     buttonText = "Logout",
     onPress,
+    isLoading
 }) => {
     return (
         <Modal
@@ -61,6 +63,7 @@ const LogoutModal: FC<LogoutModalProps> = ({
                         <AppButton
                             onPress={onPress}
                             text={buttonText}
+                            isLoading={isLoading}
                             style={styles.confirmButton}
                         />
                     </View>

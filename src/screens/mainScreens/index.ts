@@ -1,5 +1,5 @@
 import Splash from "./splash";
-import ChatScreen from "./chatScreen";
+import ChatScreen from "./ChatScreen";
 import ProjectDetails from "./projectDetails";
 import AddProject from "./addProject";
 import AddMember from "./addMember";

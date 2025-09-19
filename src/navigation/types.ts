@@ -130,3 +130,124 @@ export interface CreateChatData {
   }>;
   isGroupChat?: boolean;
 }
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
+export type Member = {
+  id: number;
+  name: string;
+  role: string;
+  time: string;
+  skills: string[];
+}
+
+export interface DropDownItem {
+  id: string | number;
+  _id?: string | number;
+  name: string;
+}
+
+export interface PriorityOption {
+  label: string
+  value: "low" | "medium" | "high" | "urgent" | "critical"
+}
+
+
+export interface TaskFormValues {
+  _id?: string
+  title: string
+  description: string
+  project: DropDownItem | null
+  assignee: DropDownItem | null
+  priority: PriorityOption | null
+  estimatedHours: string
+  dueDate: string
+  subtasks: { title: string }[];
+}
+
+export interface CreateTaskPayload {
+  title: string;
+  description: string;
+  projectId: string;
+  assignee: string;
+  priority: "low" | "medium" | "high" | "urgent" | "critical";
+  dueDate: string;
+  subtasks: any[];
+
+}
+
+export interface User {
+  _id: string;
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  avatar?: string;
+}
+
+export interface ProjectRef {
+  _id: string;
+  id: string;
+  name: string;
+}
+
+export interface Task {
+  _id: string;
+  id: string;
+  title: string;
+  description: string;
+  // status: "todo" | "in-progress" | "completed" | "blocked";
+  status: string;
+  priority: "low" | "medium" | "high" | "urgent" | "critical";
+
+  assignee?: User;
+  projectId: ProjectRef;
+  projectName: string;
+
+  dueDate: string;
+  tags: string[];
+  timeTracked: number;
+  estimatedTime: number;
+  progress: number;
+  category: string;
+
+  dependencies: string[];
+  attachments: string[];
+
+  isArchived: boolean;
+  isRecurring: boolean;
+
+  createdBy: User;
+}
+
+export interface TaskManagmentCardProps {
+  project: Task;
+  onPress?: (project: Task) => void;
+}
+
+export interface AllTasksResponse {
+  success: boolean;
+  message: string;
+  data: Task[];
+  pagination: Pagination;
+}
+
+export interface SubtaskInput {
+  name?: string; // optional because some subtasks may already have title only
+  [key: string]: unknown;
+}
+
+export interface SubtaskOutput {
+  title: string;
+  [key: string]: unknown;
+}
+
+export type Subtask = {
+  _id?: string;
+  title: string;
+};

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -13,6 +14,7 @@ import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import RbSheetComponet from './RbSheetComponet';
 import AppButton from './AppButton';
 import { truncateText } from '@/utilities/helperFunctions';
+import { FlatList } from 'react-native';
 
 export interface DropDownItem {
   id: string | number;
@@ -32,6 +34,10 @@ interface DropDownFieldProps {
   wrapperStyle?: ViewStyle | ViewStyle[];
   multiple?: boolean;
   textLength?: number;
+  page?: number;
+  totalPages?: number;
+  loading?: boolean;
+  onLoadMore?: () => void;
 }
 
 const DropDownField: React.FC<DropDownFieldProps> = ({
@@ -45,10 +51,15 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
   height,
   wrapperStyle,
   multiple = false,
-  textLength = 40
+  textLength = 40,
+  page = 1,
+  totalPages = 1,
+  loading = false,
+  onLoadMore,
 }) => {
   const bottomSheetRef = useRef<any>(null);
   const [focused, setFocused] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false)
 
   // Normalize value into array
   const selectedValues: DropDownItem[] = multiple
@@ -82,6 +93,37 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
       ? selectedValues.map(v => v.name).join(', ')
       : selectedValues[0].name;
   };
+
+  const renderItem = ({ item, index }: { item: DropDownItem; index: number }) => {
+    const isSelected = selectedValues.some((v) => v._id === item._id);
+    return (
+      <TouchableOpacity
+        key={item._id ?? index}
+        style={{
+          paddingVertical: hp(1.5),
+          paddingHorizontal: wp(3),
+          borderBottomWidth: index === data.length - 1 ? 0 : 1,
+          borderColor: colors.borderGray,
+          backgroundColor: isSelected ? colors.lightBlue : colors.white,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+        onPress={() => handleSelectItem(item)}
+      >
+        <AppText variant={Variant.body}>{item.name}</AppText>
+        {isSelected && (
+          <VectorIcons
+            iconName={multiple ? "check-square" : "check"}
+            name={iconLibName.Feather}
+            size={wp(5)}
+            color={colors.primary}
+          />
+        )}
+      </TouchableOpacity>
+    );
+  };
+
 
   return (
     <View style={[globalStyles.fieldsMarginBottom, wrapperStyle]}>
@@ -128,47 +170,37 @@ const DropDownField: React.FC<DropDownFieldProps> = ({
         bgColor={colors.white}
         onClose={closeSheet}
       >
-        <ScrollView
-          contentContainerStyle={styles.scrollContainer}
-          showsVerticalScrollIndicator={false}
-        >
-          <AppText variant={Variant.subTitle} style={styles.sheetTitle}>
-            Select
-          </AppText>
 
-          {data.map((item, index) => {
-            const isSelected = selectedValues.some(v => v._id === item._id);
-            return (
-              <TouchableOpacity
-                key={item._id ?? item.id ?? index}
-                style={[
-                  styles.option,
-                  {
-                    backgroundColor: isSelected ? colors.lightBlue : colors.white,
-                    borderBottomWidth: index === data.length - 1 ? 0 : 1,
-                  },
-                ]}
-                onPress={() => handleSelectItem(item)}
-              >
-                <AppText variant={Variant.body}>{item.name}</AppText>
-                {isSelected && (
-                  <VectorIcons
-                    iconName={multiple ? 'check-square' : 'check'}
-                    name={iconLibName.Feather}
-                    size={wp(5)}
-                    color={colors.primary}
-                  />
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <FlatList<DropDownItem>
+          data={data}
+          keyExtractor={(item: any, index) => item._id ?? index.toString()}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: hp(2) }}
+          onScrollBeginDrag={() => setHasScrolled(true)} 
+          onEndReached={() => {
+            if (hasScrolled && !loading && page < totalPages) {
+              onLoadMore?.();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            loading ? (
+              <ActivityIndicator
+                style={{ marginVertical: 10 }}
+                color={colors.primary}
+              />
+            ) : null
+          }
+        />
+
         {multiple &&
           <AppButton
             onPress={() => bottomSheetRef.current?.close()}
             style={styles.doneButton}
             text="Done"
           />}
+
       </RbSheetComponet>
     </View>
   );
@@ -179,10 +211,6 @@ export default DropDownField;
 const styles = StyleSheet.create({
   inputWrapper: {
     borderWidth: 1,
-    // shadowOpacity: 0.2,
-    // shadowRadius: 5,
-    // shadowOffset: { width: 0, height: 0 },
-    // elevation: 3,
     backgroundColor: colors.grayBg,
     height: hp(6.2),
   },
@@ -207,8 +235,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: wp(90),
     height: hp(5.5),
-    justifyContent: 'center',
-    alignItems: 'center',
+    ...globalStyles.center,
     borderRadius: hp(0.8),
   },
-});
+})

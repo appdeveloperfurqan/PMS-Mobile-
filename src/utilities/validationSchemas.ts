@@ -1,3 +1,5 @@
+import { RegisterOptions } from "react-hook-form"
+
 export const signinRules = {
   email: {
     required: 'Email is required',
@@ -150,3 +152,36 @@ export const editProfileRules = (watch) => ({
     },
   },
 })
+
+
+export const taskValidation: Record<string, RegisterOptions> = {
+  title: {
+    required: "Title is required",
+  },
+  project: {
+    required: "Project is required",
+  },
+  description: {
+    required: "Description is required",
+    minLength: {
+      value: 5,
+      message: "Description must be at least 5 characters",
+    },
+  },
+  priority: {
+    required: "Priority is required",
+  },
+  assignee: {
+    required: "Assignee is required",
+  },
+  estimatedHours: {
+    required: "Estimated hours are required",
+    pattern: {
+      value: /^[0-9]+$/,
+      message: "Estimated hours must be a number",
+    },
+  },
+  dueDate: {
+    required: "Due date is required",
+  },
+};

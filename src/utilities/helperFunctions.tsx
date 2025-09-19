@@ -19,6 +19,7 @@ import axios from "axios";
 import { size } from "lodash";
 import { pick, types } from "@react-native-documents/picker";
 import ReactNativeBlobUtil from "react-native-blob-util";
+import { SubtaskInput, SubtaskOutput } from "@/navigation/types";
 
 export const isIOS: boolean = Platform.OS === "ios";
 export const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
@@ -91,6 +92,11 @@ export const truncateText = (text: string, maxLength: number): string => {
 export const formatedDate = (isoDateString: string): string => {
   if (!isoDateString) return "";
   return moment(isoDateString).format("DD/MM/YYYY");
+};
+
+export const formateApiDate = (isoDateString: string): string => {
+  if (!isoDateString) return "";
+  return moment(isoDateString).format("YYYY-MM-DD");
 };
 
 // Media functions
@@ -268,6 +274,22 @@ export const generatePresignedPutUrl = async (body: any, token: string) => {
     console.log("error::::::226", error)
   }
 };
+
+export function convertSubtasksArrayNameToTitle(
+  subtasks: SubtaskInput[]
+): SubtaskOutput[] {
+  return subtasks.map(subtask => {
+    if ('title' in subtask) {
+      return subtask as SubtaskOutput;
+    }
+    const { name, ...rest } = subtask;
+    return {
+      title: name ?? "",
+      ...rest
+    };
+  });
+}
+
 export const uploadSingleFileToS3WithPut = async (
   presignedUrl: string,
   filePath: string
