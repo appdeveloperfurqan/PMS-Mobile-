@@ -2,6 +2,7 @@ import React from "react"
 import { View, StyleSheet, TouchableWithoutFeedback, ViewStyle } from "react-native"
 import { MoveSvg, MuteSvg } from "@/assets/svg"
 import { colors, hp } from "@/theme"
+import { isIOS } from "@/utilities/helperFunctions"
 
 interface ChatListItemActionsProps {
   onPress: () => void
@@ -41,10 +42,10 @@ const styles = StyleSheet.create<{
 }>({
   container: {
     flexDirection: "row",
-    height: hp(7),
+    height: isIOS ? hp(11.2) : hp(11.9),
     justifyContent: "flex-end",
     backgroundColor: colors.gray,
-    borderRadius: 11,
+    borderRadius: 15,
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: 0,
     overflow: "hidden"

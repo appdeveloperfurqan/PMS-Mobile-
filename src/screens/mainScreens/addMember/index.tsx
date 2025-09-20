@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, FlatList, TouchableOpacity } from "react-native";
-import { useNavigation, NavigationProp } from "@react-navigation/native";
+import { useNavigation, NavigationProp, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { colors, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
@@ -16,6 +16,7 @@ import { useGetAllUsersQuery } from "@/services/apis/userSlice";
 import { departmentsData, rolesData } from "@/utilities/dummyData";
 import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import CustomeLoader from "@/core/CustomeLoader";
+import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 type RootStackParamList = {
   AddProject: undefined;
@@ -24,6 +25,7 @@ type RootStackParamList = {
 
 export type Member = {
   id: number;
+  _id?: string;
   name: string;
   role: string;
   time: string;
@@ -34,6 +36,7 @@ const AddMember: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const filterSheetRef = useRef<any>(null);
   const dispatch = useDispatch();
+  const { chatType } = useRoute()?.params;
 
   const [filters, setFilters] = useState({ role: "", department: "" });
   const [search, setSearch] = useState("");
@@ -42,36 +45,75 @@ const AddMember: React.FC = () => {
   const [totalPages, setTotalPages] = useState(1);
   const selectedUsers = useSelector((state: any) => state.selectUsers.users);
   const [selected, setSelected] = useState<Member[]>([]);
-  
+
   const FILTER_FIELDS = [
     { key: "role", label: "Role", data: rolesData },
     { key: "department", label: "Department", data: departmentsData },
   ];
-
+  const queryArgs = React.useMemo(() => ({ page, limit: 10, ...filters }), [page, filters]);
   const { data, isLoading, isFetching } = useGetAllUsersQuery(
-    { page, limit: 10, ...filters },
+    queryArgs,
     { refetchOnMountOrArgChange: true }
   );
-
-  console.log("members:::::::::", data?.data)
   // Handle filters
   const handleApplyFilters = (newFilters: any) => {
-    setFilters({
-      role: newFilters.role?.value || "",
-      department: newFilters.department?.value || "",
-    });
-    setPage(1);
-    setMembers([]);
-    filterSheetRef.current?.close();
+    console.log("newFilters:::::::::", newFilters)
+    // return
+    if (chatType === 'inhouse' && newFilters?.role?.value == 'client') {
+      showToast("Clients are not allowed to be added as a team member", "Error", toastTypes.error);
+      setFilters({
+        role: undefined,
+        department: newFilters.department?.value || "",
+      });
+      setPage(1);
+      setMembers([]);
+      filterSheetRef.current?.close();
+    } else if (chatType === 'client' && newFilters?.role?.value !== 'client') {
+      showToast("Inhouse members are not allowed to be added as a team member", "Error", toastTypes.error);
+      setFilters({
+        role: undefined,
+        department: newFilters.department?.value || "",
+      });
+      setPage(1);
+      setMembers([]);
+      filterSheetRef.current?.close();
+    } else {
+      setFilters({
+        role: newFilters.role?.value || "",
+        department: newFilters.department?.value || "",
+      });
+      setPage(1);
+      setMembers([]);
+      filterSheetRef.current?.close();
+
+    }
   };
 
 
   useEffect(() => {
     if (data?.data) {
       setTotalPages(data.pagination?.totalPages || 1);
-      const updatedMembers = data.data.filter((member) => member.role != 'pm' && member.role != 'client' );
-      console.log("updatedMembers", updatedMembers)
-      setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
+      if (chatType === 'inhouse') {
+        console.log("chatType:::::::::inhouse", chatType)
+        const updatedMembers = data.data.filter((member) => member.role != 'pm' && member.role != 'client');
+        console.log("updatedMembers", updatedMembers)
+        setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
+      } else if (chatType === 'client') {
+        console.log("chatType:::::::::", chatType)
+
+        const updatedMembers = data.data.filter((member) => member.role != 'dev' && member.role != 'qa' && member.role != 'designer');
+        console.log("updatedMembers client", updatedMembers)
+        setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
+      } else if (chatType === 'both') {
+        console.log("chatType:::::::::both", chatType)
+        const updatedMembers = data.data.filter((member) => member.role != 'admin');
+        console.log("updatedMembers", updatedMembers)
+        setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
+      } else {
+        const updatedMembers = data.data.filter((member) => member.role != 'pm' && member.role != 'client');
+        console.log("updatedMembers.......", updatedMembers)
+        setMembers((prev) => (page === 1 ? data?.data : [...prev, ...data?.data]));
+      }
     }
   }, [data]);
 
@@ -87,7 +129,7 @@ const AddMember: React.FC = () => {
   const toggleSelect = useCallback(
     (item: Member) => {
       if (selected.some((m) => m._id === item._id)) {
-        
+
         setSelected((prev) => prev.filter((m) => m._id !== item._id));
       } else {
         setSelected((prev) => [...prev, item]);
@@ -108,7 +150,9 @@ const AddMember: React.FC = () => {
   };
 
   const handleLoadMore = () => {
+    console.log("selectedUsers::::wewe:::::", page, totalPages)
     if (!isFetching && page < totalPages) {
+
       setPage((prev) => prev + 1);
     }
   };
@@ -158,7 +202,7 @@ const AddMember: React.FC = () => {
               <FlatList
                 key={2}
                 data={members}
-                keyExtractor={(item) => item.id.toString()}
+                keyExtractor={(item) => item._id?.toString() || item.id.toString()}
                 numColumns={2}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ gap: hp(1), marginBottom: hp(15) }}

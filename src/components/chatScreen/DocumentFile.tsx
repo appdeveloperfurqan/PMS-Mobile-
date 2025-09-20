@@ -1,5 +1,5 @@
 import { View, StyleSheet, Linking, Pressable } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import Pdf from 'react-native-pdf';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import globalStyles from '@/styles/globalStyles';
 import { Image } from 'react-native';
 import MessageFooter from './MessageFooter';
+import { Modal } from 'react-native';
 
 interface DocumentFileProps {
     item: ChatItem
@@ -33,6 +34,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pdfFile = isPDF(item?.attachments?.[0]?.name);
+    const [showDocViewModal, setShowDocViewModal] = useState(false);
     const url = item?.attachments?.[0]?.url
     const openPDFInBrowser = (pdfUrl: string) => {
         Linking.canOpenURL(pdfUrl)
@@ -58,8 +60,8 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                 {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
 
                 <Pressable
-                    onPress={() => openPDFInBrowser('')}
-                    onLongPress={longPressed}
+                    // onPress={() => setShowDocViewModal(true)}
+                    // onLongPress={longPressed}
                     disabled={disableBlur}
                 >
                     {pdfFile ? (
@@ -156,6 +158,21 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                     )}
                 </Pressable>
             </View>
+            <Modal
+                visible={showDocViewModal}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setShowDocViewModal(false)}
+            >
+
+                <View style={styles.modalContainer}>
+                    <View style={globalStyles.rowJustify}>
+                        <View />
+
+                    </View>
+                </View>
+
+            </Modal>
         </View>
 
     );
@@ -211,5 +228,21 @@ const styles = StyleSheet.create({
         paddingHorizontal: wp(2),
         borderBottomWidth: 1,
 
+    },
+    modalContainer: {
+        width: "100%",
+        minHeight: "100%",
+        padding: wp(5),
+        borderRadius: hp(2),
+        backgroundColor: colors.white,
+        alignItems: "center",
+        justifyContent: "center",
+
+        // shadow
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+        elevation: 5,
     },
 });

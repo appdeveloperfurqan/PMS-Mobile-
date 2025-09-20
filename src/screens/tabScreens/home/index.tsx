@@ -19,7 +19,7 @@ console.log("userInfo:::::", userInfo)
       <View style={globalStyles.container}>
         {/* Header */}
         <TabHeader
-          title={userInfo?.name}
+          title={'PMS'}
           home
           onNotificationPress={() => console.log("Notification Pressed")}
           image={userInfo?.avatar}

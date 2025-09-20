@@ -54,7 +54,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                     style={[
                         styles.mainContainer,
                         {
-                            minHeight: imagesData?.length === 2 ? hp(19.5) : hp(32.5),
+                            minHeight: imagesData?.length === 2 ? hp(19.5) : hp(31),
                             backgroundColor: isSent ? colors.primary : colors.whiteF2
                         },
                     ]}
@@ -96,7 +96,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                     <AppText color={isSent ? colors.white : colors.black} style={styles.textContainer}>{item?.text}</AppText>
                 )} */}
 
-                    <View style={{ padding: hp(1) }}>
+                    <View style={{ paddingHorizontal: hp(1), paddingBottom: hp(1) }}>
 
                         <MessageFooter item={item} isSender={!isSent} />
                     </View>

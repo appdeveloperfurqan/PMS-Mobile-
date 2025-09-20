@@ -1,4 +1,4 @@
-import React, { use, useEffect, useState } from 'react';
+import React, { use, useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, {
     useSharedValue,
@@ -11,11 +11,13 @@ import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { requestRecordingPermission } from '@/permissions/requestRecordingPermission';
 import useAudioRecorder from '@/hooks/useAudioRecorder';
 import { colors, hp, wp } from '@/theme';
-import { Pressable } from '@/core';
+import { Pressable, RbSheetComponet } from '@/core';
 import { InputCamera, InputPlus, Send } from '@/assets/svg';
 import socketService from '@/services/socket.service';
 import { useSelector } from 'react-redux';
-import { delay, generatePresignedPutUrl, uploadFileToS3WithPut } from '@/utilities/helperFunctions';
+import { delay, generatePresignedPutUrl, isIOS, openCamera, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from '@/utilities/helperFunctions';
+import { ChatItem } from './RenderChatItem';
+import MediaPickerRBSheet, { MediaItem } from './MediaPickerRBSheet';
 
 const MAX_TRANSLATE_Y = -120;
 
@@ -23,11 +25,14 @@ interface ChatSenderCompProps {
     onPressAddIcon: () => void;
     chatId: string
     setLocalMessages: (messages: any) => void
+    replyTo?: ChatItem,
+    closeReply?: () => void
+    handleSendCameraImage?: () => void
 }
 
 
 
-const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages }) => {
+const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages, replyTo, closeReply, handleSendCameraImage }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const token = useSelector((state: any) => state.auth.token)
     const { isRecording, recordTime, audioPath, startRecording, stopRecording, audioSize } = useAudioRecorder();
@@ -40,7 +45,9 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     const hideFirstCircle = useSharedValue<number | boolean>(false);
     const scale = useSharedValue<number>(1);
     const isFocused = useIsFocused();
-
+    const librarySheetRef = useRef<any>(null);
+    const [mainImage, setMainImage] = useState<MediaItem | undefined>();
+    const [selectedImages, setSelectedImages] = useState<MediaItem[]>([]);
     useEffect(() => {
 
         if (!isFocused && isRecording) {
@@ -164,7 +171,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             const messageOptions = {
                 messageType: "audio",
                 contentType: "audio",
-                // replyTo: undefined,
+                replyTo: replyTo?._id ? replyTo._id : undefined,
                 attachments: [{
                     name: filename,
                     url: fileUrl,
@@ -179,6 +186,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                 content,
                 messageOptions
             );
+            closeReply?.();
         } else {
             console.error("File does not exist:", filename);
         }
@@ -197,6 +205,11 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                     name: userInfo?.name,
                     profilePic: userInfo?.profilePic
                 },
+                replyTo: replyTo?._id ? {
+                    content: replyTo?.content,
+                    messageId: replyTo,
+                    senderName: replyTo?.senderName
+                } : undefined,
                 senderName: userInfo?.name,
                 sending: true
             };
@@ -205,7 +218,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
         const messageOptions = {
             messageType: "text",
             contentType: "text",
-            // replyTo: undefined,
+            replyTo: replyTo?._id ? replyTo._id : undefined,
             // attachments: undefined
         };
         socketService.sendMessage(
@@ -213,12 +226,76 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             message,
             messageOptions
         );
+        closeReply?.();
         setMessage('');
     };
+    const handleOpenCamera = async () => {
+        try {
+            const image = await openCamera();
+            setSelectedImages([image]);
+            setMainImage(image);
+            librarySheetRef.current?.open();
+        } catch (error) {
+            console.error("Camera error:", error);
+        }
+    };
+    const handleSendMedia = async (message?: string) => {
+        librarySheetRef.current?.close();
+        const newMessage = {
+            message,
+            createdAt: new Date().toISOString(),
+            _id: Date.now().toString(),
+            chatId: chatId,
+            contentType: "image",
+            attachments: selectedImages.map((img: any) => {
+                return { name: img?.filename, url: img?.path }
+            }),
 
+            sender: {
+                _id: userInfo?.id,
+                name: userInfo?.name,
+                profilePic: userInfo?.profilePic
+            },
+            senderName: userInfo?.name,
+            sending: true
+        };
+        console.log('newMessage', newMessage);
+        setLocalMessages((prevMessages: any) => {
+            return [...prevMessages, newMessage];
+        })
+        // return
+        let imageKeys: { name: string, url: string, size: number, type: string }[] = []
+        if (selectedImages.length) {
+            const uploads = await Promise.all(
+                selectedImages.map(async (img: MediaItem) => {
+                    // console.log('Image Path:', img)
+                    // return
+
+                    const imageData = {
+                        fileName: img?.filename,
+                        fileType: img?.mime,
+                        fileSize: img?.size,
+                    }
+                    console.log('imageData', imageData)
+                    const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
+                    await uploadFileToS3WithPut2(uploadUrl, img?.path)
+                    return {
+                        name: img?.filename,
+                        url: fileUrl,
+                        size: img?.size,
+                        type: img?.mime || img?.type
+                    }
+                })
+            )
+            imageKeys = uploads
+        }
+
+
+        handleSendCameraImage(imageKeys, message, 'image');
+    }
     return (
         <>
-            <View style={[styles.bottom]}>
+            <View style={[styles.bottom,  { maxHeight: 100 }]}>
                 <Pressable onPress={onPressAddIcon}>
                     <InputPlus height={hp(3)} width={hp(3)} />
                 </Pressable>
@@ -255,9 +332,19 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                     }} style={styles.microphone}>
                         <VectorIcons name={iconLibName.Feather} iconName="mic" size={wp(5)} color={colors.blue} />
                     </TouchableOpacity>
-
-                    <InputCamera height={hp(3.2)} width={hp(3.2)} />
+                    <Pressable onPress={() => handleOpenCamera()}>
+                        <InputCamera height={hp(3.2)} width={hp(3.2)} />
+                    </Pressable>
                 </View>
+                <RbSheetComponet height={hp(88)} bgColor={colors.grayBg} ref={librarySheetRef}>
+                    <MediaPickerRBSheet
+                        handleSendData={handleSendMedia}
+                        selectedImages={selectedImages}
+                        mainImage={mainImage}
+                        setMainImage={setMainImage}
+                    // isLoading={isLoading}
+                    />
+                </RbSheetComponet>
             </View>
             {
                 record &&
@@ -301,7 +388,8 @@ const styles = StyleSheet.create({
         width: "75%",
         borderWidth: 1,
         alignItems: "center",
-        height: hp(4.8),
+        // height: hp(4.8),
+        minHeight: hp(4.8),
         borderColor: colors.borderGray2,
         borderRadius: 30,
         backgroundColor: colors.grayBg
@@ -315,10 +403,11 @@ const styles = StyleSheet.create({
         justifyContent: "center"
     },
     inputStyle: {
-        paddingHorizontal: 10,
+        padding: isIOS ? 10 : 5,
         color: colors.black,
         width: "80%",
         flex: 1,
+        // minHeight: 40
     },
     sendBtn: {
         alignItems: "center",

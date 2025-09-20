@@ -48,9 +48,8 @@ const Chat: React.FC = () => {
     <AppWrapper>
 
       <View style={{ backgroundColor: colors.grayBg, flex: 1 }}>
-
         <AppHeader title="Chat" leftIcon={
-          userInfo.role === 'admin' &&
+          userInfo?.role === 'admin' &&
           <Pressable onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} >
             <VectorIcons
               name={iconLibName.MaterialIcons}

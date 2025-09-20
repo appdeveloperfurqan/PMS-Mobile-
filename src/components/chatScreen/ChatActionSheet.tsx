@@ -28,6 +28,7 @@ interface ChatActionSheetProps {
     onClose?: () => void;
     setLocalMessages: (messages: any) => void
     chatId?: string
+    closeReply?: () => void
 }
 
 export type ChatActionSheetRef = {
@@ -37,7 +38,7 @@ export type ChatActionSheetRef = {
 
 
 const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
-    ({ data, handleSendData, onClose, setLocalMessages, chatId }, ref) => {
+    ({ data, handleSendData, onClose, setLocalMessages, chatId,closeReply }, ref) => {
         const pollRef = useRef<any>(null);
         const librarySheetRef = useRef<any>(null);
         const userInfo = useSelector((state: any) => state.auth.userInfo);
@@ -76,6 +77,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 return [...prevMessages, newMessage];
             })
             // return
+            closeReply?.()
             setIsLoading(true);
             let imageKeys: { name: string, url: string, size: number, type: string }[] = []
             if (selectedImages.length) {

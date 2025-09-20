@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import AppText from '@/core/AppText';
-import { colors, hp, iconLibName, wp } from '@/theme';
+import AppText, { Variant } from '@/core/AppText';
+import { colors, getFontSize, hp, iconLibName, wp } from '@/theme';
 import VectorIcons from '@/theme/vectorIcon';
 import moment from 'moment';
 import { ChatItem } from './RenderChatItem';
@@ -16,14 +16,18 @@ const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender }) => {
     return (
         <View style={styles.footer}>
             <AppText
-                color={!isSender ? colors.offwhite2 : colors.textGray}
-                style={styles.messageTime}
+                style={{ fontSize: getFontSize(10), alignItems: "center" }}
+                color={!isSender ? colors.offwhite2 : colors.gray}
+                variant={Variant.caption}
+
             >
                 {moment(item?.createdAt).format("hh:mm A")}
             </AppText>
             {/* {item?.sending && <ActivityIndicator color={colors.whiteF2} size={'small'} />} */}
             {!isSender && (
-                <VectorIcons name={iconLibName.Octicons} iconName={item?.sending ? "clock" : "check"} size={wp(4)} color={colors.whiteFA} />
+                <View style={{marginBottom: hp(0.5)}}>
+                    <VectorIcons name={iconLibName.Octicons} iconName={item?.sending ? "clock" : "check"} size={wp(3)} color={colors.whiteFA} />
+                </View>
             )}
         </View>
     );

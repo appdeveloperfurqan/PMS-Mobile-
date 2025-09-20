@@ -76,118 +76,117 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     );
 
     return (
-        <View>
-            <View style={styles.drawerContainer}>
-                {/* Header Section */}
-                <Pressable
-                    onPress={() => {
-                        navigation.navigate(screenNames.Tab_NAVIGATION, {
-                            screen: screenNames.PROFILE
-                        });
-                    }}
-                    style={styles.header}
-                >
-                    <View style={styles.headerContent}>
-                        <Image
-                            source={
-                                userInfo?.avatar
-                                    ? { uri: userInfo?.avatar }
-                                    : images.profilePlaceholder
-                            }
-                            style={styles.userImage}
-                        />
-                        <View style={styles.userInfo}>
-                            <Text style={styles.name}>{userInfo?.name ?? "Furqan Hameed"}</Text>
-                        </View>
+
+        <View style={styles.drawerContainer}>
+            {/* Header Section */}
+            <Pressable
+                onPress={() => {
+                    navigation.navigate(screenNames.Tab_NAVIGATION, {
+                        screen: screenNames.PROFILE
+                    });
+                }}
+                style={styles.header}
+            >
+                <View style={styles.headerContent}>
+                    <Image
+                        source={
+                            userInfo?.avatar
+                                ? { uri: userInfo?.avatar }
+                                : images.profilePlaceholder
+                        }
+                        style={styles.userImage}
+                    />
+                    <View style={styles.userInfo}>
+                        <Text style={styles.name}>{userInfo?.name ?? "Furqan Hameed"}</Text>
                     </View>
-                    <VectorIcons
-                        name={iconLibName.Ionicons}
-                        iconName="chevron-forward"
-                        size={20}
-                        color={colors.gray}
-                    />
-                </Pressable>
-
-                {/* Menu Section */}
-                <View style={styles.menu}>
-                    {(userInfo?.role === "admin" || userInfo?.role === "hr") && <CustomDrawerItem
-                        label="Team"
-                        icon={<TeamIcon />}
-                        onPress={() => navigation.navigate(screenNames.TEAM)}
-                    />}
-
-                    <CustomDrawerItem
-                        library={iconLibName.AntDesign}
-                        iconName="wallet"
-                        label="Analytics"
-                        icon={<AnalyticsIcon />}
-                        onPress={() => navigation.navigate(screenNames.ANALYTICS)}
-                    />
-                    <CustomDrawerItem
-                        library={iconLibName.AntDesign}
-                        iconName="wallet"
-                        label="Leaves"
-                        icon={<OutDoor />}
-                        onPress={() => navigation.navigate(screenNames.LEAVE_MANAGMENT)}
-                    />
-                    <CustomDrawerItem
-                        library={iconLibName.MaterialCommunityIcons}
-                        iconName="shield-check-outline"
-                        label="Reports"
-                        icon={<Reports />}
-                        onPress={() => navigation.navigate(screenNames.REPORTS)}
-                    />
-                    <CustomDrawerItem
-                        library={iconLibName.MaterialCommunityIcons}
-                        iconName="star-circle-outline"
-                        label="Tasks"
-                        icon={<Tasks />}
-                        onPress={() => navigation.navigate(screenNames.TASK_MANAGEMENT)}
-                    />
-                    <CustomDrawerItem
-                        library={iconLibName.FontAwesome}
-                        iconName="user-o"
-                        label="Contracts"
-                        icon={<ContractIcon />}
-                        onPress={() => { }}
-                    />
-                    <CustomDrawerItem
-                        library={iconLibName.Feather}
-                        iconName="settings"
-                        label="Settings"
-                        icon={<SettingsIcon />}
-                        onPress={() => navigation.navigate(screenNames.SETTINGS)}
-                    />
                 </View>
+                <VectorIcons
+                    name={iconLibName.Ionicons}
+                    iconName="chevron-forward"
+                    size={20}
+                    color={colors.gray}
+                />
+            </Pressable>
 
-                {/* Footer Section */}
-                <View
-                    style={{
-                        paddingHorizontal: wp(4),
-                        paddingTop: hp(2),
-                        width: "100%",
-                        alignItems: "center",
-                        borderTopWidth: 0.8,
-                        borderTopColor: colors.borderGray2,
-                        paddingBottom: hp(3),
+            {/* Menu Section */}
+            <View style={styles.menu}>
+                {(userInfo?.role === "admin" || userInfo?.role === "hr") && <CustomDrawerItem
+                    label="Team"
+                    icon={<TeamIcon />}
+                    onPress={() => navigation.navigate(screenNames.TEAM)}
+                />}
+
+                <CustomDrawerItem
+                    library={iconLibName.AntDesign}
+                    iconName="wallet"
+                    label="Analytics"
+                    icon={<AnalyticsIcon />}
+                    onPress={() => navigation.navigate(screenNames.ANALYTICS)}
+                />
+                <CustomDrawerItem
+                    library={iconLibName.AntDesign}
+                    iconName="wallet"
+                    label="Leaves"
+                    icon={<OutDoor />}
+                    onPress={() => navigation.navigate(screenNames.LEAVE_MANAGMENT)}
+                />
+                <CustomDrawerItem
+                    library={iconLibName.MaterialCommunityIcons}
+                    iconName="shield-check-outline"
+                    label="Reports"
+                    icon={<Reports />}
+                    onPress={() => navigation.navigate(screenNames.REPORTS)}
+                />
+                <CustomDrawerItem
+                    library={iconLibName.MaterialCommunityIcons}
+                    iconName="star-circle-outline"
+                    label="Tasks"
+                    icon={<Tasks />}
+                    onPress={() => navigation.navigate(screenNames.TASK_MANAGEMENT)}
+                />
+                <CustomDrawerItem
+                    library={iconLibName.FontAwesome}
+                    iconName="user-o"
+                    label="Contracts"
+                    icon={<ContractIcon />}
+                    onPress={() => { }}
+                />
+                <CustomDrawerItem
+                    library={iconLibName.Feather}
+                    iconName="settings"
+                    label="Settings"
+                    icon={<SettingsIcon />}
+                    onPress={() => navigation.navigate(screenNames.SETTINGS)}
+                />
+            </View>
+
+            {/* Footer Section */}
+            <View
+                style={{
+                    paddingHorizontal: wp(4),
+                    paddingTop: hp(2),
+                    width: "100%",
+                    alignItems: "center",
+                    borderTopWidth: 0.8,
+                    borderTopColor: colors.borderGray2,
+                    paddingBottom: hp(3),
+                }}
+            >
+                <AppButton
+                    isLoading={loading}
+                    text={'Logout'}
+                    onPress={() => setShowLogoutModal(true)}
+                    secondary
+                    textStyle={{
+                        color: colors.red,
                     }}
-                >
-                    <AppButton
-                        isLoading={loading}
-                        text={'Logout'}
-                        onPress={() => setShowLogoutModal(true)}
-                        secondary
-                        textStyle={{
-                            color: colors.red,
-                        }}
-                        style={{
+                    style={{
 
-                            borderColor: colors.red,
+                        borderColor: colors.red,
 
-                        }}
-                    />
+                    }}
+                />
 
-                </View>
             </View>
             <LogoutModal
                 label="Logout"
@@ -200,6 +199,7 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
 
             />
         </View>
+
     );
 };
 
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 0.8,
         borderBottomColor: colors.borderGray2,
         paddingHorizontal: wp(4),
-        paddingTop: hp(6),
+        paddingTop: isIOS ? hp(6) : hp(2),
     },
     headerContent: {
         flexDirection: "row",
