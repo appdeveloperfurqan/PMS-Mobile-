@@ -117,6 +117,13 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             }
         }
     };
+    const handlePressCancel = () => {
+        resetAnimation();
+        setRecord(false);
+        setRecord1(false);
+        stopRecording();
+
+    }
 
     const formatTimeStamp = (time: string): string => {
         return time.charAt(0) === "0" ? time.slice(1, 5) : time.slice(0, 5);
@@ -193,6 +200,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     };
 
     const handleSendMesssage = async (attachments?: any) => {
+        if (!message) return
         setLocalMessages((prevMessages: any) => {
             const newMessage = {
                 content: message,
@@ -295,7 +303,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     }
     return (
         <>
-            <View style={[styles.bottom,  { maxHeight: 100 }]}>
+            <View style={[styles.bottom, { maxHeight: 100 }]}>
                 <Pressable onPress={onPressAddIcon}>
                     <InputPlus height={hp(3)} width={hp(3)} />
                 </Pressable>
@@ -312,7 +320,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                         onChangeText={text => setMessage(text)}
                     />
 
-                    <Pressable style={styles.sendBtn} onPress={() => handleSendMesssage()}>
+                    <Pressable disabled={!message} style={[styles.sendBtn, { backgroundColor: message ? colors.blue : colors.grayBlur }]} onPress={() => handleSendMesssage()}>
                         <Send height={hp(2.5)} width={hp(2.5)} />
                     </Pressable>
 
@@ -350,7 +358,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                 record &&
                 <VoiceMessageSender
                     recordingTime={formatTimeStamp(recordTime)}
-                    handlePressCancel={handlePressOut}
+                    handlePressCancel={handlePressCancel}
                     onPressSendIcon={() => {
                         setRecord(!record);
                         handlePressOut();

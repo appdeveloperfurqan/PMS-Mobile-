@@ -642,7 +642,7 @@ export const projectCategories = [
 ];
 
 export const rolesData = [
-  { _id: 1, name: 'All Roles', value: undefined },
+  { _id: 1, name: 'All Roles', value: '' },
   { _id: 2, name: 'Project Manager', value: "pm" },
   { _id: 3, name: 'Developer', value: 'dev' },
   { _id: 4, name: 'QA Engineer', value: 'qa' },

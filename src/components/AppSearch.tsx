@@ -15,10 +15,11 @@ interface AppSearchProps {
     onPressBtn?: () => void
     label?: string
     button?: boolean
+    placeholder?: string
 
 }
 
-const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPressBtn, label, button = true }) => {
+const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPressBtn, label, button = true, placeholder = "Search..." }) => {
     return (
         <View style={[globalStyles.flexRowGap, { marginVertical: hp(1) }]}>
 
@@ -27,7 +28,7 @@ const AppSearch: React.FC<AppSearchProps> = ({ search, setSearch, style, onPress
                 <SearchIcon height={wp(5)} width={wp(5)} />
                 <TextInput
                     autoCapitalize="sentences"
-                    placeholder="Search projects..."
+                    placeholder={placeholder}
                     style={styles.input}
                     placeholderTextColor={colors.grayOverlay}
                     onChangeText={text => setSearch && setSearch(text)}

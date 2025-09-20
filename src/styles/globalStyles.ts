@@ -5,8 +5,9 @@ import { StyleSheet } from 'react-native';
 
 const globalStyles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: wp(4),
+    paddingBottom: hp(4),
     backgroundColor: colors.grayBg,
   },
   center: {

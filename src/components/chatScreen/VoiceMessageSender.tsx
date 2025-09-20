@@ -38,7 +38,7 @@ const VoiceMessageSender: React.FC<VoiceMessageSenderProps> = ({
                 style={styles.microphone}
                 onPress={onPressSendIcon}
             >
-                <VectorIcons name={iconLibName.Feather} iconName="send" size={20} color={colors.blue} />
+                <VectorIcons name={iconLibName.Feather} iconName="send" size={wp(5)} color={colors.blue} />
             </TouchableOpacity>
         </View>
     )

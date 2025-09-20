@@ -143,14 +143,14 @@ const Settings: React.FC = () => {
         onPress={() => handleLogout()}
 
       />
-      <LogoutModal
+      {/* <LogoutModal
         isVisible={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         Icon={<DelIcon height={wp(6)} width={wp(6)} />}
         label="Delete Account"
         description="This action is permanent. All your data, settings, and history will be permanently deleted and cannot be recovered. Do you still want to continue?"
         buttonText="Delete"
-      />
+      /> */}
     </AppWrapper>
   );
 };
