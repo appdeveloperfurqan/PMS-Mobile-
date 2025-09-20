@@ -58,7 +58,7 @@ const TaskManagmentCard: React.FC<TaskManagmentCardProps> = ({ project, onPress 
                     icon={ClockGray}
                     label={`${project.timeTracked}h / ${project.estimatedTime}h`}
                 />
-                <InfoRow icon={SprintIcon} label={project.category ?? "N/A"} />
+                <InfoRow icon={SprintIcon} label={project.category} />
             </View>
 
             {/* Progress */}
