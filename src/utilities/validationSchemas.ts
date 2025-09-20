@@ -185,3 +185,25 @@ export const taskValidation: Record<string, RegisterOptions> = {
     required: "Due date is required",
   },
 };
+
+export const activityValidation = {
+  activityType: {
+    required: 'Activity type is required',
+  },
+  relatedTask: {},
+  timeSpent: {
+    required: 'Time spent is required',
+    pattern: {
+      value: /^[0-9]+$/,
+      message: 'Time spent must be a valid number',
+    },
+  },
+  description: {
+    required: 'Description is required',
+    minLength: {
+      value: 3,
+      message: 'Description must be at least 3 characters',
+    },
+  },
+  notes: {},
+}

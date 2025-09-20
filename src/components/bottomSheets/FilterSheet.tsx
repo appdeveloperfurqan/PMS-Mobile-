@@ -5,28 +5,9 @@ import { AppButton, AppText } from "@/core"
 import globalStyles from "@/styles/globalStyles"
 import { hp } from "@/theme"
 import { Variant } from "@/core/AppText"
-import { DropDownItem } from "@/navigation/types"
+import { FilterSheetProps } from "@/navigation/types"
+import { usePaginatedProjects } from "@/hooks/usePaginatedProjects"
 
-type FilterField = {
-  key: string;
-  label: string;
-  data: any[];
-  height?: number;
-}
-
-type FilterSheetProps = {
-  data: FilterField[];
-  initialValues?: Record<string, string>;
-  label?: string;
-  onApply?: (filters: Record<string, string>) => void;
-  onReset?: () => void;
-  isTask?: boolean;
-  projects?: DropDownItem[];
-  projectPage?: number
-  projectTotalPages?: number
-  loadingProjects?: boolean
-  onLoadMoreProjects?: () => void
-}
 
 const FilterSheet: React.FC<FilterSheetProps> = ({
   data,
@@ -35,15 +16,21 @@ const FilterSheet: React.FC<FilterSheetProps> = ({
   onApply,
   onReset,
   isTask,
-  projects = [],
-  projectPage,
-  projectTotalPages,
-  loadingProjects,
-  onLoadMoreProjects
+  isReport,
 }) => {
+  const shouldFetchProjects = isTask || isReport
+  
+  const {
+    page,
+    setPage,
+    totalPages,
+    projectList,
+    isLoading,
+  } = usePaginatedProjects(shouldFetchProjects)
+
   const [filters, setFilters] = useState<Record<string, string>>(initialValues)
 
-  const handleChange = (key: string, value: string) => {
+  const handleChange = (key: string, value: any) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
 
@@ -74,17 +61,17 @@ const FilterSheet: React.FC<FilterSheetProps> = ({
         />
       ))}
 
-      {isTask && projects.length > 0 && (
+      {(isTask || isReport) && (
         <DropDownField
           value={filters.projectId || ""}
           label="Project"
-          data={projects}
+          data={projectList}
           onChange={(value) => handleChange("projectId", value)}
           height={hp(31)}
-          page={projectPage}
-          totalPages={projectTotalPages}
-          loading={loadingProjects}
-          onLoadMore={onLoadMoreProjects}
+          page={page}
+          totalPages={totalPages}
+          loading={isLoading}
+          onLoadMore={() => setPage((prev) => prev + 1)}
         />
       )}
 

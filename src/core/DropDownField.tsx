@@ -24,7 +24,7 @@ export interface DropDownItem {
 
 interface DropDownFieldProps {
   data?: DropDownItem[];
-  value?: DropDownItem | DropDownItem[] | null;
+  value?:  any;
   onChange: (item: DropDownItem | DropDownItem[]) => void;
   error?: string;
   style?: ViewStyle | ViewStyle[];

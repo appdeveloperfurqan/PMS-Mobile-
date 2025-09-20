@@ -7,7 +7,7 @@ const baseQuery = fetchBaseQuery({
   prepareHeaders: (headers, { getState }) => {
     const state = getState() as RootState
     const token = state?.auth?.token
-
+console.log(token)
     if (token) {
       headers.set('Authorization', `Bearer ${token}`)
     }
@@ -52,6 +52,6 @@ export const apiSlice = createApi({
   baseQuery: loggingBaseQuery,
   refetchOnFocus: true,
   refetchOnReconnect: true,
-  tagTypes: ['User', 'projects', 'Users', 'Chats', 'Tasks'] as const,
+  tagTypes: ['User', 'projects', 'Users', 'Chats', 'Tasks', 'Reports'] as const,
   endpoints: () => ({}),
 })

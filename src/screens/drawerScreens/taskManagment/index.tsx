@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, FlatList, ActivityIndicator } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
@@ -16,12 +16,11 @@ import { screenNames } from "@/navigation/screenNames";
 import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
 import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
 import { useAllTasksQuery } from "@/services/apis/taskSlice";
-import { DropDownItem, Task } from "@/navigation/types";
+import { Task } from "@/navigation/types";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useDebounce } from "@/hooks/useDebounce";
-import { styles } from "./styles";
 import { prioritiesData, projectCategories, projectStatus } from "@/utilities/dummyData";
-import { useAllProjectsQuery } from "@/services/apis/projectsSlice";
+import { styles } from "./styles";
 
 type RootStackParamList = {
     [screenNames.PROJECTS]: undefined;
@@ -40,9 +39,6 @@ const TaskManagment: React.FC = () => {
     const [page, setPage] = useState<number>(1)
     const [tasks, setTasks] = useState<Task[]>([])
     const [filters, setFilters] = useState({ status: "", priority: "", category: "", projectId: "" })
-    const [projectPage, setProjectPage] = useState(1)
-    const [projectTotalPages, setProjectTotalPages] = useState(1)
-    const [projects, setProjects] = useState<[]>([])
 
     const filterData = [
         { key: "status", label: "Status", data: projectStatus },
@@ -59,11 +55,6 @@ const TaskManagment: React.FC = () => {
         refetch,
     } = useAllTasksQuery(
         { page, limit: 10, search: debouncedSearch, ...filters },
-        { refetchOnMountOrArgChange: true }
-    )
-
-    const { data: projectsRes, isFetching: loadingProjects } = useAllProjectsQuery(
-        { page: projectPage, limit: 10 },
         { refetchOnMountOrArgChange: true }
     )
 
@@ -86,12 +77,6 @@ const TaskManagment: React.FC = () => {
         setRefreshing(false)
     }
 
-    const projectList = useMemo(
-        () => projects.map((p: DropDownItem) => ({ _id: p._id, name: p.name })),
-        [projects]
-    )
-
-
     const handleApplyFilters = (newFilters: Record<string, any>) => {
         setPage(1)
         setFilters({
@@ -113,14 +98,6 @@ const TaskManagment: React.FC = () => {
     }, [data])
 
     useEffect(() => {
-        if (!projectsRes?.data) return
-
-        setProjectTotalPages(projectsRes.pagination?.totalPages || 1)
-        setProjects(prev => projectPage === 1 ? projectsRes.data : [...prev, ...projectsRes.data])
-    }, [projectsRes, projectPage])
-
-
-    useEffect(() => {
         setPage(1)
     }, [debouncedSearch])
 
@@ -138,20 +115,22 @@ const TaskManagment: React.FC = () => {
                             <ProjectProgress
                                 Icon={<LaoderIcon height={wp(5)} width={wp(5)} />}
                                 progress
-                                item={{}}
+                            // item={{}}
                             />
                             <ProjectProgress
                                 Icon={<UsersWhite height={wp(5)} width={wp(5)} />}
-                                item={{}}
+                                // item={{}}
                                 users
                             />
                         </View>
 
                         <View style={styles.rowBetween}>
-                            <ProjectProgress item={{}} check />
+                            <ProjectProgress
+                                // item={{}}
+                                check />
                             <ProjectProgress
                                 Icon={<CalendarWhite height={wp(5)} width={wp(5)} />}
-                                item={{}}
+                                // item={{}}
                                 calendar
                             />
                         </View>
@@ -217,11 +196,6 @@ const TaskManagment: React.FC = () => {
                     isTask
                     data={filterData}
                     onApply={handleApplyFilters}
-                    projects={projectList}
-                    projectPage={projectPage}
-                    projectTotalPages={projectTotalPages}
-                    loadingProjects={loadingProjects}
-                    onLoadMoreProjects={() => setProjectPage((prev) => prev + 1)}
                 />
             </RbSheetComponet>
 

@@ -609,6 +609,15 @@ export const projectStatus = [
   { _id: 8, name: "Stopped", value: "stopped" },
   { _id: 9, name: "Completed", value: "completed" },
 ]
+
+export const reportStatus = [
+  { _id: 1, name: "All Status", value: undefined  },
+  { _id: 2, name: "Draft", value: "draft" },
+  { _id: 3, name: "Submitted", value: "submitted" },
+  { _id: 4, name: "Approved", value: "approved" },
+  { _id: 5, name: "Rejected", value: "rejected" },
+]
+
 export const chatTypeData = [
   { _id: 1, name: 'Team Chat (Inhouse)', value: 'inhouse' },
   { _id: 2, name: 'Client Chat', value: 'client' },
@@ -639,6 +648,36 @@ export const projectCategories = [
   { _id: 7, name: "Maintenance", value: "maintenance" },
   { _id: 8, name: "Research", value: "research" },
   { _id: 9, name: "Other", value: "other" },
+];
+
+export const reportType = [
+  { _id: 1, name: "Daily Report", value: "daily" },
+  { _id: 2, name: "Sprint Report", value: "sprint" },
+  { _id: 3, name: "Project Report", value: "project" },
+  { _id: 4, name: "Team Report", value: "team" },
+  { _id: 5, name: "Custom Report", value: "custom" },
+];
+
+export const typeFilterType = [
+  { _id: 1, name: 'All Types', value: undefined },
+  { _id: 1, name: "Daily Report", value: "daily" },
+  { _id: 2, name: "Sprint Report", value: "sprint" },
+  { _id: 3, name: "Project Report", value: "project" },
+  { _id: 4, name: "Team Report", value: "team" },
+  { _id: 5, name: "Custom Report", value: "custom" },
+];
+
+export const activityTypes = [
+  { _id: 1, name: "Task Work", value: "task" },
+  { _id: 2, name: "R&D", value: "rnd" },
+  { _id: 3, name: "Blocker Resolution", value: "blocker" },
+  { _id: 4, name: "Bug Fix", value: "fix" },
+  { _id: 5, name: "Testing", value: "testing" },
+  { _id: 6, name: "Meeting", value: "meeting" },
+  { _id: 7, name: "Code Review", value: "code-review" },
+  { _id: 8, name: "Setup/Config", value: "setup" },
+  { _id: 9, name: "Onboarding", value: "onboard" },
+  { _id: 10, name: "Other", value: "other" },
 ];
 
 export const rolesData = [

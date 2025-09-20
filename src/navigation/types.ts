@@ -145,11 +145,18 @@ export type Member = {
   time: string;
   skills: string[];
 }
-
 export interface DropDownItem {
+  id?: string | number
+  _id?: string | number
+  name?: string
+  title?: string
+  value?: string
+}
+
+export interface DropDownTitleItem {
   id: string | number;
   _id?: string | number;
-  name: string;
+  title: string;
 }
 
 export interface PriorityOption {
@@ -251,3 +258,125 @@ export type Subtask = {
   _id?: string;
   title: string;
 };
+
+export interface Activity {
+  type: string;
+  description: string;
+  taskId?: string;
+  taskTitle?: string;
+  timeSpent: number;
+  notes?: string;
+}
+
+export type FilterField = {
+  key: string;
+  label: string;
+  data: any[];
+  height?: number;
+}
+
+export type FilterSheetProps = {
+  data: FilterField[];
+  initialValues?: Record<string, string>;
+  label?: string;
+  onApply?: (filters: Record<string, string>) => void;
+  onReset?: () => void;
+  isTask?: boolean;
+  isReport?: boolean;
+}
+
+export interface DailyReport {
+  _id: string
+  title: string;
+  description: string;
+  type: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  taskIds: string[];
+  reportDate: string;
+  totalHours: number;
+  userName: string;
+  activities: Activity[];
+  blockers?: string;
+  achievements: string[];
+  nextDayPlan?: string;
+  tags?: string[];
+}
+
+export interface ReportResponse {
+  success: boolean;
+  message: string;
+  data: DailyReport[];
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+export interface FormReportValues {
+  activityType: {
+    _id: string
+    name: string
+    value: string
+  } | null
+  relatedTask?: {
+    _id: string
+    title: string
+  } | null
+  timeSpent: string
+  description: string
+  notes?: string
+  project?: {
+    _id: string
+    name: string
+  } | null
+}
+
+export interface addReportValues {
+  title: string;
+  type: any;
+  project: any;
+  reportDate: string;
+  description: string;
+  blockers: string;
+  achievements: { name: string }[];
+  nextDayPlan: string;
+  tags: { name: string }[];
+}
+
+export interface ReportActivity {
+  type: string | null
+  description: string
+  taskId: string | null
+  taskTitle: string | null
+  timeSpent: number
+  notes?: string
+  projectId: string | null
+  projectName: string | null
+}
+export interface ReportPayload {
+  title: string
+  description: string
+  type: string
+  projectId: string | null
+  projectName: string | null
+  reportDate: string
+  totalHours: number
+  blockers: string
+  achievements: string[]
+  tags: string[]
+  nextDayPlan: string
+  activities: ReportActivity[]
+}
+
+export interface ApiErrorResponse {
+  status: number
+  data: {
+    success: boolean
+    message: string
+    error?: string
+  }
+}

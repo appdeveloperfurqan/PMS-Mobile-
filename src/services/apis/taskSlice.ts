@@ -25,22 +25,48 @@ export const taskSlice = apiSlice.injectEndpoints({
             invalidatesTags: [{ type: "Tasks", id: "LIST" }],
         }),
 
+        // allTasks: builder.query<
+        //     AllTasksResponse,
+        //     { page?: number; limit?: number; status?: string; priority?: string; category?: string; search?: string; projectId: string }
+        // >({
+        //     query: (params) => ({
+        //         url: "tasks",
+        //         params,
+        //     }),
+        //     providesTags: (result) =>
+        //         result
+        //             ? [
+        //                 ...result.data.map((task) => ({ type: "Tasks" as const, id: task._id })),
+        //                 { type: "Tasks", id: "LIST" },
+        //             ]
+        //             : [{ type: "Tasks", id: "LIST" }],
+        // }),
+
         allTasks: builder.query<
             AllTasksResponse,
-            { page?: number; limit?: number; status?: string; priority?: string; category?: string; search?: string; projectId: string }
+            {
+                page?: number
+                limit?: number
+                status?: string
+                priority?: string
+                category?: string
+                search?: string
+                projectId?: string
+            }
         >({
             query: (params) => ({
-                url: "tasks",
+                url: 'tasks',
                 params,
             }),
             providesTags: (result) =>
                 result
                     ? [
-                        ...result.data.map((task) => ({ type: "Tasks" as const, id: task._id })),
-                        { type: "Tasks", id: "LIST" },
+                        ...result.data.map((task) => ({ type: 'Tasks' as const, id: task._id })),
+                        { type: 'Tasks', id: 'LIST' },
                     ]
-                    : [{ type: "Tasks", id: "LIST" }],
+                    : [{ type: 'Tasks', id: 'LIST' }],
         }),
+
 
         taskDetail: builder.query<Task, string>({
             query: (id: string) => `tasks/${id}`,
