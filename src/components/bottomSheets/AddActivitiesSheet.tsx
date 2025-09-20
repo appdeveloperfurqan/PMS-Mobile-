@@ -8,7 +8,7 @@ import { activityTypes } from '@/utilities/dummyData'
 import { FormReportValues } from '@/navigation/types'
 import { activityValidation } from '@/utilities/validationSchemas'
 import { hp } from '@/theme'
-import { usePaginatedProjects } from '@/hooks/usePaginatedProjects'
+import { usePaginatedTasks } from '@/hooks/usePaginatedTasks'
 
 type AddActivitiesSheetProps = {
     onAddActivity: (activity: FormReportValues) => void
@@ -16,13 +16,7 @@ type AddActivitiesSheetProps = {
 
 const AddActivitiesSheet: React.FC<AddActivitiesSheetProps> = ({ onAddActivity }) => {
 
-    const {
-        page,
-        setPage,
-        totalPages,
-        projectList,
-        isLoading,
-    } = usePaginatedProjects()
+    const { page, setPage, totalPages, tasksList, isLoading } = usePaginatedTasks()
 
     const { control, handleSubmit, formState: { errors } } = useForm<FormReportValues>({
         defaultValues: {
@@ -31,7 +25,7 @@ const AddActivitiesSheet: React.FC<AddActivitiesSheetProps> = ({ onAddActivity }
             timeSpent: '',
             description: '',
             notes: '',
-        },
+        }
     })
 
     const onSubmit = (data: FormReportValues) => {
@@ -63,12 +57,12 @@ const AddActivitiesSheet: React.FC<AddActivitiesSheetProps> = ({ onAddActivity }
                 />
 
                 <FormField
-                    dropDownData={projectList}
+                    dropDownData={tasksList}
                     type="dropdown"
-                    name="project"
+                    name="relatedTask"
                     control={control}
-                    label="Select Project"
-                    placeholder="Choose Project"
+                    label="Select Task"
+                    placeholder="Choose Task"
                     page={page}
                     totalPages={totalPages}
                     loading={isLoading}

@@ -57,22 +57,25 @@ const AddReport: React.FC = () => {
   const [addReport, { isLoading: reportLoading }] = useAddReportMutation()
 
   const onSubmit: SubmitHandler<addReportValues> = async (values) => {
+
     const formattedActivities: ReportActivity[] = activities.map(act => ({
       type: act.activityType?.value ?? null,
       description: act.description,
-      taskId: act.relatedTask?._id ?? null,
-      taskTitle: act.relatedTask?.title ?? null,
-      timeSpent: Number(act.timeSpent) || 0,
+      taskId: act.relatedTask?._id?.toString() ?? "",
+      taskTitle: act.relatedTask?.name ?? null,
+      timeSpent: Number(act?.timeSpent) || 0,
       notes: act.notes,
-      projectId: act.project?._id ?? null,
-      projectName: act.project?.name ?? null,
     }))
 
     const payload: ReportPayload = {
-      ...values,
+      title: values.title,
       type: values.type?.value ?? null,
       projectId: values.project?._id ?? null,
       projectName: values.project?.name ?? null,
+      reportDate: values.reportDate,
+      description: values.description,
+      blockers: values.blockers,
+      nextDayPlan: values.nextDayPlan,
       totalHours: formattedActivities.reduce((sum, a) => sum + a.timeSpent, 0),
       achievements: values.achievements.map(a => a.name),
       tags: values.tags.map(t => t.name),

@@ -19,8 +19,8 @@ import { screenNames } from "@/navigation/screenNames"
 import CustomeLoader from "@/core/CustomeLoader"
 import { Subtask } from "@/navigation/types"
 import LogoutModal from "@/components/LogoutModal"
-import { styles } from "./styles"
 import { showToast, toastTypes } from "@/utilities/toastConfig"
+import { styles } from "./styles"
 
 type RootStackParamList = {
   PROJECT_DETAILS: { task: { _id: string;[key: string]: any } }
@@ -30,7 +30,7 @@ type RootStackParamList = {
 type TaskDetailRouteProp = RouteProp<RootStackParamList, 'PROJECT_DETAILS'>
 
 const TaskDetail: React.FC = () => {
-  const navigation = useNavigation()
+  const navigation = useNavigation<any>()
   const route = useRoute<TaskDetailRouteProp>()
   const { task } = route.params
 
@@ -169,7 +169,7 @@ const TaskDetail: React.FC = () => {
         isVisible={showDelModal}
         onClose={() => setShowDelModal(false)}
         buttonText='Delete'
-        onPress={()=> handleDeleteTask()}
+        onPress={() => handleDeleteTask()}
         isLoading={isDeleting}
         Icon={<DelIcon height={wp(7)} width={wp(7)} />}
       />

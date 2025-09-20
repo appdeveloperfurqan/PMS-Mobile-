@@ -354,8 +354,6 @@ export interface ReportActivity {
   taskTitle: string | null
   timeSpent: number
   notes?: string
-  projectId: string | null
-  projectName: string | null
 }
 export interface ReportPayload {
   title: string
