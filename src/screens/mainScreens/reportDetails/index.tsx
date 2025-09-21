@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { colors, wp, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
@@ -14,6 +14,7 @@ import {
   ClockGray,
   CrossIcon,
   DelBlack,
+  DelIcon,
   EditBlack,
   PauseIcon,
   SprintIcon,
@@ -23,13 +24,53 @@ import {
 import TagCard from "@/components/projectDetails/TagCard";
 import InfoRow from "@/components/InfoRow";
 import { styles } from "./styles";
+import { useDeleteReportMutation, useReportDetailQuery } from "@/services/apis/reportApi";
+import { showToast, toastTypes } from "@/utilities/toastConfig";
+import { screenNames } from "@/navigation/screenNames";
+import LogoutModal from "@/components/LogoutModal";
 
-const ReportDetail = () => {
-  const navigation = useNavigation<any>();
+type RootStackParamList = {
+  REPORT_DETAIL: { report: { _id: string;[key: string]: any } }
+  ADD_REPORT: { reportId: string }
+}
+
+type TaskDetailRouteProp = RouteProp<RootStackParamList, 'REPORT_DETAIL'>
+
+const ReportDetail: React.FC = () => {
+  const navigation = useNavigation<any>()
+  const route = useRoute<TaskDetailRouteProp>()
+  const { report } = route?.params || {}
+
+  const [showDelModal, setShowDelModal] = useState(false)
+
+  const skip = !report?.id
+  const { data: reportData, isLoading } = useReportDetailQuery(report.id, {
+    skip,
+    refetchOnMountOrArgChange: true
+  })
+
+  const [deleteTask, { isLoading: isDeleting }] = useDeleteReportMutation()
+
+  const reportInfo = reportData?.data
+
+  const handleDeleteReport = async () => {
+    if (!report?.id) return
+
+    try {
+      await deleteTask(report.id).unwrap()
+      setShowDelModal(false)
+      showToast('Report deleted successfully.', 'Success', toastTypes.success)
+      navigation.goBack()
+    } catch (err) {
+      console.error('Failed to delete task', err)
+      showToast('Failed to delete task', 'Error', toastTypes.error)
+    }
+  }
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
+        {/* Header */}
         <View style={styles.header}>
           <View style={globalStyles.flexRowGap}>
             <Pressable onPress={() => navigation.goBack()}>
@@ -45,51 +86,82 @@ const ReportDetail = () => {
             </AppText>
           </View>
           <View style={globalStyles.flexRowGap}>
-            <EditBlack height={20} width={20} />
-            <DelBlack height={20} width={20} />
+            <Pressable
+              onPress={() =>
+                navigation.navigate(screenNames.ADD_REPORT, { reportId: reportInfo?.id })
+              }
+            >
+              <EditBlack height={20} width={20} />
+            </Pressable>
+            <Pressable onPress={() => setShowDelModal(true)}>
+              <DelBlack height={20} width={20} />
+            </Pressable>
           </View>
         </View>
 
+        {/* Report Title */}
         <AppText
           variant={Variant.regularFontSemiBold}
           style={styles.taskTitle}
           color={colors.black}
         >
-          Daily Development Report Authentication Module
+          {reportInfo?.title}
         </AppText>
 
+        {/* Tags for type + status */}
         <View style={globalStyles.flexRowGap}>
-          <TagCard label="High" bgColor={colors.lightRed} textColor={colors.red} />
-          <TagCard label="Backend" bgColor={colors.lightBlue} textColor={colors.blue} />
+          <TagCard
+            label={reportInfo?.type || "N/A"}
+            bgColor={colors.lightBlue}
+            textColor={colors.blue}
+          />
+          <TagCard
+            label={reportInfo?.status || "N/A"}
+            bgColor={colors.lightRed}
+            textColor={colors.red}
+          />
         </View>
 
+        {/* Description */}
         <AppText color={colors.textGray} variant={Variant.body}>
-          Create secure login/register endpoints with JWT tokens
+          {reportInfo?.description}
         </AppText>
 
+        {/* Project Info */}
         <View style={styles.descriptionRow}>
           <CheckGray height={wp(4)} width={wp(4)} />
-          <AppText variant={Variant.caption}>E-commerce Platform Development</AppText>
+          <AppText variant={Variant.caption}>{reportInfo?.projectName}</AppText>
         </View>
 
+        {/* Info Section */}
         <View style={styles.infoSection}>
-          <InfoRow icon={UserGray} label="assignee" />
-          <InfoRow icon={CalendarGray} label="date" />
-          <InfoRow icon={ClockGray} label="hours" />
-          <InfoRow icon={SprintIcon} label="sprint" />
+          <InfoRow icon={UserGray} label={reportInfo?.userName || "N/A"} />
+          <InfoRow
+            icon={CalendarGray}
+            label={reportInfo?.reportDate ? new Date(reportInfo.reportDate).toDateString() : "N/A"}
+          />
+          <InfoRow icon={ClockGray} label={`${reportInfo?.totalHours ?? 0}h`} />
+          <InfoRow icon={SprintIcon} label={reportInfo?.userRole || "N/A"} />
         </View>
 
         <View style={globalStyles.divider} />
 
+        {/* Activities */}
         <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.bodyMedium}>
-          Activities (5)
+          Activities ({reportInfo?.activities?.length ?? 0})
         </AppText>
         <View style={globalStyles.flexRowWrap}>
-          {[1, 2, 3, 4, 5].map((item) => (
-            <TagCard key={item} label="Fixed Bug #123" bgColor={colors.grayE7} textColor={colors.black} />
+          {reportInfo?.activities?.map((activity: any) => (
+            <TagCard
+              key={activity._id}
+              label={activity.taskTitle}
+              bgColor={colors.grayE7}
+              textColor={colors.black}
+            />
           ))}
         </View>
 
+        {/* Tags */}
         <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.bodyMedium}>
           Tags
         </AppText>
@@ -97,26 +169,49 @@ const ReportDetail = () => {
           <View style={styles.tagIconWrapper}>
             <TagIcon height={wp(5)} width={wp(5)} />
           </View>
-          {["Authentication", "Security", "Backend"].map((item) => (
-            <TagCard key={item} label={item} textColor={colors.black} borderColor={colors.borderGray} />
+          {reportInfo?.tags?.map((tag: any) => (
+            <TagCard
+              key={tag}
+              label={tag}
+              textColor={colors.black}
+              borderColor={colors.borderGray}
+            />
           ))}
         </View>
 
         <View style={styles.statusContainer}>
           <View style={styles.statusOnHold}>
             <PauseIcon height={wp(4)} width={wp(4)} />
-            <AppText color={colors.black} variant={Variant.caption}>On Hold</AppText>
+            <AppText color={colors.black} variant={Variant.caption}>
+              On Hold
+            </AppText>
           </View>
           <View style={styles.statusComplete}>
             <CheckGreen height={wp(4)} width={wp(4)} />
-            <AppText color={colors.green} variant={Variant.caption}>Complete</AppText>
+            <AppText color={colors.green} variant={Variant.caption}>
+              Complete
+            </AppText>
           </View>
           <View style={styles.statusReject}>
             <CrossIcon height={wp(4)} width={wp(4)} />
-            <AppText color={colors.red} variant={Variant.caption}>Reject</AppText>
+            <AppText color={colors.red} variant={Variant.caption}>
+              Reject
+            </AppText>
           </View>
         </View>
       </View>
+
+      {/* Delete Modal */}
+      <LogoutModal
+        label="Are You sure?"
+        description="This action cannot be undone. This will permanently delete the report and remove it from the database."
+        isVisible={showDelModal}
+        onClose={() => setShowDelModal(false)}
+        buttonText="Delete"
+        onPress={() => handleDeleteReport()}
+        isLoading={isDeleting}
+        Icon={<DelIcon height={wp(7)} width={wp(7)} />}
+      />
     </AppWrapper>
   );
 };

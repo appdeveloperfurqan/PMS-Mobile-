@@ -1,52 +1,46 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { useForm, SubmitHandler, Controller, useFieldArray } from "react-hook-form";
-
+import { useForm, SubmitHandler } from "react-hook-form";
 import { colors, hp, wp } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
-import { styles } from "./styles";
-
 import AppWrapper from "@/core/AppWrapper";
-import {
-  AppButton,
-  AppInputField,
-  AppText,
-  FormField,
-  Pressable,
-  Scrollable,
-} from "@/core";
+import { AppButton, AppText, FormField, Pressable, RbSheetComponet, Scrollable } from "@/core";
 import { Variant } from "@/core/AppText";
 import TabHeader from "@/components/TabHeader";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { DelBlack, DelIcon, TagIcon } from "@/assets/svg";
-import TagCard from "@/components/projectDetails/TagCard";
-
-interface FormValues {
-  title: string;
-  type: string;
-  project: string;
-  reportDate: string;
-  description: string;
-  blockers: string;
-  reportingManager: string;
-  achievements: { name: string }[];
-  nextDayPlan: string;
-  tags: { name: string }[];
-}
+import { useAddReportMutation } from "@/services/apis/reportApi";
+import AddActivitiesSheet from "@/components/bottomSheets/AddActivitiesSheet";
+import ActivityCard from "@/components/ActivityCard";
+import { addReportValues, ApiErrorResponse, FormReportValues, ReportActivity, ReportPayload } from "@/navigation/types";
+import { reportType } from "@/utilities/dummyData";
+import { usePaginatedProjects } from "@/hooks/usePaginatedProjects";
+import { showToast, toastTypes } from "@/utilities/toastConfig";
+import { styles } from "./styles";
 
 type RootStackParamList = {
   ProjectDetailScreen: { id: string };
-};
+}
 
 const AddReport: React.FC = () => {
+  const activitySheetRef = useRef<any>(null)
+  const [activities, setActivities] = useState<FormReportValues[]>([])
+
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+
+  const {
+    page,
+    setPage,
+    totalPages,
+    projectList,
+    isLoading,
+  } = usePaginatedProjects()
 
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormValues>({
+  } = useForm<addReportValues>({
     defaultValues: {
       title: "",
       type: "",
@@ -54,39 +48,59 @@ const AddReport: React.FC = () => {
       reportDate: "",
       description: "",
       blockers: "",
-      reportingManager: "",
       achievements: [],
       nextDayPlan: "",
       tags: [],
     },
   });
 
-  // separate arrays
-  const {
-    fields: achievementFields,
-    append: appendAchievement,
-    remove: removeAchievement,
-  } = useFieldArray({
-    control,
-    name: "achievements",
-  });
+  const [addReport, { isLoading: reportLoading }] = useAddReportMutation()
 
-  const {
-    fields: tagFields,
-    append: appendTag,
-    remove: removeTag,
-  } = useFieldArray({
-    control,
-    name: "tags",
-  });
+  const onSubmit: SubmitHandler<addReportValues> = async (values) => {
 
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    console.log("Form Submitted:", data);
-    navigation.navigate("ProjectDetailScreen", { id: "123" });
-  };
+    const formattedActivities: ReportActivity[] = activities.map(act => ({
+      type: act.activityType?.value ?? null,
+      description: act.description,
+      taskId: act.relatedTask?._id?.toString() ?? "",
+      taskTitle: act.relatedTask?.name ?? null,
+      timeSpent: Number(act?.timeSpent) || 0,
+      notes: act.notes,
+    }))
+
+    const payload: ReportPayload = {
+      title: values.title,
+      type: values.type?.value ?? null,
+      projectId: values.project?._id ?? null,
+      projectName: values.project?.name ?? null,
+      reportDate: values.reportDate,
+      description: values.description,
+      blockers: values.blockers,
+      nextDayPlan: values.nextDayPlan,
+      totalHours: formattedActivities.reduce((sum, a) => sum + a.timeSpent, 0),
+      achievements: values.achievements.map(a => a.name),
+      tags: values.tags.map(t => t.name),
+      activities: formattedActivities,
+    }
+
+    try {
+      await addReport(payload).unwrap()
+      showToast('Report submitted successfully', 'Success', toastTypes.success)
+      navigation.goBack()
+    } catch (error) {
+      const err = error as ApiErrorResponse
+      console.error("Failed to submit report:", error)
+      showToast(err.data.error ?? err.data.message, 'Error', toastTypes.error)
+
+    }
+  }
+
+  const handleAddActivity = (activity: FormReportValues) => {
+    setActivities(prev => [...prev, activity])
+    activitySheetRef.current?.close()
+  }
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Add Report" />
 
@@ -106,7 +120,9 @@ const AddReport: React.FC = () => {
               rules={{ required: "Title is required" }}
               error={errors.title?.message}
             />
+
             <FormField
+              dropDownData={reportType}
               type="dropdown"
               control={control}
               name="type"
@@ -115,17 +131,25 @@ const AddReport: React.FC = () => {
               rules={{ required: "Type is required" }}
               error={errors.type?.message}
             />
+
             <FormField
+              dropDownData={projectList}
               type="dropdown"
-              control={control}
               name="project"
-              label="Project"
-              placeholder="Select project"
+              control={control}
               rules={{ required: "Project is required" }}
-              error={errors.project?.message}
-            />
+              label="Project"
+              placeholder="Select Project"
+              page={page}
+              totalPages={totalPages}
+              loading={isLoading}
+              onLoadMore={() => {
+                if (page < totalPages) setPage(prev => prev + 1)
+              }}
+              error={errors.project?.message} />
+
             <FormField
-              type="dropdown"
+              type="datePicker"
               control={control}
               name="reportDate"
               label="Report Date"
@@ -133,6 +157,7 @@ const AddReport: React.FC = () => {
               rules={{ required: "Report Date is required" }}
               error={errors.reportDate?.message}
             />
+
             <FormField
               type="textInput"
               control={control}
@@ -143,42 +168,28 @@ const AddReport: React.FC = () => {
               error={errors.description?.message}
             />
 
-            {/* Activities example card (replace with field array later if dynamic) */}
             <View style={globalStyles.rowJustify}>
               <AppText variant={Variant.regularFontSemiBold}>Activities</AppText>
-              <View style={globalStyles.flexRowGap}> <AppText color={colors.textGray} variant={Variant.body}> Total: 5 hrs </AppText>
-                <Pressable onPress={() => { }} style={styles.addButton} >
-                  <VectorIcons name={iconLibName.Ionicons} size={hp(3)} color={colors.white} iconName="add" />
-                  <AppText color={colors.white} variant={Variant.body}> Add Activity </AppText>
-                </Pressable>
-              </View>
-            </View>
-            <View style={globalStyles.cardContainer}>
-              <View style={globalStyles.rowJustify}>
+              <Pressable style={styles.addButton} onPress={() => activitySheetRef.current.open()}>
                 <View style={globalStyles.flexRowGap}>
-                  <TagCard
-                    style={{ marginBottom: 0 }}
-                    label="Bug Fix"
-                    bgColor={colors.offwhite1}
-                    textColor={colors.black}
-                  />
-                  <AppText color={colors.textGray} variant={Variant.smallCaption}>
-                    2h
-                  </AppText>
+                  <VectorIcons name={iconLibName.Ionicons} size={hp(3)} color={colors.white} iconName="add" />
+                  <AppText color={colors.white} variant={Variant.body}>Add Activity</AppText>
                 </View>
-                <Pressable>
-                  <DelBlack height={wp(5)} width={wp(5)} />
-                </Pressable>
-              </View>
-              <AppText color={colors.black} variant={Variant.body}>
-                Description here...
-              </AppText>
-              <AppText color={colors.textGray} variant={Variant.body}>
-                Notes optional...
-              </AppText>
+              </Pressable>
             </View>
 
-            {/* Blockers */}
+            {activities.map((act: FormReportValues, idx: number) => (
+              <ActivityCard
+                key={idx}
+                activity={act}
+                onDelete={() =>
+                  setActivities((prev: FormReportValues[]) =>
+                    prev.filter((_, i) => i !== idx)
+                  )
+                }
+              />
+            ))}
+
             <FormField
               type="textInput"
               control={control}
@@ -189,17 +200,6 @@ const AddReport: React.FC = () => {
               error={errors.blockers?.message}
             />
 
-            {/* Manager */}
-            <FormField
-              type="dropdown"
-              control={control}
-              name="reportingManager"
-              label="Reporting Manager"
-              placeholder="Select manager"
-              error={errors.reportingManager?.message}
-            />
-
-            {/* Achievements */}
             <FormField
               control={control}
               name="achievements"
@@ -209,7 +209,6 @@ const AddReport: React.FC = () => {
               rules={{ required: "Achievement is required" }}
             />
 
-            {/* Next Day Plan */}
             <FormField
               type="textInput"
               control={control}
@@ -237,13 +236,20 @@ const AddReport: React.FC = () => {
             <AppButton
               onPress={handleSubmit(onSubmit)}
               text="Submit Report"
+              isLoading={reportLoading}
               style={styles.button}
             />
           </View>
         </Scrollable>
       </View>
-    </AppWrapper>
-  );
-};
 
-export default AddReport;
+
+      <RbSheetComponet ref={activitySheetRef} height={hp(80)}>
+        <AddActivitiesSheet onAddActivity={handleAddActivity} />
+      </RbSheetComponet>
+
+    </AppWrapper>
+  )
+}
+
+export default AddReport
