@@ -14,10 +14,11 @@ import { colors, hp, wp } from '@/theme';
 import { Pressable, RbSheetComponet } from '@/core';
 import { InputCamera, InputPlus, Send } from '@/assets/svg';
 import socketService from '@/services/socket.service';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { delay, generatePresignedPutUrl, isIOS, openCamera, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from '@/utilities/helperFunctions';
 import { ChatItem } from './RenderChatItem';
 import MediaPickerRBSheet, { MediaItem } from './MediaPickerRBSheet';
+import { addMessage } from '@/store/messagesSlice';
 
 const MAX_TRANSLATE_Y = -120;
 
@@ -34,6 +35,7 @@ interface ChatSenderCompProps {
 
 const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages, replyTo, closeReply, handleSendCameraImage }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
+    const dispatch = useDispatch();
     const token = useSelector((state: any) => state.auth.token)
     const { isRecording, recordTime, audioPath, startRecording, stopRecording, audioSize } = useAudioRecorder();
     const [record, setRecord] = useState<boolean>(false);
@@ -145,27 +147,29 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
         }
         console.log("imageData", audioFile, audioSize)
         // return
+        const newMessage = {
+            content: message,
+            createdAt: new Date().toISOString(),
+            _id: Date.now().toString(),
+            chatId: chatId,
+            contentType: "audio",
+            sender: {
+                _id: userInfo?.id,
+                name: userInfo?.name,
+                profilePic: userInfo?.profilePic
+            },
+            senderName: userInfo?.name,
+            sending: true,
+            attachments: [{
+                name: filename,
+                url: filePath,
+                size: size,
+                type: 'audio'
+            }]
+        };
+        dispatch(addMessage({ chatId, message: newMessage }));
         setLocalMessages((prevMessages: any) => {
-            const newMessage = {
-                content: message,
-                createdAt: new Date().toISOString(),
-                _id: Date.now().toString(),
-                chatId: chatId,
-                contentType: "audio",
-                sender: {
-                    _id: userInfo?.id,
-                    name: userInfo?.name,
-                    profilePic: userInfo?.profilePic
-                },
-                senderName: userInfo?.name,
-                sending: true,
-                attachments: [{
-                    name: filename,
-                    url: filePath,
-                    size: size,
-                    type: 'audio'
-                }]
-            };
+
             return [...prevMessages, newMessage];
         })
         const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(audioFile, token);
@@ -201,28 +205,32 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
 
     const handleSendMesssage = async (attachments?: any) => {
         if (!message) return
+        const newMessage = {
+            _id: Date.now().toString(),
+            chatId: chatId,
+            contentType: "text",
+            sender: {
+                _id: userInfo?.id,
+                name: userInfo?.name,
+                profilePic: userInfo?.profilePic
+            },
+            senderName: userInfo?.name,
+            senderRole: userInfo?.role,
+            content: message,
+            createdAt: new Date().toISOString(),
+            replyTo: replyTo?._id ? {
+                content: replyTo?.content,
+                messageId: replyTo,
+                senderName: replyTo?.senderName
+            } : undefined,
+
+            sending: true
+        };
         setLocalMessages((prevMessages: any) => {
-            const newMessage = {
-                content: message,
-                createdAt: new Date().toISOString(),
-                _id: Date.now().toString(),
-                chatId: chatId,
-                contentType: "text",
-                sender: {
-                    _id: userInfo?.id,
-                    name: userInfo?.name,
-                    profilePic: userInfo?.profilePic
-                },
-                replyTo: replyTo?._id ? {
-                    content: replyTo?.content,
-                    messageId: replyTo,
-                    senderName: replyTo?.senderName
-                } : undefined,
-                senderName: userInfo?.name,
-                sending: true
-            };
+
             return [...prevMessages, newMessage];
         })
+
         const messageOptions = {
             messageType: "text",
             contentType: "text",
@@ -234,6 +242,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             message,
             messageOptions
         );
+        dispatch(addMessage({ chatId, message: newMessage }));
         closeReply?.();
         setMessage('');
     };

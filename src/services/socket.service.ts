@@ -1,6 +1,8 @@
 import { io, Socket } from "socket.io-client";
 import { ChatMessage, TypingStatus, UserStatus } from "@/navigation/types";
 import { SOCKET_URL } from "@/utilities/var";
+import { addMessage } from "@/store/messagesSlice";
+import { store } from "@/store/store";
 
 class SocketService {
   private socket: Socket | null = null;
@@ -122,7 +124,9 @@ class SocketService {
   }
 
   onMessageReceived(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
-    this.socket?.on("receive-message", callback);
+    this.socket?.on("receive-message", (data: any) => {
+      store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
+    });
   }
 
   onMessageEdited(callback: (data: { messageId: string; newContent: string; editedAt: Date; chatId: string }) => void) {

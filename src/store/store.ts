@@ -2,7 +2,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { persistStore, persistReducer } from "redux-persist";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import chatReducer from "./messagesSlice"; // import your chat slice
 import authReducer from "./authSlice";
 import { apiSlice } from "@/services/apiSlice";
 import selectUsersReducer from "./selectUsers"; 
@@ -15,6 +15,7 @@ const persistConfig = {
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  chat: chatReducer,
   selectUsers: selectUsersReducer,
   [apiSlice.reducerPath]: apiSlice.reducer,
 });
