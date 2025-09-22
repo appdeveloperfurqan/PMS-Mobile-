@@ -80,12 +80,13 @@ const AddTask: React.FC = () => {
       if (taskId) {
         await updateTask({ id: taskId, data: payload }).unwrap();
         showToast("Task updated successfully!", "Success", toastTypes.success);
-        navigation.goBack()    
       } else {
         await addTask(payload).unwrap();
         showToast("Task created successfully!", "Success", toastTypes.success);
-        navigation.navigate(screenNames.TASK_MANAGEMENT);
       }
+      navigation.navigate(screenNames.DRAWER_NAVIGATION, {
+        screen: screenNames.TASK_MANAGEMENT,
+      });
 
     } catch (err) {
       console.error("Failed to submit task:", err);
@@ -93,7 +94,6 @@ const AddTask: React.FC = () => {
     }
   }
 
-  // To Display/filter Assignee and projects
   useEffect(() => {
     if (!usersRes?.data) return
     const filtered = usersRes.data.filter((m: Member) => m.role !== "pm" && m.role !== "client")

@@ -12,15 +12,19 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { useAddReportMutation, useUpdateReportMutation } from "@/services/apis/reportApi";
 import AddActivitiesSheet from "@/components/bottomSheets/AddActivitiesSheet";
 import ActivityCard from "@/components/ActivityCard";
-import { addReportValues, ApiErrorResponse, FormReportValues, ReportActivity, ReportPayload, RootStackParamList } from "@/navigation/types";
+import { addReportValues, ApiErrorResponse, DrawerParamList, FormReportValues, ReportActivity, ReportPayload, RootStackParamList } from "@/navigation/types";
 import { reportType } from "@/utilities/dummyData";
 import { usePaginatedProjects } from "@/hooks/usePaginatedProjects";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { styles } from "./styles";
 import { screenNames } from "@/navigation/screenNames";
+import { useSelector } from "react-redux";
+
 
 const AddReport: React.FC = () => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const { userInfo } = useSelector((state: any) => state.auth)
+
+  const navigation = useNavigation<NavigationProp<any>>();
   const route = useRoute()
 
   const activitySheetRef = useRef<any>(null)
@@ -71,6 +75,7 @@ const AddReport: React.FC = () => {
     }))
 
     const payload: ReportPayload = {
+      // userId: userInfo?.id,
       title: values.title,
       type: values.type?.value ?? null,
       projectId: values.project?._id ?? null,
@@ -89,12 +94,14 @@ const AddReport: React.FC = () => {
       if (report?.id) {
         await updateReport({ id: report?.id, data: payload }).unwrap()
         showToast("Report updated successfully", "Success", toastTypes.success)
-        navigation.goBack()
       } else {
         await addReport(payload).unwrap()
         showToast("Report submitted successfully", "Success", toastTypes.success)
-        navigation.navigate(screenNames.REPORTS);
+
       }
+      navigation.navigate(screenNames.DRAWER_NAVIGATION, {
+        screen: screenNames.REPORTS,
+      });
     } catch (error) {
       const err = error as ApiErrorResponse
       console.error("Failed to submit report:", error)

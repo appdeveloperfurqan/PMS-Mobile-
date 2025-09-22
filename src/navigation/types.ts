@@ -322,7 +322,7 @@ export interface FormReportValues {
     value: string
     label?: string
   } | null
-  
+
   relatedTask?: {
     _id: string
     name: string
@@ -337,6 +337,7 @@ export interface FormReportValues {
 }
 
 export interface addReportValues {
+  // userId: string;
   title: string;
   type: any;
   project: any;
@@ -357,6 +358,7 @@ export interface ReportActivity {
   notes?: string
 }
 export interface ReportPayload {
+  // userId: string
   title: string
   description: string
   type: string
@@ -378,4 +380,10 @@ export interface ApiErrorResponse {
     message: string
     error?: string
   }
+}
+
+export type DrawerParamList = {
+  HOME: undefined
+  REPORTS: undefined
+  SETTINGS: undefined
 }
