@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { useNavigation, NavigationProp, useRoute } from "@react-navigation/native";
 import { useForm } from "react-hook-form";
@@ -27,6 +27,7 @@ const AddReport: React.FC = () => {
   const [activities, setActivities] = useState<FormReportValues[]>([])
 
   const { report }: any = route?.params || {}
+
   const {
     page,
     setPage,
@@ -85,14 +86,14 @@ const AddReport: React.FC = () => {
     }
 
     try {
-      if (report?._id) {
-        await updateReport({ id: report?._id, data: payload }).unwrap()
+      if (report?.id) {
+        await updateReport({ id: report?.id, data: payload }).unwrap()
         showToast("Report updated successfully", "Success", toastTypes.success)
-        navigation.navigate(screenNames.REPORTS);
+        navigation.goBack()
       } else {
         await addReport(payload).unwrap()
         showToast("Report submitted successfully", "Success", toastTypes.success)
-        navigation.goBack()
+        navigation.navigate(screenNames.REPORTS);
       }
     } catch (error) {
       const err = error as ApiErrorResponse
@@ -101,6 +102,13 @@ const AddReport: React.FC = () => {
 
     }
   }
+
+  const totalActivityHours = useMemo(() => {
+    return activities?.reduce(
+      (sum, act) => sum + (Number(act?.timeSpent) || 0),
+      0
+    )
+  }, [activities])
 
   const handleAddActivity = (activity: FormReportValues) => {
     setActivities(prev => [...prev, activity])
@@ -208,12 +216,15 @@ const AddReport: React.FC = () => {
 
             <View style={globalStyles.rowJustify}>
               <AppText variant={Variant.regularFontSemiBold}>Activities</AppText>
-              <Pressable style={styles.addButton} onPress={() => activitySheetRef.current.open()}>
+              <View style={globalStyles.flexRowGap}>
                 <View style={globalStyles.flexRowGap}>
-                  <VectorIcons name={iconLibName.Ionicons} size={hp(3)} color={colors.white} iconName="add" />
-                  <AppText color={colors.white} variant={Variant.body}>Add Activity</AppText>
+                  <AppText variant={Variant.smallCaption}>Total Hours: {totalActivityHours}</AppText>
+                  <Pressable style={styles.addButton} onPress={() => activitySheetRef.current.open()}>
+                    <VectorIcons name={iconLibName.Ionicons} size={hp(3)} color={colors.white} iconName="add" />
+                    <AppText color={colors.white} variant={Variant.body}>Add Activity</AppText>
+                  </Pressable>
                 </View>
-              </Pressable>
+              </View>
             </View>
 
             {activities.map((act: FormReportValues, idx: number) => (
