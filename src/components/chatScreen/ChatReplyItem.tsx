@@ -21,7 +21,7 @@ const ChatReplyItem: React.FC<ChatReplyItemProps> = ({ item }) => {
     const isCurrentUser = item?.sender?._id === userInfo.id;
     const senderName = isCurrentUser ? "You" : item?.replyTo.senderName;
     const { contentType, attachments } = item.replyTo?.messageId ?? {};
-    console.log("item:::::reply", item)
+    // console.log("item:::::reply", item)
     if (contentType === "image") {
         return (
             <View style={styles.paidReplyHeader}>

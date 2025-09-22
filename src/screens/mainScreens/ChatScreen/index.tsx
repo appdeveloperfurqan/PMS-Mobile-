@@ -31,6 +31,8 @@ import { useSocket } from '@/providers/socket-context';
 import { current } from '@reduxjs/toolkit';
 import { showToast, toastTypes } from '@/utilities/toastConfig';
 import { clearUsers } from '@/store/selectUsers';
+import { setAllMessages, setChatMessages } from '@/store/messagesSlice';
+import { RootState } from '@/store/store';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -84,6 +86,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     }, {
         refetchOnMountOrArgChange: true,
     });
+    useEffect(() => {
+        if (data?.data?.messages) {
+            dispatch(setAllMessages(data?.data?.messages));
+        }
+    }, [data, chatData?._id, dispatch]);
+    const reduxMessages = useSelector((state: any) => state.chat);
+    const allMessages = useSelector((state: RootState) => state.chat.messages);
+    console.log("reduxMessages:::::::::", allMessages)
+    const chatMessages = allMessages.filter(m => m.chatId === chatData?._id);
+    console.log("chatMessages:::::::::", chatMessages)
+
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
     useEffect(() => {

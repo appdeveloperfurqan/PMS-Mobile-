@@ -109,7 +109,7 @@ const ProjectDetails = () => {
                     onEditPress={() => navigation.navigate(screenNames.EDIT_PROJECT, { item: data?.data })}
 
                 />
-                <TabsView width={92} tabs={tabs} scrollEnabled />
+                <TabsView width={92} tabs={tabs} scrollEnabled tabIndex={0} />
             </View>
 
         </AppWrapper>

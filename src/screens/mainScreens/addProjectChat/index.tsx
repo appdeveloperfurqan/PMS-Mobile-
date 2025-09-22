@@ -54,6 +54,10 @@ const AddProjectChat: React.FC = () => {
   }, [projects]);
 
   const onSubmit: SubmitHandler<CreateChatData> = async (data) => {
+    // if (!selectedUsers?.length) {
+    //   showToast("Please select at least one user", "Error", toastTypes.error);
+    //   return;
+    // }
     console.log("Form Submitted:", data);
     const initialMembers = selectedUsers.map((user: any) => ({
       userId: user.id,

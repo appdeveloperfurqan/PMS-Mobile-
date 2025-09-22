@@ -82,7 +82,7 @@ const ChatList: React.FC = () => {
 
         <View style={styles.container}>
             <View style={{ marginTop: hp(1.5), }}>
-                <AppSearch search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
+                <AppSearch placeholder="Search Chats..." search={search} setSearch={setSearch} button={false} style={{ width: '100%' }} />
             </View>
             {
                 isLoading ? <CustomeLoader /> :
