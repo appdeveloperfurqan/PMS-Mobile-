@@ -5,7 +5,7 @@ import { colors, hp, wp } from "@/theme"
 import AppWrapper from "@/core/AppWrapper"
 import globalStyles from "@/styles/globalStyles"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
-import { AppText, Pressable } from "@/core"
+import { AppText, If, Pressable } from "@/core"
 import { Variant } from "@/core/AppText";
 import {
   CalendarGray, CheckGray, CheckGreen, ClockGray,
@@ -88,10 +88,8 @@ const TaskDetail: React.FC = () => {
           </View>
         </View>
 
-        {isLoading ? (
-          <CustomeLoader />
-        ) : (
-          <>
+        <If condition={isLoading}
+          elseComp={<View>
             {/* Title */}
             <AppText
               variant={Variant.regularFontSemiBold}
@@ -158,8 +156,10 @@ const TaskDetail: React.FC = () => {
                 </View>
               ))}
             </View>
-          </>
-        )}
+          </View>
+          }>
+          <CustomeLoader />
+        </If>
 
       </View>
 

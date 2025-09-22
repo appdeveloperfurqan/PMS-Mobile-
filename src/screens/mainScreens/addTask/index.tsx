@@ -7,15 +7,15 @@ import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
 import { AppButton, FormField, Scrollable } from "@/core";
 import { taskValidation } from "@/utilities/validationSchemas";
-import { prioritiesData, taskPriorities } from "@/utilities/dummyData";
+import { taskPriorities } from "@/utilities/dummyData";
 import { useGetAllUsersQuery } from "@/services/apis/userSlice";
 import { useAllProjectsQuery } from "@/services/apis/projectsSlice";
 import { useAddTaskMutation, useTaskDetailQuery, useUpdateTaskMutation } from "@/services/apis/taskSlice";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { convertSubtasksArrayNameToTitle, formateApiDate } from "@/utilities/helperFunctions";
-import { styles } from "./styles";
-import { CreateTaskPayload, DropDownItem, Member, TaskFormValues } from "@/navigation/types";
+import { DropDownItem, Member, TaskFormValues } from "@/navigation/types";
 import { screenNames } from "@/navigation/screenNames";
+import { styles } from "./styles";
 
 const AddTask: React.FC = () => {
   const navigation = useNavigation<any>()
@@ -35,8 +35,7 @@ const AddTask: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<TaskFormValues>({
-
-  });
+  })
 
   // Api calls
   const [addTask, { isLoading }] = useAddTaskMutation()
@@ -112,9 +111,9 @@ const AddTask: React.FC = () => {
   }, [projectsRes, projectPage])
 
   useEffect(() => {
-    if (!taskData) return; // no data, skip
+    if (!taskData) return
 
-    const defaultData = taskData?.data
+    const defaultData: any = taskData?.data
     reset({
       title: defaultData.title ?? "",
       description: defaultData.description ?? "",
@@ -125,10 +124,9 @@ const AddTask: React.FC = () => {
         : null,
       estimatedHours: defaultData.estimatedTime?.toString() ?? "",
       dueDate: defaultData.dueDate || null,
-      subtasks: defaultData.subtasks?.map(s => ({ name: s.title })) ?? [],
+      subtasks: defaultData.subtasks?.map((s: { title: string }) => ({ name: s.title })) ?? [],
     });
-  }, [taskData, reset]);
-
+  }, [taskData, reset])
 
   return (
     <AppWrapper>

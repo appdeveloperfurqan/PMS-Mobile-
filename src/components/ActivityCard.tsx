@@ -13,13 +13,14 @@ type ActivityCardProps = {
 }
 
 const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onDelete }) => {
+  console.log('line 16 :: ', activity.activityType)
   return (
     <View style={globalStyles.cardContainer}>
       <View style={globalStyles.rowJustify}>
         <View style={globalStyles.flexRowGap}>
           <TagCard
             style={{ marginBottom: 0 }}
-            label={activity.activityType?.name || 'N/A'}
+            label={activity.activityType?.label ?? activity.activityType?.name ?? ""}
             bgColor={colors.offwhite1}
             textColor={colors.black}
           />

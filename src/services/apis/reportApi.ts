@@ -1,11 +1,10 @@
-import { DailyReport, ReportResponse } from "@/navigation/types"
+import { DailyReport, ReportPayload, ReportResponse } from "@/navigation/types"
 import { apiSlice } from "../apiSlice"
 
 export const reportApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
 
-        // ✅ Create new report
-        addReport: builder.mutation<ReportResponse, DailyReport>({
+        addReport: builder.mutation<ReportResponse, ReportPayload>({
             query: (body) => ({
                 url: "reports",
                 method: "POST",
@@ -28,12 +27,13 @@ export const reportApi = apiSlice.injectEndpoints({
                     : [{ type: "Reports", id: "LIST" }],
         }),
 
-        reportDetail: builder.query<DailyReport, string>({
+        reportDetail: builder.query<{ data: DailyReport }, string>({
             query: (id) => `reports/${id}`,
             providesTags: (result, error, id) => [{ type: "Reports", id }],
         }),
 
-        updateReport: builder.mutation<ReportResponse, { id: string; data: DailyReport }>({
+
+        updateReport: builder.mutation<ReportResponse, { id: string; data: ReportPayload }>({
             query: ({ id, data }) => ({
                 url: `reports/${id}`,
                 method: "PUT",

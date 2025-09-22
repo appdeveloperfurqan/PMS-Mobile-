@@ -5,7 +5,7 @@ import { colors, wp, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { AppText, Pressable } from "@/core";
+import { AppText, If, Pressable } from "@/core";
 import { Variant } from "@/core/AppText";
 import {
   CalendarGray,
@@ -23,15 +23,16 @@ import {
 } from "@/assets/svg";
 import TagCard from "@/components/projectDetails/TagCard";
 import InfoRow from "@/components/InfoRow";
-import { styles } from "./styles";
 import { useDeleteReportMutation, useReportDetailQuery } from "@/services/apis/reportApi";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { screenNames } from "@/navigation/screenNames";
 import LogoutModal from "@/components/LogoutModal";
+import CustomeLoader from "@/core/CustomeLoader";
+import { styles } from "./styles";
 
 type RootStackParamList = {
   REPORT_DETAIL: { report: { _id: string;[key: string]: any } }
-  ADD_REPORT: { reportId: string }
+  ADD_REPORT: { report: string }
 }
 
 type TaskDetailRouteProp = RouteProp<RootStackParamList, 'REPORT_DETAIL'>
@@ -88,7 +89,7 @@ const ReportDetail: React.FC = () => {
           <View style={globalStyles.flexRowGap}>
             <Pressable
               onPress={() =>
-                navigation.navigate(screenNames.ADD_REPORT, { reportId: reportInfo?.id })
+                navigation.navigate(screenNames.ADD_REPORT, { report: reportInfo })
               }
             >
               <EditBlack height={20} width={20} />
@@ -99,106 +100,115 @@ const ReportDetail: React.FC = () => {
           </View>
         </View>
 
-        {/* Report Title */}
-        <AppText
-          variant={Variant.regularFontSemiBold}
-          style={styles.taskTitle}
-          color={colors.black}
-        >
-          {reportInfo?.title}
-        </AppText>
+        <If condition={isLoading}
+          elseComp={
+            <View>
+              {/* Report Title */}
+              <AppText
+                variant={Variant.regularFontSemiBold}
+                style={styles.taskTitle}
+                color={colors.black}
+              >
+                {reportInfo?.title}
+              </AppText>
 
-        {/* Tags for type + status */}
-        <View style={globalStyles.flexRowGap}>
-          <TagCard
-            label={reportInfo?.type || "N/A"}
-            bgColor={colors.lightBlue}
-            textColor={colors.blue}
-          />
-          <TagCard
-            label={reportInfo?.status || "N/A"}
-            bgColor={colors.lightRed}
-            textColor={colors.red}
-          />
-        </View>
+              {/* Tags for type + status */}
+              <View style={globalStyles.flexRowGap}>
+                <TagCard
+                  label={reportInfo?.type || "N/A"}
+                  bgColor={colors.lightBlue}
+                  textColor={colors.blue}
+                />
+                <TagCard
+                  label={reportInfo?.status || "N/A"}
+                  bgColor={colors.lightRed}
+                  textColor={colors.red}
+                />
+              </View>
 
-        {/* Description */}
-        <AppText color={colors.textGray} variant={Variant.body}>
-          {reportInfo?.description}
-        </AppText>
+              {/* Description */}
+              <AppText color={colors.textGray} variant={Variant.body}>
+                {reportInfo?.description}
+              </AppText>
 
-        {/* Project Info */}
-        <View style={styles.descriptionRow}>
-          <CheckGray height={wp(4)} width={wp(4)} />
-          <AppText variant={Variant.caption}>{reportInfo?.projectName}</AppText>
-        </View>
+              {/* Project Info */}
+              <View style={styles.descriptionRow}>
+                <CheckGray height={wp(4)} width={wp(4)} />
+                <AppText variant={Variant.caption}>{reportInfo?.projectName}</AppText>
+              </View>
 
-        {/* Info Section */}
-        <View style={styles.infoSection}>
-          <InfoRow icon={UserGray} label={reportInfo?.userName || "N/A"} />
-          <InfoRow
-            icon={CalendarGray}
-            label={reportInfo?.reportDate ? new Date(reportInfo.reportDate).toDateString() : "N/A"}
-          />
-          <InfoRow icon={ClockGray} label={`${reportInfo?.totalHours ?? 0}h`} />
-          <InfoRow icon={SprintIcon} label={reportInfo?.userRole || "N/A"} />
-        </View>
+              {/* Info Section */}
+              <View style={styles.infoSection}>
+                <InfoRow icon={UserGray} label={reportInfo?.userName || "N/A"} />
+                <InfoRow
+                  icon={CalendarGray}
+                  label={reportInfo?.reportDate ? new Date(reportInfo.reportDate).toDateString() : "N/A"}
+                />
+                <InfoRow icon={ClockGray} label={`${reportInfo?.totalHours ?? 0}h`} />
+                {/* <InfoRow icon={SprintIcon} label={reportInfo?.userRole || "N/A"} /> */}
+              </View>
 
-        <View style={globalStyles.divider} />
+              <View style={globalStyles.divider} />
 
-        {/* Activities */}
-        <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.bodyMedium}>
-          Activities ({reportInfo?.activities?.length ?? 0})
-        </AppText>
-        <View style={globalStyles.flexRowWrap}>
-          {reportInfo?.activities?.map((activity: any) => (
-            <TagCard
-              key={activity._id}
-              label={activity.taskTitle}
-              bgColor={colors.grayE7}
-              textColor={colors.black}
-            />
-          ))}
-        </View>
+              {/* Activities */}
+              <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.bodyMedium}>
+                Activities ({reportInfo?.activities?.length ?? 0})
+              </AppText>
+              <View style={globalStyles.flexRowWrap}>
+                {reportInfo?.activities?.map((activity: any) => (
+                  <TagCard
+                    key={activity._id}
+                    label={activity.taskTitle}
+                    bgColor={colors.grayE7}
+                    textColor={colors.black}
+                  />
+                ))}
+              </View>
 
-        {/* Tags */}
-        <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.bodyMedium}>
-          Tags
-        </AppText>
-        <View style={globalStyles.flexRowWrap}>
-          <View style={styles.tagIconWrapper}>
-            <TagIcon height={wp(5)} width={wp(5)} />
-          </View>
-          {reportInfo?.tags?.map((tag: any) => (
-            <TagCard
-              key={tag}
-              label={tag}
-              textColor={colors.black}
-              borderColor={colors.borderGray}
-            />
-          ))}
-        </View>
+              {/* Tags */}
+              <AppText style={styles.sectionTitle} color={colors.black} variant={Variant.bodyMedium}>
+                Tags
+              </AppText>
+              <View style={globalStyles.flexRowWrap}>
+                <View style={styles.tagIconWrapper}>
+                  <TagIcon height={wp(5)} width={wp(5)} />
+                </View>
+                {reportInfo?.tags?.map((tag: any) => (
+                  <TagCard
+                    key={tag}
+                    label={tag}
+                    textColor={colors.black}
+                    borderColor={colors.borderGray}
+                  />
+                ))}
+              </View>
 
-        <View style={styles.statusContainer}>
-          <View style={styles.statusOnHold}>
-            <PauseIcon height={wp(4)} width={wp(4)} />
-            <AppText color={colors.black} variant={Variant.caption}>
-              On Hold
-            </AppText>
-          </View>
-          <View style={styles.statusComplete}>
-            <CheckGreen height={wp(4)} width={wp(4)} />
-            <AppText color={colors.green} variant={Variant.caption}>
-              Complete
-            </AppText>
-          </View>
-          <View style={styles.statusReject}>
-            <CrossIcon height={wp(4)} width={wp(4)} />
-            <AppText color={colors.red} variant={Variant.caption}>
-              Reject
-            </AppText>
-          </View>
-        </View>
+              <View style={styles.statusContainer}>
+                <View style={styles.statusOnHold}>
+                  <PauseIcon height={wp(4)} width={wp(4)} />
+                  <AppText color={colors.black} variant={Variant.caption}>
+                    On Hold
+                  </AppText>
+                </View>
+                <View style={styles.statusComplete}>
+                  <CheckGreen height={wp(4)} width={wp(4)} />
+                  <AppText color={colors.green} variant={Variant.caption}>
+                    Complete
+                  </AppText>
+                </View>
+                <View style={styles.statusReject}>
+                  <CrossIcon height={wp(4)} width={wp(4)} />
+                  <AppText color={colors.red} variant={Variant.caption}>
+                    Reject
+                  </AppText>
+                </View>
+              </View>
+
+            </View>
+          }>
+          <CustomeLoader />
+        </If>
+
       </View>
 
       {/* Delete Modal */}

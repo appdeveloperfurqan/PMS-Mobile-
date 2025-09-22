@@ -1,17 +1,24 @@
-import { AllTasksResponse } from "@/navigation/types"
+import { AllTasksResponse, DropDownItem, Subtask } from "@/navigation/types"
 import { apiSlice } from "../apiSlice"
 
-export interface Task {
+interface Task {
     _id: string
     title: string
     description: string
-    projectId: string
-    assignedTo: string
+    projectId: any
+    assignee?:  any
+    // projectId: string | DropDownItem
+    // assignee?: string | DropDownItem
     priority: string
     status: string
     dueDate: string
-    subtasks: { name: string }[];
+    subtasks: Subtask[]
+    category?: string
+    timeTracked?: number
+    estimatedTime?: number
+    progress?: number
 }
+
 
 export const taskSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -25,22 +32,6 @@ export const taskSlice = apiSlice.injectEndpoints({
             invalidatesTags: [{ type: "Tasks", id: "LIST" }],
         }),
 
-        // allTasks: builder.query<
-        //     AllTasksResponse,
-        //     { page?: number; limit?: number; status?: string; priority?: string; category?: string; search?: string; projectId: string }
-        // >({
-        //     query: (params) => ({
-        //         url: "tasks",
-        //         params,
-        //     }),
-        //     providesTags: (result) =>
-        //         result
-        //             ? [
-        //                 ...result.data.map((task) => ({ type: "Tasks" as const, id: task._id })),
-        //                 { type: "Tasks", id: "LIST" },
-        //             ]
-        //             : [{ type: "Tasks", id: "LIST" }],
-        // }),
 
         allTasks: builder.query<
             AllTasksResponse,
@@ -67,11 +58,11 @@ export const taskSlice = apiSlice.injectEndpoints({
                     : [{ type: 'Tasks', id: 'LIST' }],
         }),
 
-
-        taskDetail: builder.query<Task, string>({
-            query: (id: string) => `tasks/${id}`,
-            providesTags: (result, error, id) => [{ type: 'Tasks', id }],
+        taskDetail: builder.query<{ data: Task }, string>({
+            query: (id) => `tasks/${id}`,
+            providesTags: (result, error, id) => [{ type: "Tasks", id }],
         }),
+
 
         updateTask: builder.mutation<Task, { id: string; data: Partial<Task> }>({
             query: ({ id, data }) => ({

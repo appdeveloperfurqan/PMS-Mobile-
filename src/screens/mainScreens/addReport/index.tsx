@@ -1,33 +1,32 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { colors, hp, wp } from "@/theme";
+import { useNavigation, NavigationProp, useRoute } from "@react-navigation/native";
+import { useForm } from "react-hook-form";
+import { colors, hp } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
 import AppWrapper from "@/core/AppWrapper";
 import { AppButton, AppText, FormField, Pressable, RbSheetComponet, Scrollable } from "@/core";
 import { Variant } from "@/core/AppText";
 import TabHeader from "@/components/TabHeader";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
-import { useAddReportMutation } from "@/services/apis/reportApi";
+import { useAddReportMutation, useUpdateReportMutation } from "@/services/apis/reportApi";
 import AddActivitiesSheet from "@/components/bottomSheets/AddActivitiesSheet";
 import ActivityCard from "@/components/ActivityCard";
-import { addReportValues, ApiErrorResponse, FormReportValues, ReportActivity, ReportPayload } from "@/navigation/types";
+import { addReportValues, ApiErrorResponse, FormReportValues, ReportActivity, ReportPayload, RootStackParamList } from "@/navigation/types";
 import { reportType } from "@/utilities/dummyData";
 import { usePaginatedProjects } from "@/hooks/usePaginatedProjects";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { styles } from "./styles";
-
-type RootStackParamList = {
-  ProjectDetailScreen: { id: string };
-}
+import { screenNames } from "@/navigation/screenNames";
 
 const AddReport: React.FC = () => {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const route = useRoute()
+
   const activitySheetRef = useRef<any>(null)
   const [activities, setActivities] = useState<FormReportValues[]>([])
 
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-
+  const { report }: any = route?.params || {}
   const {
     page,
     setPage,
@@ -40,11 +39,12 @@ const AddReport: React.FC = () => {
     control,
     handleSubmit,
     formState: { errors },
+    reset
   } = useForm<addReportValues>({
     defaultValues: {
       title: "",
-      type: "",
-      project: "",
+      type: null,
+      project: null,
       reportDate: "",
       description: "",
       blockers: "",
@@ -56,7 +56,9 @@ const AddReport: React.FC = () => {
 
   const [addReport, { isLoading: reportLoading }] = useAddReportMutation()
 
-  const onSubmit: SubmitHandler<addReportValues> = async (values) => {
+  const [updateReport, { isLoading: updatingReport }] = useUpdateReportMutation()
+
+  const onSubmit = async (values: addReportValues) => {
 
     const formattedActivities: ReportActivity[] = activities.map(act => ({
       type: act.activityType?.value ?? null,
@@ -83,9 +85,15 @@ const AddReport: React.FC = () => {
     }
 
     try {
-      await addReport(payload).unwrap()
-      showToast('Report submitted successfully', 'Success', toastTypes.success)
-      navigation.goBack()
+      if (report?._id) {
+        await updateReport({ id: report?._id, data: payload }).unwrap()
+        showToast("Report updated successfully", "Success", toastTypes.success)
+        navigation.navigate(screenNames.REPORTS);
+      } else {
+        await addReport(payload).unwrap()
+        showToast("Report submitted successfully", "Success", toastTypes.success)
+        navigation.goBack()
+      }
     } catch (error) {
       const err = error as ApiErrorResponse
       console.error("Failed to submit report:", error)
@@ -98,6 +106,36 @@ const AddReport: React.FC = () => {
     setActivities(prev => [...prev, activity])
     activitySheetRef.current?.close()
   }
+
+  useEffect(() => {
+    if (report) {
+      reset({
+        title: report.title || "",
+        type: report.type
+          ? reportType.find(p => p.value === report.type) ?? null
+          : null,
+        project: report.projectId
+          ? { _id: report.projectId, name: report.projectName }
+          : null,
+        reportDate: report.reportDate ? new Date(report.reportDate) : "",
+        description: report.description || "",
+        blockers: report.blockers || "",
+        nextDayPlan: report.nextDayPlan || "",
+        achievements: report.achievements?.map((a: string) => ({ name: a })) || [],
+        tags: report.tags?.map((t: string) => ({ name: t })) || [],
+      })
+
+      setActivities(
+        report.activities?.map((a: any) => ({
+          activityType: a.type ? { label: a.type, value: a.type } : null,
+          description: a.description,
+          relatedTask: a.taskId ? { _id: a.taskId, name: a.taskTitle } : null,
+          timeSpent: a.timeSpent,
+          notes: a.notes,
+        })) || []
+      )
+    }
+  }, [report, reset])
 
   return (
     <AppWrapper>
@@ -235,8 +273,8 @@ const AddReport: React.FC = () => {
           <View style={styles.footer}>
             <AppButton
               onPress={handleSubmit(onSubmit)}
-              text="Submit Report"
-              isLoading={reportLoading}
+              text={`${report ? 'Update' : 'Submit'} Report`}
+              isLoading={updatingReport || reportLoading}
               style={styles.button}
             />
           </View>

@@ -171,7 +171,7 @@ export interface TaskFormValues {
   description: string
   project: DropDownItem | null
   assignee: DropDownItem | null
-  priority: PriorityOption | null
+  priority: DropDownItem | null
   estimatedHours: string
   dueDate: string
   subtasks: { title: string }[];
@@ -208,7 +208,6 @@ export interface Task {
   id: string;
   title: string;
   description: string;
-  // status: "todo" | "in-progress" | "completed" | "blocked";
   status: string;
   priority: "low" | "medium" | "high" | "urgent" | "critical";
 
@@ -294,7 +293,7 @@ export interface DailyReport {
   projectId: string;
   projectName: string;
   taskIds: string[];
-  reportDate: string;
+  reportDate: Date | string;
   totalHours: number;
   userName: string;
   activities: Activity[];
@@ -321,10 +320,12 @@ export interface FormReportValues {
     _id: string
     name: string
     value: string
+    label?: string
   } | null
+  
   relatedTask?: {
     _id: string
-    title: string
+    name: string
   } | null
   timeSpent: string
   description: string
@@ -339,7 +340,7 @@ export interface addReportValues {
   title: string;
   type: any;
   project: any;
-  reportDate: string;
+  reportDate: Date | string;
   description: string;
   blockers: string;
   achievements: { name: string }[];
@@ -361,7 +362,7 @@ export interface ReportPayload {
   type: string
   projectId: string | null
   projectName: string | null
-  reportDate: string
+  reportDate: Date | string
   totalHours: number
   blockers: string
   achievements: string[]
