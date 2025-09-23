@@ -23,6 +23,8 @@ const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender }) => {
             >
                 {moment(item?.createdAt).format("hh:mm A")}
             </AppText>
+
+            
             {/* {item?.sending && <ActivityIndicator color={colors.whiteF2} size={'small'} />} */}
             {!isSender && (
                 <View style={{marginBottom: hp(0.5)}}>
