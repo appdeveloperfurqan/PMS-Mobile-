@@ -7,7 +7,8 @@ import MediaPickerRBSheet, { MediaItem } from "./MediaPickerRBSheet";
 import globalStyles from "@/styles/globalStyles";
 import { checkTypeAll, generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
 import { CameraIcon } from "@/assets/svg";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { addMessage } from "@/store/messagesSlice";
 
 
 interface DocumentItem {
@@ -49,6 +50,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const [mediaType, setMediaType] = useState("");
         const token = useSelector((state: any) => state.auth.token);
         const [isLoading, setIsLoading] = useState(false);
+        const dispatch = useDispatch();
         const handleSendMedia = async (message?: string) => {
             librarySheetRef.current?.close();
             setTimeout(() => {
@@ -58,6 +60,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 message,
                 createdAt: new Date().toISOString(),
                 _id: Date.now().toString(),
+                sId: Date.now().toString(),
                 chatId: chatId,
                 contentType: mediaType,
                 attachments: selectedImages.map((img: any) => {
@@ -72,10 +75,11 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 senderName: userInfo?.name,
                 sending: true
             };
-            console.log('newMessage', newMessage);
+            dispatch(addMessage({ message: newMessage }));
             setLocalMessages((prevMessages: any) => {
                 return [...prevMessages, newMessage];
             })
+
             // return
             closeReply?.()
             setIsLoading(true);
@@ -106,7 +110,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             }
 
 
-            handleSendData(imageKeys, message, mediaType);
+            handleSendData(imageKeys, message, mediaType,newMessage?.sId);
             setIsLoading(false);
         }
         console.log("mediaType::::::", mediaType)
