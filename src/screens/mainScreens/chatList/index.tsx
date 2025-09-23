@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, View, ListRenderItemInfo } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import AppSearch from '@/components/AppSearch';
@@ -12,6 +12,7 @@ import { screenNames } from '@/navigation/screenNames';
 import { styles } from './styles';
 import { useGetChatListsQuery } from '@/services/apis/chatSlice';
 import CustomeLoader from '@/core/CustomeLoader';
+import socketService from '@/services/socket.service';
 
 
 interface ChatItem {
@@ -33,13 +34,17 @@ const ChatList: React.FC = () => {
         date: '',
     })
     // Function to handle pinning an item
-    const togglePinConversation = (chat_id: string) => {
-        setChatData(prevChatData =>
-            prevChatData.map(item =>
-                item.chatId === chat_id ? { ...item, pinned: !item.pinned } : item
-            )
-        );
+    // const togglePinConversation = (chat_id: string) => {
+    //     setChatData(prevChatData =>
+    //         prevChatData.map(item =>
+    //             item.chatId === chat_id ? { ...item, pinned: !item.pinned } : item
+    //         )
+    //     );
+    // };
+    const togglePinConversation = (chatId: string, pin: boolean) => {
+        socketService.pinChat(chatId, pin);
     };
+
 
     const { data, isFetching, error, isLoading } = useGetChatListsQuery({
         page,
@@ -54,6 +59,7 @@ const ChatList: React.FC = () => {
             setPage((prev) => prev + 1);
         }
     };
+    
     const handleRefresh = () => {
         setRefreshing(true)
         setPage(1)
@@ -77,6 +83,21 @@ const ChatList: React.FC = () => {
 
         />
     );
+
+    useEffect(() => {
+        socketService.onPinUpdated(({ chatId, pin }) => {
+            setChatData(prev =>
+                prev.map(item =>
+                    item.chatId === chatId ? { ...item, pinned: pin } : item
+                )
+            );
+        });
+
+        return () => {
+            socketService.removeAllListeners(); 
+        };
+    }, []);
+
 
     return (
 
