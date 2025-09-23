@@ -26,14 +26,13 @@ const Signin = ({ }) => {
     }
   })
 
-
   const [signin, { isLoading: isLoginLoading, }] = useSigninMutation()
 
   const onSubmit = async (data: any) => {
     const { email, password } = data
 
     try {
-      const response = await signin({ email, password }).unwrap()
+      const response:any = await signin({ email, password }).unwrap()
       console.log('response:::::34', response)
       // return
       if (response?.success) {
@@ -41,7 +40,7 @@ const Signin = ({ }) => {
         dispatch(login({ token: response?.data?.token, role: response?.data?.user?.role, userInfo: response?.data?.user }))
         // navigation.navigate(screenNames.MAIN_NAVIGATION)
       }
-    } catch (err) {
+    } catch (err: any) {
       console.log('err', err)
       const code = err?.data?.code;
       const message = err?.data?.message;

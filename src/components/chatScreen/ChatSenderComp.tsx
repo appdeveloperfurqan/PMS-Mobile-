@@ -151,6 +151,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             content: message,
             createdAt: new Date().toISOString(),
             _id: Date.now().toString(),
+            sId: Date.now().toString(),
             chatId: chatId,
             contentType: "audio",
             sender: {
@@ -195,7 +196,8 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             socketService.sendMessage(
                 chatId,
                 content,
-                messageOptions
+                messageOptions,
+                newMessage?.sId
             );
             closeReply?.();
         } else {
@@ -207,6 +209,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
         if (!message) return
         const newMessage = {
             _id: Date.now().toString(),
+            sId: Date.now().toString(),
             chatId: chatId,
             contentType: "text",
             sender: {
@@ -237,10 +240,12 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             replyTo: replyTo?._id ? replyTo._id : undefined,
             // attachments: undefined
         };
+        console.log("www",    newMessage?.sId)
         socketService.sendMessage(
             chatId,
             message,
-            messageOptions
+            messageOptions,
+            newMessage?.sId
         );
         dispatch(addMessage({ chatId, message: newMessage }));
         closeReply?.();
@@ -326,7 +331,10 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                         style={styles.inputStyle}
                         value={message}
                         placeholderTextColor={colors.grayOverlay}
-                        onChangeText={text => setMessage(text)}
+                        onChangeText={(text) => {
+                            const cleaned = text.replace(/^\s+/, "");
+                            setMessage(cleaned);
+                          }}
                     />
 
                     <Pressable disabled={!message} style={[styles.sendBtn, { backgroundColor: message ? colors.blue : colors.grayBlur }]} onPress={() => handleSendMesssage()}>

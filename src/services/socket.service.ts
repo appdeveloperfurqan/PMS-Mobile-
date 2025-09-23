@@ -23,6 +23,7 @@ class SocketService {
       });
 
       this.socket.on("connect", () => {
+   
         console.log("✅ Socket connected");
         this.isConnected = true;
       });
@@ -77,7 +78,8 @@ class SocketService {
       contentType?: string;
       replyTo?: string;
       attachments?: any[];
-    } = {}
+    } = {},
+    sId: string,
   ) {
     if (!this.socket || !this.isConnected) {
       console.error("❌ Cannot send message: Socket not connected");
@@ -91,8 +93,10 @@ class SocketService {
       contentType: options.contentType || "text",
       replyTo: options.replyTo,
       attachments: options.attachments,
+      sId
     };
     // console.log("messageData tp send :::", messageData)
+    console.log("send message data",messageData)
     this.socket.emit("send-message", messageData);
   }
 
@@ -125,6 +129,7 @@ class SocketService {
 
   onMessageReceived(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
     this.socket?.on("receive-message", (data: any) => {
+      console.log("Received message:", data);
       store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
     });
   }

@@ -29,12 +29,25 @@ const messagesSlice = createSlice({
       state.messages.push(...newMessages);
     },
     addMessage: (state, action: PayloadAction<ChatMessage>) => {
-      const exists = state.messages.some(m => m._id === action.payload._id);
-      if (!exists) {
-        state.messages.push(action.payload);
+      const newMessage = action.payload.message; // payload IS the message
+      console.log("first test index:::::", newMessage)
+      const index = state.messages.findIndex(m => m.sId === newMessage.sId);
+      if (index !== -1) {
+        // Update existing message
+        console.log("edit index:::::")
+       
+
+        state.messages[index] = {
+          ...newMessage,
+        };
+       
+      } else {
+        // Add new message
+        console.log("new index:::::",)
+        state.messages.push(newMessage);
       }
-    },
-    updateMessage: (state, action: PayloadAction<ChatMessage>) => {
+    },  
+      updateMessage: (state, action: PayloadAction<ChatMessage>) => {
       const index = state.messages.findIndex(m => m._id === action.payload._id);
       if (index !== -1) state.messages[index] = action.payload;
     },

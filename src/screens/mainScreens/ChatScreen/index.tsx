@@ -92,11 +92,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         }
     }, [data, chatData?._id, dispatch]);
     const reduxMessages = useSelector((state: any) => state.chat);
-    const allMessages = useSelector((state: RootState) => state.chat.messages);
-    console.log("reduxMessages:::::::::", allMessages)
-    const chatMessages = allMessages.filter(m => m.chatId === chatData?._id);
-    console.log("chatMessages:::::::::", chatMessages)
-
+    const chatMessages = useSelector((state: RootState) =>
+        state.chat.messages.filter(m => m.chatId === chatData?._id)
+      );
+console.log("first chatMessages:::::::::", chatMessages)      
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
     useEffect(() => {
@@ -210,7 +209,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         }
         socketService.markChatAsRead(data);
     }
-    const handleSendMessage = async (attachments: any, content: any, mediaType: any) => {
+    const handleSendMessage = async (attachments: any, content: any, mediaType: any,sId:string) => {
+console.log("first sId",sId)
         setFilesToUpload(true);
         const messageOptions = {
             messageType: mediaType,
@@ -223,7 +223,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         socketService.sendMessage(
             chatData?._id,
             content || `Sent ${attachments.length} file${attachments.length > 1 ? 's' : ''}`,
-            messageOptions
+            messageOptions,
+            sId
         );
 
     };
@@ -255,7 +256,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                         <View style={styles.messagesContainer}>
                             <FlatList
                                 ref={flatListRef}
-                                data={localMessages}
+                                data={chatMessages}
                                 renderItem={({ item }) =>
                                     <Swipeable
                                         ref={(ref) => (swipeableRefs.current[item.id] = ref)}
