@@ -35,8 +35,7 @@ const MainNavigator = () => {
       <Stack.Screen name={screenNames.EDIT_PROJECT} component={ui.EditProject} />
       <Stack.Screen name={screenNames.ADD_PROJECT_CHAT} component={ui.AddProjectChat} />
       <Stack.Screen name={screenNames.CHAT_DETAILS} component={ui.ChatDetails} />
-
-
+      <Stack.Screen name={screenNames.PDF_VIEWER} component={ui.PdfViewer} />
     </Stack.Navigator>
   )
 }

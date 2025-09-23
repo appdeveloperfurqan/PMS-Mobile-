@@ -58,7 +58,7 @@ export type RootStackParamList = {
   [screenNames.EDIT_PROJECT]: undefined;
   [screenNames.ADD_PROJECT_CHAT]: undefined;
   [screenNames.CHAT_DETAILS]: undefined;
-
+  [screenNames.PDF_VIEWER]: undefined;
 };
 export interface ChatMessage {
   _id: string;
@@ -337,7 +337,7 @@ export interface FormReportValues {
 }
 
 export interface addReportValues {
-  // userId: string;
+  userId: string;
   title: string;
   type: any;
   project: any;
@@ -358,7 +358,7 @@ export interface ReportActivity {
   notes?: string
 }
 export interface ReportPayload {
-  // userId: string
+  userId: string
   title: string
   description: string
   type: string
@@ -386,4 +386,9 @@ export type DrawerParamList = {
   HOME: undefined
   REPORTS: undefined
   SETTINGS: undefined
+}
+
+export type PdfViewerRouteParams = {
+  url: string;
+  name?: string;
 }

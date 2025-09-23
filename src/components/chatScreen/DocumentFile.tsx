@@ -13,6 +13,8 @@ import globalStyles from '@/styles/globalStyles';
 import { Image } from 'react-native';
 import MessageFooter from './MessageFooter';
 import { Modal } from 'react-native';
+import { screenNames } from '@/navigation/screenNames';
+import { useNavigation } from '@react-navigation/native';
 
 interface DocumentFileProps {
     item: ChatItem
@@ -31,11 +33,13 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
     longPressed,
     disableBlur,
 }) => {
+    const navigation = useNavigation<any>()
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pdfFile = isPDF(item?.attachments?.[0]?.name);
     const [showDocViewModal, setShowDocViewModal] = useState(false);
     const url = item?.attachments?.[0]?.url
+
     const openPDFInBrowser = (pdfUrl: string) => {
         Linking.canOpenURL(pdfUrl)
             .then((supported) => {
@@ -60,8 +64,12 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                 {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
 
                 <Pressable
-                    // onPress={() => setShowDocViewModal(true)}
-                    // onLongPress={longPressed}
+                    onPress={() => {
+                        if (pdfFile && url) {
+                            navigation.navigate(screenNames.PDF_VIEWER, { url, name: item?.attachments?.[0]?.name });
+                        }
+                    }}
+                    onLongPress={longPressed}
                     disabled={disableBlur}
                 >
                     {pdfFile ? (

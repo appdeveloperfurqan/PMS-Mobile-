@@ -8,6 +8,7 @@ import DocumentFile from './DocumentFile';
 import ChatVideo from './ChatVideo';
 import { ChatItem } from './RenderChatItem';
 import { useSelector } from 'react-redux';
+import { fonts } from '@/assets/fonts';
 
 
 interface RenderMediaItemProps {
@@ -103,6 +104,6 @@ const styles = StyleSheet.create({
     temporaryText: {
         marginLeft: wp(2),
         marginTop: -hp(0.5),
-        fontWeight: "600",
+        fontFamily: fonts.medium,
     },
 });

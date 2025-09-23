@@ -35,7 +35,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
   const connect = (token: string) => {
     try {
-      const socket = socketService.connect(token);
+      const socket = socketService.connect(token); 
       if (socket) {
         socket.on("connect", () => {
           setIsConnected(true);
