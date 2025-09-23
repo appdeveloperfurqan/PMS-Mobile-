@@ -33,6 +33,20 @@ export const chatApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Chats"],
     }),
+    addChatMember: builder.mutation<void, { chatId: string; userId: { userId: string }[] }>({
+      query: ({ chatId, userId }) => {
+        console.log("Chat ID:", chatId);
+        console.log("Users:", userId, "members");
+        const members={members:userId}
+        return {
+          url: `chats/${chatId}/members`,
+          method: "POST",
+          body: members, // 👈 send array of { userId }
+        };
+      },
+      invalidatesTags: ["Chats"],
+    }),
+    
   }),
 });
 
@@ -41,4 +55,5 @@ export const {
   useGetChatListsQuery,
   useGetChatMessagesQuery,
   useCreateChatMutation,
+  useAddChatMemberMutation
 } = chatApi;

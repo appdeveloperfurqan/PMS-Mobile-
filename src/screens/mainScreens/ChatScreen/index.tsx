@@ -80,15 +80,20 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
     const chatData = route.params?.item ?? null;
     const [localMessages, setLocalMessages] = useState([]);
-    const { data, isLoading, error } = useGetChatMessagesQuery({
-        chatId: chatData?._id ?? '',
-        userId: userInfo?.id ?? '',
+    const [page, setPage] = useState(1);
+    const limit = 20;
+    
+    const { data, isLoading, isFetching } = useGetChatMessagesQuery({
+      chatId: chatData?._id ?? '',
+      userId: userInfo?.id ?? '',
+      page,
+      limit,
     }, {
-        refetchOnMountOrArgChange: true,
+      refetchOnMountOrArgChange: true,
     });
     useEffect(() => {
-        if (data?.data?.messages) {
-            dispatch(setAllMessages(data?.data?.messages));
+        if (data?.data) {
+            dispatch(setAllMessages(data?.data));
         }
     }, [data, chatData?._id, dispatch]);
     const reduxMessages = useSelector((state: any) => state.chat);
@@ -254,26 +259,36 @@ console.log("first sId",sId)
                 <View style={styles.chatContainer}>
                     {isLoading ? <CustomeLoader /> :
                         <View style={styles.messagesContainer}>
-                            <FlatList
-                                ref={flatListRef}
-                                data={chatMessages}
-                                renderItem={({ item }) =>
-                                    <Swipeable
-                                        ref={(ref) => (swipeableRefs.current[item.id] = ref)}
-                                        renderLeftActions={renderLeftActions}
-                                        onSwipeableWillOpen={() => handleSwipe(item.id, item)}
-                                        leftThreshold={swipeThreshold}
-                                    >
+                           <FlatList
+  ref={flatListRef}
+  data={chatMessages}
+  renderItem={({ item }) => (
+    <Swipeable
+      ref={(ref) => (swipeableRefs.current[item.id] = ref)}
+      renderLeftActions={renderLeftActions}
+      onSwipeableWillOpen={() => handleSwipe(item.id, item)}
+      leftThreshold={swipeThreshold}
+    >
+      <RenderChatItem item={item} />
+    </Swipeable>
+  )}
+  keyExtractor={(item) => item?._id?.toString()}
+  inverted // 👈 so messages stack from bottom
+  ListFooterComponent={ // 👈 because list is inverted
+    isFetching && page > 1 ? (
+      <ActivityIndicator style={{ marginVertical: 10 }} size="small" color={colors.primary} />
+    ) : null
+  }
+  onEndReached={() => {
+    console.log(isFetching,page,data?.pages,"Fetching older messages...");
+    if (!isFetching && page < (data?.pagination?.pages ?? 1)) {
+      console.log("Fetching older messages...");
+      setPage(prev => prev + 1);
+    }
+  }}
+  onEndReachedThreshold={0.2}
+/>
 
-                                        <RenderChatItem item={item} />
-                                    </Swipeable>
-                                }
-                                keyExtractor={(item) => item?.id?.toString()}
-                                showsVerticalScrollIndicator={false}
-                                onContentSizeChange={(contentWidth, contentHeight) => {
-                                    flatListRef.current?.scrollToOffset({ offset: contentHeight, animated: true, });
-                                }}
-                            />
 
                         </View>
 

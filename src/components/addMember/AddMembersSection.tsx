@@ -50,7 +50,7 @@ const AddMembersSection: React.FC<AddMembersSectionProps> = ({
                 style={[globalStyles.inputWrapper, { justifyContent: "flex-start", gap: wp(1) }]}
             >
                 <TeamGray height={wp(4.5)} width={wp(4.5)} />
-                <AppText color={colors.black_3}>{buttonLabel}</AppText>
+                <AppText color={colors.black_3}>{"buttonLabel"}</AppText>
 
             </Pressable>
 
