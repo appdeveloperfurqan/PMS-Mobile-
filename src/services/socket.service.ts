@@ -23,7 +23,7 @@ class SocketService {
       });
 
       this.socket.on("connect", () => {
-   
+
         console.log("✅ Socket connected");
         this.isConnected = true;
       });
@@ -96,7 +96,7 @@ class SocketService {
       sId
     };
     // console.log("messageData tp send :::", messageData)
-    console.log("send message data",messageData)
+    console.log("send message data", messageData)
     this.socket.emit("send-message", messageData);
   }
 
@@ -174,6 +174,18 @@ class SocketService {
 
   onChatReadConfirmed(callback: (data: { chatId: string; userId: string }) => void) {
     this.socket?.on("chat-read-confirmed", callback);
+  }
+
+  pinChat(chatId: string, pin: boolean) {
+    if (!this.socket || !this.isConnected) {
+      console.error("cannot pin chat: Socket not connected");
+      return;
+    }
+    this.socket.emit("pin-chat", { chatId, pin });
+  }
+
+  onPinUpdated(callback: (data: { chatId: string; pin: boolean }) => void) {
+    this.socket?.on("pin-updated", callback);
   }
 
   onError(callback: (data: { message: string }) => void) {

@@ -87,7 +87,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
             closeSwipeable();
           } else if (direction === 'left') {
             closeSwipeable();
-            onPinToggle(item.id);
+            onPinToggle(item.chatId, !item?.pinned);
           }
         }}
         renderLeftActions={leftActions}
