@@ -22,9 +22,9 @@ export const chatApi = apiSlice.injectEndpoints({
       providesTags: ["Chats"],
     }),
     getChatMessages: builder.query<any, { chatId: string; userId: string; page?: number; limit?: number }>({
-  query: ({ chatId, userId, page = 1, limit = 20 }) =>
-    `chats/${chatId}/messages?page=${page}&limit=${limit}`,
-}),
+      query: ({ chatId, userId, page = 1, limit = 20 }) =>
+        `chats/${chatId}/messages?page=${page}&limit=${limit}`,
+    }),
     createChat: builder.mutation<void, CreateChatData>({
       query: (data) => ({
         url: "chats",

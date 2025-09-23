@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, FlatList } from "react-native";
-import { useNavigation, NavigationProp, useFocusEffect } from "@react-navigation/native";
+import { useNavigation, NavigationProp, useFocusEffect, DrawerActions } from "@react-navigation/native";
 import { colors, hp, wp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import AppSearch from "@/components/AppSearch";
 import TabHeader from "@/components/TabHeader";
 import ProjectCard from "@/components/ProjectCard";
-import { RbSheetComponet } from "@/core";
+import { Pressable, RbSheetComponet } from "@/core";
 import { styles } from "./styles";
 import ProjectProgress from "@/components/ProjectProgress";
-import { CalendarWhite, FilterIcon, FolderIcon, GoalIcon, UsersWhite } from "@/assets/svg";
+import { BarIcon, CalendarWhite, FilterIcon, FolderIcon, GoalIcon, UsersWhite } from "@/assets/svg";
 import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
@@ -36,6 +36,8 @@ const Projects: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const filterSheetRef = useRef<any>(null);
   const dispatch = useDispatch();
+  const handleDrawerOpen = () => navigation.dispatch(DrawerActions.openDrawer())
+
   const userInfo = useSelector((state: any) => state.auth.userInfo);
   const filterData = [
     { key: "status", label: "Status", data: projectStatus },
@@ -70,11 +72,17 @@ const Projects: React.FC = () => {
   console.log("userInfo:::::", userInfo?.role)
   return (
     <AppWrapper >
-      <View style={globalStyles.container}>
+      <View style={[globalStyles.container, { paddingBottom: 0 }]}>
 
         <TabHeader
           title="Projects"
           onNotificationPress={() => console.log("Notification Pressed")}
+          leftIcon={
+            <Pressable onPress={handleDrawerOpen}>
+              <BarIcon height={wp(6)} width={wp(6)} />
+            </Pressable>
+          }
+
         />
 
         {/* Project Stats */}
@@ -105,28 +113,26 @@ const Projects: React.FC = () => {
           />
         </View>
 
-
         <AppSearch
           label="Filters"
           search={search}
           setSearch={setSearch}
           onPressBtn={() => filterSheetRef.current?.open()}
         />
-        {
-          isLoading ? <CustomeLoader /> :
-            <FlatList
-              data={projectData?.data}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <ProjectCard project={item} onPress={handlePressProject} />
-              )}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
-            />
-
-
-        }
-
+        <View style={{ flex: 1 }}>
+          {
+            isLoading ? <CustomeLoader /> :
+              <FlatList
+                data={projectData?.data}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <ProjectCard project={item} onPress={handlePressProject} />
+                )}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}
+              />
+          }
+        </View>
 
       </View>
 
@@ -138,7 +144,7 @@ const Projects: React.FC = () => {
           onApply={handleApplyFilters} />
       </RbSheetComponet>
 
-    </AppWrapper>
+    </AppWrapper >
   );
 };
 

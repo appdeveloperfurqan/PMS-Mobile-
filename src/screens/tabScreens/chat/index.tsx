@@ -8,16 +8,21 @@ import { Pressable, RbSheetComponet } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { colors, hp, wp } from "@/theme"
 import CreateChatSheet from "@/components/bottomSheets/CreateChatSheet"
-import { useFocusEffect, useNavigation } from "@react-navigation/native"
+import { DrawerActions, useFocusEffect, useNavigation } from "@react-navigation/native"
 import { screenNames } from "@/navigation/screenNames"
 import { useDispatch, useSelector } from "react-redux"
 import { clearUsers } from "@/store/selectUsers"
+import AddButton from "@/components/AddButton"
+import { BarIcon } from "@/assets/svg"
 
 const Chat: React.FC = () => {
   const navigation = useNavigation()
   const createChatRef = React.useRef<any>(null)
   const userInfo = useSelector((state: any) => state.auth.userInfo)
   const dispatch = useDispatch()
+
+  const handleDrawerOpen = () => navigation.dispatch(DrawerActions.openDrawer())
+
   useFocusEffect(
     useCallback(() => {
       dispatch(clearUsers())
@@ -48,15 +53,22 @@ const Chat: React.FC = () => {
     <AppWrapper>
 
       <View style={{ backgroundColor: colors.grayBg, flex: 1 }}>
-        <AppHeader title="Chat" leftIcon={
-          userInfo?.role === 'admin' &&
-          <Pressable onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} >
-            <VectorIcons
-              name={iconLibName.MaterialIcons}
-              iconName="add-circle-outline" size={wp(7)}
-              color={colors.primary} />
-          </Pressable>
-        } />
+        <AppHeader title="Chat"
+          leftIcon={
+            <Pressable onPress={handleDrawerOpen}>
+              <BarIcon height={wp(6)} width={wp(6)} />
+            </Pressable>
+          }
+        // leftIcon={
+        // userInfo?.role === 'admin' &&
+        // <Pressable onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} >
+        //   <VectorIcons
+        //     name={iconLibName.MaterialIcons}
+        //     iconName="add-circle-outline" size={wp(7)}
+        //     color={colors.primary} />
+        // </Pressable>
+        // } 
+        />
         <TabsView style={{ marginTop: hp(2), }} width={92} tabs={tabs} />
         <RbSheetComponet
           height={hp(88)}
@@ -67,6 +79,8 @@ const Chat: React.FC = () => {
         </RbSheetComponet>
 
       </View>
+
+      {(userInfo?.role === 'admin') && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} />}
 
     </AppWrapper>
   )
