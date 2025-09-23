@@ -128,16 +128,16 @@ const Projects: React.FC = () => {
         }
 
 
-        {(userInfo?.role === 'admin' || userInfo?.role === 'pm') && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />}
       </View>
 
+      {(userInfo?.role === 'admin' || userInfo?.role === 'pm') && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT)} />}
 
       <RbSheetComponet ref={filterSheetRef} height={hp(41)}>
         <FilterSheet
           data={filterData}
           onApply={handleApplyFilters} />
       </RbSheetComponet>
-      
+
     </AppWrapper>
   );
 };

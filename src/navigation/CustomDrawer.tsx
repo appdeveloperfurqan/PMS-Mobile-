@@ -97,7 +97,8 @@ const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                         style={styles.userImage}
                     />
                     <View style={styles.userInfo}>
-                        <Text style={styles.name}>{userInfo?.name ?? "Furqan Hameed"}</Text>
+                    <AppText variant={Variant.bodySemiBold}>{userInfo?.name}</AppText>
+                    <AppText variant={Variant.caption}>{userInfo?.role}</AppText>
                     </View>
                 </View>
                 <VectorIcons
