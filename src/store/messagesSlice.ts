@@ -44,7 +44,8 @@ const messagesSlice = createSlice({
       } else {
         // Add new message
         console.log("new index:::::",)
-        state.messages.push(newMessage);
+        state.messages = [ newMessage,...state.messages,];
+        // state.messages.push(newMessage);
       }
     },  
       updateMessage: (state, action: PayloadAction<ChatMessage>) => {

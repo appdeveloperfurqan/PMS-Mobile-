@@ -28,6 +28,7 @@ const ChatDetails: React.FC = () => {
     const [selectedMember, setSelectedMember] = useState()
     const dispatch = useDispatch();
     const userInfo = useSelector((state: any) => state.auth.userInfo);
+    console.log("first",item)
     useEffect(() => {
         if (item?.members) {
             const updateUsers = item.members
@@ -106,6 +107,7 @@ const ChatDetails: React.FC = () => {
                     membersCount={4}
                     members={item?.members}
                     onAddMember={() => console.log('Add member')}
+                    chatId={item._id}
                     onRemoveMember={(member: MemberProps) => {
                         setSelectedMember(member)
                         setShowRemoveModal(true)

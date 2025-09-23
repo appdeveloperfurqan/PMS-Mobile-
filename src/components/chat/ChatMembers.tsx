@@ -20,12 +20,14 @@ interface ChatMembersProps {
     membersCount?: number;
     members?: Array<MemberProps>;
     onAddMember?: () => void;
+    chatId:any
     onRemoveMember?: (member: MemberProps) => void;
 }
 
 const ChatMembers: React.FC<ChatMembersProps> = ({
     membersCount = 0,
     members = [],
+    chatId,
     onRemoveMember,
 }) => {
     const navigation = useNavigation()
@@ -36,7 +38,7 @@ const ChatMembers: React.FC<ChatMembersProps> = ({
                 {membersCount} members
             </AppText>
 
-            {userInfo?.role === 'admin' && <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatMember: true })} style={globalStyles.flexRowGap}>
+            {userInfo?.role === 'admin' && <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatMember: true,chatId: chatId  })} style={globalStyles.flexRowGap}>
                 <View style={styles.addMemberButton} >
                     <UsersWhite height={wp(6)} width={wp(6)} />
                 </View>

@@ -17,6 +17,8 @@ import { departmentsData, rolesData } from "@/utilities/dummyData";
 import FilterSheet from "@/components/bottomSheets/FilterSheet";
 import CustomeLoader from "@/core/CustomeLoader";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
+import { useAddChatMemberMutation } from "@/services/apis/chatSlice";
+import { screenNames } from "@/navigation/screenNames";
 
 type RootStackParamList = {
   AddProject: undefined;
@@ -33,10 +35,10 @@ export type Member = {
 };
 
 const AddMember: React.FC = () => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<any>();
   const filterSheetRef = useRef<any>(null);
   const dispatch = useDispatch();
-  const { chatType } = useRoute()?.params;
+  const { chatType, chatId } = useRoute()?.params;
 
   const [filters, setFilters] = useState({ role: "", department: "" });
   const [search, setSearch] = useState("");
@@ -45,7 +47,7 @@ const AddMember: React.FC = () => {
   const [totalPages, setTotalPages] = useState(1);
   const selectedUsers = useSelector((state: any) => state.selectUsers.users);
   const [selected, setSelected] = useState<Member[]>([]);
-
+  const [addMember, { isLoading: createChatLoading }] = useAddChatMemberMutation();
   const FILTER_FIELDS = [
     { key: "role", label: "Role", data: rolesData },
     { key: "department", label: "Department", data: departmentsData },
@@ -144,10 +146,18 @@ const AddMember: React.FC = () => {
     setSelected([]);
   };
 
-  const handleSaveSelectedMembers = () => {
-    dispatch(selectUsersBulk(selected));
-    navigation.goBack();
+  const handleSaveSelectedMembers = async () => {
+    console.log("first selected", selected.map(item => ({ userId: item._id })))
+    const response = await addMember({ chatId: chatId, userId: selected.map(item => ({ userId: item._id })) });
+    console.log(response, "55")
+    // dispatch(selectUsersBulk(selected));
+    // navigation.goBack();
+    navigation.navigate(screenNames.Tab_NAVIGATION, {
+      screen: screenNames.CHAT,
+      param: {}
+    })
   };
+
 
   const handleLoadMore = () => {
     console.log("selectedUsers::::wewe:::::", page, totalPages)

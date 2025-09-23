@@ -81,22 +81,27 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
     const chatData = route.params?.item ?? null;
     const [localMessages, setLocalMessages] = useState([]);
-    const { data, isLoading, error } = useGetChatMessagesQuery({
+    const [page, setPage] = useState(1);
+    const limit = 20;
+
+    const { data, isLoading, isFetching } = useGetChatMessagesQuery({
         chatId: chatData?._id ?? '',
         userId: userInfo?.id ?? '',
+        page,
+        limit,
     }, {
         refetchOnMountOrArgChange: true,
     });
     useEffect(() => {
-        if (data?.data?.messages) {
-            dispatch(setAllMessages(data?.data?.messages));
+        if (data?.data) {
+            dispatch(setAllMessages(data?.data));
         }
     }, [data, chatData?._id, dispatch]);
     const reduxMessages = useSelector((state: any) => state.chat);
     const chatMessages = useSelector((state: RootState) =>
         state.chat.messages.filter(m => m.chatId === chatData?._id)
-      );
-console.log("first chatMessages:::::::::", chatMessages)      
+    );
+    console.log("first chatMessages:::::::::", chatMessages)
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
     useEffect(() => {
@@ -210,8 +215,8 @@ console.log("first chatMessages:::::::::", chatMessages)
         }
         socketService.markChatAsRead(data);
     }
-    const handleSendMessage = async (attachments: any, content: any, mediaType: any,sId:string) => {
-console.log("first sId",sId)
+    const handleSendMessage = async (attachments: any, content: any, mediaType: any, sId: string) => {
+        console.log("first sId", sId)
         setFilesToUpload(true);
         const messageOptions = {
             messageType: mediaType,
@@ -294,6 +299,20 @@ console.log("first sId",sId)
                             onContentSizeChange={() => {
                                 flatListRef.current?.scrollToEnd({ animated: true });
                             }}
+                            inverted // 👈 so messages stack from bottom
+                            ListFooterComponent={ // 👈 because list is inverted
+                                isFetching && page > 1 ? (
+                                    <ActivityIndicator style={{ marginVertical: 10 }} size="small" color={colors.primary} />
+                                ) : null
+                            }
+                            onEndReached={() => {
+                                console.log(isFetching, page, data?.pages, "Fetching older messages...");
+                                if (!isFetching && page < (data?.pagination?.pages ?? 1)) {
+                                    console.log("Fetching older messages...");
+                                    setPage(prev => prev + 1);
+                                }
+                            }}
+                            onEndReachedThreshold={0.2}
                         />
 
                     </View>
