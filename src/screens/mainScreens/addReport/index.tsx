@@ -75,7 +75,7 @@ const AddReport: React.FC = () => {
     }))
 
     const payload: ReportPayload = {
-      // userId: userInfo?.id,
+      userId: userInfo?.id,
       title: values.title,
       type: values.type?.value ?? null,
       projectId: values.project?._id ?? null,

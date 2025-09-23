@@ -33,6 +33,7 @@ import { showToast, toastTypes } from '@/utilities/toastConfig';
 import { clearUsers } from '@/store/selectUsers';
 import { setAllMessages, setChatMessages } from '@/store/messagesSlice';
 import { RootState } from '@/store/store';
+import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -75,7 +76,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const navigation = useNavigation<any>();
     const dispatch = useDispatch();
     const { isConnected } = useSocket();
-    const flatListRef = useRef<FlatList>(null);
+    const flatListRef = useRef<any>(null);
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
     const chatData = route.params?.item ?? null;
@@ -246,15 +247,15 @@ console.log("first sId",sId)
 
     return (
         <AppWrapper backgroundColor={colors.white}>
-            <KeyboardAvoidingView behavior="padding"
+            {/* <KeyboardAvoidingView behavior="padding"
                 keyboardVerticalOffset={keyboardVerticalOffset}
                 onMagicTap={Keyboard.dismiss}
-                style={{ flex: 1 }}>
-                <ChatHeader data={chatData} onPressVideo={() => messageInfoRef.current?.open()} />
-                <View style={styles.chatContainer}>
-                    {isLoading ? <CustomeLoader /> :
-                        <View style={styles.messagesContainer}>
-                            <FlatList
+                style={{ flex: 1 }}> */}
+            <ChatHeader data={chatData} onPressVideo={() => messageInfoRef.current?.open()} />
+            <View style={styles.chatContainer}>
+                {isLoading ? <CustomeLoader /> :
+                    <View style={styles.messagesContainer}>
+                        {/* <FlatList
                                 ref={flatListRef}
                                 data={chatMessages}
                                 renderItem={({ item }) =>
@@ -273,56 +274,76 @@ console.log("first sId",sId)
                                 onContentSizeChange={(contentWidth, contentHeight) => {
                                     flatListRef.current?.scrollToOffset({ offset: contentHeight, animated: true, });
                                 }}
-                            />
+                            /> */}
+                        <KeyboardAwareFlatList
+                            ref={flatListRef}
+                            data={chatMessages}
+                            renderItem={({ item }) =>
+                                <Swipeable
+                                    ref={(ref: any) => (swipeableRefs.current[item.id] = ref)}
+                                    renderLeftActions={renderLeftActions}
+                                    onSwipeableWillOpen={() => handleSwipe(item.id, item)}
+                                    leftThreshold={swipeThreshold}
+                                >
 
-                        </View>
-
-                    }
-                    {swipedMessage && (
-                        <ReplyCard
-                            username={'name'}
-                            message={swipedMessage}
-                            onClose={() => handleSwipe(swipedMessageId as string | number, null as any)}
+                                    <RenderChatItem item={item} />
+                                </Swipeable>
+                            }
+                            keyExtractor={(item) => item?.id?.toString()}
+                            showsVerticalScrollIndicator={false}
+                            onContentSizeChange={() => {
+                                flatListRef.current?.scrollToEnd({ animated: true });
+                            }}
                         />
-                    )}
 
-                    <View style={[styles.senderContainer, { backgroundColor: colors.white }]}>
-                        <ChatSenderComp
-                            onPressAddIcon={() => mediaSheetRef.current?.open()}
-                            chatId={chatData?._id}
-                            setLocalMessages={setLocalMessages}
-                            replyTo={swipedMessage}
-                            closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
-                            handleSendCameraImage={handleSendMessage}
-                        />
                     </View>
+
+                }
+                {swipedMessage && (
+                    <ReplyCard
+                        username={'name'}
+                        message={swipedMessage}
+                        onClose={() => handleSwipe(swipedMessageId as string | number, null as any)}
+                    />
+                )}
+
+                <View style={[styles.senderContainer, { backgroundColor: colors.white }]}>
+                    <ChatSenderComp
+                        onPressAddIcon={() => mediaSheetRef.current?.open()}
+                        chatId={chatData?._id}
+                        setLocalMessages={setLocalMessages}
+                        replyTo={swipedMessage}
+                        closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
+                        handleSendCameraImage={handleSendMessage}
+                    />
                 </View>
+            </View>
 
-                {/* Chat Action Sheet */}
+            {/* Chat Action Sheet */}
 
-                <RbSheetComponet
-                    ref={mediaSheetRef}
-                    height={hp(24)}
-                    bgColor={colors.grayBg}
+            <RbSheetComponet
+                ref={mediaSheetRef}
+                height={hp(24)}
+                bgColor={colors.grayBg}
 
-                    children={
-                        <ChatActionSheet
-                            ref={mediaSheetRef}
-                            data={mediaOptions}
-                            handleSendData={handleSendMessage}
-                            onClose={() => mediaSheetRef.current?.close()}
-                            setLocalMessages={setLocalMessages}
-                            chatId={chatData?._id}
-                            closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
-                        />}
-                />
-                <RbSheetComponet
-                    ref={messageInfoRef}
-                    height={hp(95)}
-                    bgColor={colors.grayBg}
-                    children={<MessageInfo ref={messageInfoRef} item={''} />}
-                />
-            </KeyboardAvoidingView>
+                children={
+                    <ChatActionSheet
+                        ref={mediaSheetRef}
+                        data={mediaOptions}
+                        handleSendData={handleSendMessage}
+                        onClose={() => mediaSheetRef.current?.close()}
+                        setLocalMessages={setLocalMessages}
+                        chatId={chatData?._id}
+                        closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
+                    />}
+            />
+            <RbSheetComponet
+                ref={messageInfoRef}
+                height={hp(95)}
+                bgColor={colors.grayBg}
+                children={<MessageInfo ref={messageInfoRef} item={''} />}
+            />
+            {/* </KeyboardAvoidingView> */}
         </AppWrapper>
     );
 };

@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import AppText, { Variant } from '@/core/AppText';
 import { colors, getFontSize, hp, iconLibName, wp } from '@/theme';
 import VectorIcons from '@/theme/vectorIcon';
 import moment from 'moment';
 import { ChatItem } from './RenderChatItem';
-import { ActivityIndicator } from 'react-native';
+import globalStyles from '@/styles/globalStyles';
 
 interface MessageFooterProps {
     item: ChatItem;
@@ -13,41 +13,60 @@ interface MessageFooterProps {
 }
 
 const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender }) => {
+    const isMedia = ['audio', 'image', 'file', 'video'].includes(item?.contentType || '');
+console.log("object",item)
     return (
-        <View style={styles.footer}>
-            <AppText
-                style={{ fontSize: getFontSize(10), alignItems: "center" }}
-                color={!isSender ? colors.offwhite2 : colors.gray}
-                variant={Variant.caption}
+        <View style={styles.container}>
 
-            >
-                {moment(item?.createdAt).format("hh:mm A")}
-            </AppText>
-
-            
-            {/* {item?.sending && <ActivityIndicator color={colors.whiteF2} size={'small'} />} */}
-            {!isSender && (
-                <View style={{marginBottom: hp(0.5)}}>
-                    <VectorIcons name={iconLibName.Octicons} iconName={item?.sending ? "clock" : "check"} size={wp(3)} color={colors.whiteFA} />
-                </View>
+            {isMedia && !!item?.content && (
+                <AppText
+                    variant={Variant.smallCaption}
+                    color={!isSender ? colors.offwhite2 : colors.gray}
+                    style={styles.caption}
+                >
+                    {item.content}
+                </AppText>
             )}
+
+            <View style={styles.footerRow}>
+                <AppText
+                    style={styles.time}
+                    color={!isSender ? colors.offwhite2 : colors.gray}
+                    variant={Variant.caption}
+                >
+                    {moment(item?.createdAt).format('hh:mm A')}
+                </AppText>
+
+                {!isSender && (
+                    <View style={{ marginBottom: hp(0.5) }}>
+                        <VectorIcons name={iconLibName.Octicons} iconName={item?.sending ? "clock" : "check"} size={wp(3)} color={colors.whiteFA} />
+                    </View>
+                )}
+            </View>
         </View>
-    );
-};
+    )
+}
+
+export default MessageFooter
 
 const styles = StyleSheet.create({
-    footer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        alignSelf: 'flex-end',
+    container: {
+        width: '100%',
         marginTop: hp(0.5),
+    },
+    caption: {
+        fontSize: getFontSize(12),
+        marginBottom: hp(0.3),
+    },
+    footerRow: {
+        ...globalStyles.flexRow,
+        justifyContent: 'flex-end',
         gap: wp(1),
     },
-    messageTime: {
-        fontSize: 12,
-        marginRight: 4,
+    time: {
+        fontSize: getFontSize(10),
     },
-});
-
-export default MessageFooter;
+    statusIcon: {
+        marginBottom: hp(0.3),
+    },
+})

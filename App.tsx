@@ -10,8 +10,6 @@ import toastConfig from '@/utilities/toastConfig'
 import { store } from '@/store/store'
 import { SocketProvider } from '@/providers/socket-context'
 
-
-
 const App = () => {
   return (
     <NetworkProvider>

@@ -49,6 +49,8 @@ export const screenNames = {
   EDIT_PROJECT: 'editProject',
   ADD_PROJECT_CHAT: 'addProjectChat',
   CHAT_DETAILS: 'chatDetails',
+  PDF_VIEWER: 'pdfViewer'
+  
 } as const;
 
 

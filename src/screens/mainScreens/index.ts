@@ -20,6 +20,7 @@ import EditTeamMember from "./editTeamMember";
 import EditProject from "./editProject";
 import AddProjectChat from "./addProjectChat";
 import ChatDetails from "./chatDetails";
+import PdfViewer from "./pdfViewer";
 
 export {
     Splash,
@@ -44,5 +45,5 @@ export {
     EditProject,
     AddProjectChat,
     ChatDetails,
-
+    PdfViewer
 };
