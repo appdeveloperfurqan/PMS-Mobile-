@@ -19,7 +19,7 @@ interface ChatItem {
     chatId: string;
     chatUserId: string;
     type: string;
-    pinned?: boolean;
+    pin?: boolean;
     [key: string]: any;
 }
 
@@ -41,25 +41,32 @@ const ChatList: React.FC = () => {
     //         )
     //     );
     // };
-    const togglePinConversation = (chatId: string, pin: boolean) => {
-        socketService.pinChat(chatId, pin);
-    };
+    const togglePinConversation = (chat: ChatItem) => {
+        const shouldPin = !chat.pinnedAtForRequester; // true if null → pin
+        console.log("🔄 togglePinConversation called with:", {
+          chatId: chat._id,
+          pin: shouldPin,
+        });
+      
+        socketService.pinChat(chat._id, shouldPin);
+      };
+      
 
 
-    const { data, isFetching, error, isLoading } = useGetChatListsQuery({
+    const { data, isFetching, refetch, error, isLoading } = useGetChatListsQuery({
         page,
         limit: 10
     }, { refetchOnMountOrArgChange: true })
 
     const handleDelete = (chat_id: string) => {
-        setChatData(prevChatData => prevChatData.filter(item => item.chatId !== chat_id));
+        setChatData(prevChatData => prevChatData.filter(item => item._id !== chat_id));
     };
     const handleLoadMore = () => {
         if (!isFetching && page < totalPages) {
             setPage((prev) => prev + 1);
         }
     };
-    
+
     const handleRefresh = () => {
         setRefreshing(true)
         setPage(1)
@@ -83,20 +90,38 @@ const ChatList: React.FC = () => {
 
         />
     );
-
     useEffect(() => {
-        socketService.onPinUpdated(({ chatId, pin }) => {
-            setChatData(prev =>
-                prev.map(item =>
-                    item.chatId === chatId ? { ...item, pinned: pin } : item
-                )
-            );
+        socketService.onPinUpdated(({ chatId, pin, pinnedAt }) => {
+            setChatData(prev => {
+                const updated = prev.map(item =>
+                    item._id === chatId
+                        ? {
+                            ...item,
+                            pinnedAtForRequester: pin ? pinnedAt : null, // if unpinned, set back to null
+                        }
+                        : item
+                );
+
+                // sort pinned chats on top by date
+                return [
+                    ...updated
+                        .filter(c => !!c.pinnedAtForRequester)
+                        .sort(
+                            (a, b) =>
+                                new Date(b.pinnedAtForRequester!).getTime() -
+                                new Date(a.pinnedAtForRequester!).getTime()
+                        ),
+                    ...updated.filter(c => !c.pinnedAtForRequester),
+                ];
+            });
         });
 
         return () => {
-            socketService.removeAllListeners(); 
+            socketService.removeAllListeners();
         };
     }, []);
+
+
 
 
     return (

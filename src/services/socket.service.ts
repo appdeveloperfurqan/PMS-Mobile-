@@ -175,19 +175,22 @@ class SocketService {
   onChatReadConfirmed(callback: (data: { chatId: string; userId: string }) => void) {
     this.socket?.on("chat-read-confirmed", callback);
   }
-
+  
   pinChat(chatId: string, pin: boolean) {
     if (!this.socket || !this.isConnected) {
-      console.error("cannot pin chat: Socket not connected");
+      console.error("❌ cannot pin chat: Socket not connected");
       return;
     }
+  
+    console.log("📤 Emitting pin-chat:", { chatId, pin, typeOfPin: typeof pin });
     this.socket.emit("pin-chat", { chatId, pin });
   }
-
+  
+  
   onPinUpdated(callback: (data: { chatId: string; pin: boolean }) => void) {
     this.socket?.on("pin-updated", callback);
   }
-
+  
   onError(callback: (data: { message: string }) => void) {
     this.socket?.on("error", callback);
   }

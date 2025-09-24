@@ -23,6 +23,7 @@ interface RenderSwipeableItemProps {
 
 const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
   ({ item, onPinToggle, onDelete, renderRightActions, onPress }) => {
+    const isPinned = !!item.pinnedAtForRequester;
     const swipeableRef = useRef<Swipeable>(null);
     const screenWidth = Dimensions.get('window').width;
     const chatType = item?.chatType === 'inhouse' ? 'Team' : 'Client';
@@ -73,7 +74,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
           end={{ x: 1, y: 1 }}
         >
           <View style={styles.iconContainer}>
-            <Pin />
+            {isPinned && <Pinned />}
           </View>
         </LinearGradient>
       );
@@ -83,31 +84,36 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
       <Swipeable
         ref={swipeableRef}
         onSwipeableWillOpen={(direction) => {
-          if (direction === 'right' && item?.pinned) {
+          if (direction === 'right' && item?.pin) {
             closeSwipeable();
           } else if (direction === 'left') {
             closeSwipeable();
-            onPinToggle(item.chatId, !item?.pinned);
+            requestAnimationFrame(() => {
+              // onPinToggle(item._id, !item.pin);
+              onPinToggle(item)
+            });
           }
         }}
+
         renderLeftActions={leftActions}
-        renderRightActions={item?.pinned ? rightActions : renderRightActions}
+        renderRightActions={item.pin ? rightActions : renderRightActions}
         overshootRight={false}
-        key={item.id}
+        key={item._id}
         containerStyle={{ marginBottom: hp(1) }}
       >
+
         <Pressable onPress={onPress}>
           <View style={styles.row}>
             <View style={globalStyles.rowJustify}>
               <AppText variant={Variant.bodySemiBold}>{item?.name}</AppText>
               <View style={globalStyles.flexRowGap}>
                 <TagCard
-                style={{  marginRight: wp(0),borderRadius: wp(2.5) }}
+                  style={{ marginRight: wp(0), borderRadius: wp(2.5) }}
                   label={chatType}
                   bgColor={chatType === 'Team' ? colors.lightBlue : colors.lightOrange}
                   textColor={chatType === 'Team' ? colors.blue : colors.orange}
                 />
-                {item?.pinned && <Pinned />}
+                {isPinned && <Pinned />}
               </View>
             </View>
 
