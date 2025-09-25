@@ -1,5 +1,5 @@
 import React, { memo, useRef } from 'react';
-import { Dimensions, Pressable, StyleSheet, View, ViewStyle, ImageStyle } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, View, ViewStyle, ImageStyle, InteractionManager } from 'react-native';
 import Swipeable, { SwipeableProps } from 'react-native-gesture-handler/Swipeable';
 import { Pin, Pinned, TeamGray } from '@/assets/svg';
 import { getLastMessage, truncateText } from '@/utilities/helperFunctions';
@@ -43,12 +43,16 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
 
       if (initialTrans.__getValue() > swipeThreshold) {
         closeSwipeable();
-        action();
+      
+        InteractionManager.runAfterInteractions(() => {
+          action();
+        });
       }
+      
     };
 
     const rightActions = (progress: any, dragX: any) => {
-      handleSwipeThreshold(dragX, () => onDelete(item.id));
+      handleSwipeThreshold(dragX, () => onDelete(item._id));
 
       return (
         <LinearGradient
@@ -65,7 +69,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
     };
 
     const leftActions = (progress: any, dragX: any) => {
-      handleSwipeThreshold(dragX, () => onDelete(item.id));
+      handleSwipeThreshold(dragX, () => onDelete(item._id));
 
       return (
         <LinearGradient
@@ -85,17 +89,17 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
       <Swipeable
         ref={swipeableRef}
         onSwipeableWillOpen={(direction) => {
-          if (direction === 'right' && item?.pin) {
+          if (direction === 'right' && !!item.pinnedAtForRequester) {
             closeSwipeable();
           } else if (direction === 'left') {
             closeSwipeable();
-
             requestAnimationFrame(() => {
-              // ✅ pass item._id, not the whole object
               onPinToggle(item._id);
             });
           }
+          
         }}
+        
 
 
         renderLeftActions={leftActions}

@@ -18,6 +18,7 @@ import {
   updateReadMessageUserSettings,
 } from "@/store/messagesSlice";
 import { TypingStatus, UserStatus } from "@/navigation/types";
+import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 interface SocketContextType {
   isConnected: boolean;
@@ -173,6 +174,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
     newSocket.on("error", (payload: any) => {
       console.error("❌ Socket error:", payload?.message || payload);
+      if (payload?.message == 'Pin limit reached (max 3)') {
+        showToast(payload?.message, 'Error', toastTypes.error)
+      }
     });
 
     return () => {

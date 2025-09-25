@@ -34,31 +34,37 @@ const ChatList: React.FC = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
-  const { getSocket } = useSocket(); // ✅ get socket from context
+  const { getSocket } = useSocket();
 
-  const { data, isFetching, refetch, error, isLoading } = useGetChatListsQuery(
+  const { data, isFetching, refetch, isLoading } = useGetChatListsQuery(
     { page, limit: 10 },
     { refetchOnMountOrArgChange: true }
   );
 
-  // ✅ toggle pin using provider socket
+  useEffect(() => {
+    if (!data?.data) return;
+
+    if (page === 1) {
+      setChatData(data.data)
+    } else {
+      setChatData((prev) => [...prev, ...data.data])
+    }
+
+    setTotalPages(data?.meta?.totalPages || 1)
+    setRefreshing(false)
+  }, [data, page])
+
   const togglePinConversation = (chatId: string) => {
-    const chat = chatData.find((c) => c._id === chatId);
-    if (!chat) return;
+    const chat = chatData.find((c) => c._id === chatId)
+    if (!chat) return
 
-    const shouldPin = !chat.pinnedAtForRequester;
-    console.log("🔄 togglePinConversation called with:", {
-      chatId,
-      pin: shouldPin,
-    });
-
-    getSocket()?.emit("pin-chat", { chatId, pin: shouldPin });
-  };
+    const isPinned = !!chat.pinnedAtForRequester
+    const shouldPin = !isPinned
+    getSocket()?.emit("pin-chat", { chatId, pin: shouldPin })
+  }
 
   const handleDelete = (chat_id: string) => {
-    setChatData((prevChatData) =>
-      prevChatData.filter((item) => item._id !== chat_id)
-    );
+    setChatData((prev) => prev.filter((item) => item._id !== chat_id));
   };
 
   const handleLoadMore = () => {
@@ -68,9 +74,44 @@ const ChatList: React.FC = () => {
   };
 
   const handleRefresh = () => {
-    setRefreshing(true);
-    setPage(1);
-  };
+    setRefreshing(true)
+    setPage(1)
+  }
+
+  useEffect(() => {
+    const socket = getSocket()
+    if (!socket) return
+
+    const handlePinUpdated = ({ chatId, pin, pinnedAt }: any) => {
+      if (pin) {
+        setChatData((prev) => {
+          const updated = prev.map((item) =>
+            item._id === chatId
+              ? { ...item, pinnedAtForRequester: pinnedAt }
+              : item
+          )
+
+          return [
+            ...updated
+              .filter((c) => !!c.pinnedAtForRequester)
+              .sort(
+                (a, b) =>
+                  new Date(b.pinnedAtForRequester!).getTime() -
+                  new Date(a.pinnedAtForRequester!).getTime()
+              ),
+            ...updated.filter((c) => !c.pinnedAtForRequester),
+          ]
+        })
+      } else {
+        refetch()
+      }
+    }
+
+    socket.on("pin-updated", handlePinUpdated)
+    return () => {
+      socket.off("pin-updated", handlePinUpdated)
+    }
+  }, [getSocket, refetch])
 
   const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
     <RenderSwipeableItem
@@ -84,50 +125,17 @@ const ChatList: React.FC = () => {
             item.type === "text"
               ? DummyMessages
               : item.type === "video"
-              ? DummyVideoMessage
-              : item.type === "audio"
-              ? DummyVoiceMessages
-              : item.type === "pdf"
-              ? DummyPdfMessages
-              : [],
+                ? DummyVideoMessage
+                : item.type === "audio"
+                  ? DummyVoiceMessages
+                  : item.type === "pdf"
+                    ? DummyPdfMessages
+                    : [],
         })
       }
-      renderRightActions={() => <ChatListItemActions onPress={() => {}} />}
+      renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
     />
-  );
-
-  // ✅ Listen to pin updates via provider socket
-  useEffect(() => {
-    const socket = getSocket();
-    if (!socket) return;
-
-    const handlePinUpdated = ({ chatId, pin, pinnedAt }: any) => {
-      setChatData((prev) => {
-        const updated = prev.map((item) =>
-          item._id === chatId
-            ? { ...item, pinnedAtForRequester: pin ? pinnedAt : null }
-            : item
-        );
-
-        return [
-          ...updated
-            .filter((c) => !!c.pinnedAtForRequester)
-            .sort(
-              (a, b) =>
-                new Date(b.pinnedAtForRequester!).getTime() -
-                new Date(a.pinnedAtForRequester!).getTime()
-            ),
-          ...updated.filter((c) => !c.pinnedAtForRequester),
-        ];
-      });
-    };
-
-    socket.on("pin-updated", handlePinUpdated);
-
-    return () => {
-      socket.off("pin-updated", handlePinUpdated);
-    };
-  }, [getSocket]);
+  )
 
   return (
     <View style={styles.container}>
@@ -145,11 +153,13 @@ const ChatList: React.FC = () => {
       ) : (
         <FlatList
           showsVerticalScrollIndicator={false}
-          data={data?.data}
+          data={chatData}
           renderItem={renderItem}
-          keyExtractor={(item) => item.chatUserId}
+          keyExtractor={(item) => item._id}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.7}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
           ListFooterComponent={
             isFetching && page > 1 ? <CustomeLoader /> : null
           }
@@ -158,5 +168,6 @@ const ChatList: React.FC = () => {
     </View>
   );
 };
+
 
 export default ChatList;

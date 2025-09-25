@@ -14,13 +14,13 @@ export const chatApi = apiSlice.injectEndpoints({
       query: ({ chatId, userId }) => `chats/${chatId}?userId=${userId}`,
     }),
 
-    getChatLists: builder.query<any, Record<string, any>>({
-      query: (params) => ({
-        url: "chats",
-        params: cleanParams(params),
+    getChatLists: builder.query<any, { page?: number; limit?: number }>({
+      query: ({ page = 1, limit = 10 }) => ({
+        url: `chats?page=${page}&limit=${limit}`,
       }),
       providesTags: ["Chats"],
     }),
+
     getChatMessages: builder.query<any, { chatId: string; userId: string; page?: number; limit?: number }>({
       query: ({ chatId, userId, page = 1, limit = 20 }) =>
         `chats/${chatId}/messages?page=${page}&limit=${limit}`,
