@@ -84,9 +84,9 @@ const messagesSlice = createSlice({
 
 
    readMessage: (state, action: PayloadAction<any>) => {
-      const payload = action.payload.data; 
+      const payload = action.payload; 
 
-    
+    console.log("dsadasdasd","dasdas",payload)
       const index = state.messages.findIndex(m => m._id === payload?.messageId);
     
       if (index !== -1) {

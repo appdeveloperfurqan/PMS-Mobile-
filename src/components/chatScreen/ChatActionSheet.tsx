@@ -84,9 +84,9 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 sending: true
             };
             dispatch(addMessage({ message: newMessage }));
-            setLocalMessages((prevMessages: any) => {
-                return [...prevMessages, newMessage];
-            })
+            // setLocalMessages((prevMessages: any) => {
+            //     return [...prevMessages, newMessage];
+            // })
 
             // return
             closeReply?.()

@@ -5,24 +5,52 @@ import React, {
   useState,
   ReactNode,
 } from "react";
+import { io, Socket } from "socket.io-client";
 import { useSelector } from "react-redux";
-import socketService from "@/services/socket.service";
+import { SOCKET_URL } from "@/utilities/var";
+import { store } from "@/store/store";
+import {
+  addMessage,
+  deliverMessage,
+  readMessage,
+  updateReadMessageUserSettings,
+} from "@/store/messagesSlice";
+import { ChatMessage, TypingStatus, UserStatus } from "@/navigation/types";
 
 interface SocketContextType {
   isConnected: boolean;
-  connect: (token: string) => void;
-  disconnect: () => void;
-  getSocket: () => any;
+  getSocket: () => Socket | null;
+  // emitters
+  sendMessage: (
+    chatId: string,
+    content: string,
+    options?: {
+      messageType?: string;
+      contentType?: string;
+      replyTo?: string;
+      attachments?: any[];
+    },
+    sId?: string
+  ) => void;
+  reactionOnMessage: (messageId: string, emoji: string) => void;
+  editMessage: (messageId: string, newContent: string) => void;
+  deleteMessage: (messageId: string) => void;
+  forwardMessage: (messageId: string, targetChatId: string) => void;
+  markMessageAsRead: (messageId: string) => void;
+  markChatAsRead: (data: { chatId: string; userId: string }) => void;
+  startTyping: (chatId: string) => void;
+  stopTyping: (chatId: string) => void;
+  joinChat: (chatId: string) => void;
+  leaveChat: (chatId: string) => void;
+  pinChat: (chatId: string, pin: boolean) => void;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
 
 export const useSocket = () => {
-  const context = useContext(SocketContext);
-  if (!context) {
-    throw new Error("useSocket must be used within a SocketProvider");
-  }
-  return context;
+  const ctx = useContext(SocketContext);
+  if (!ctx) throw new Error("useSocket must be used within a SocketProvider");
+  return ctx;
 };
 
 interface SocketProviderProps {
@@ -30,66 +58,194 @@ interface SocketProviderProps {
 }
 
 export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
+  const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const token = useSelector((state: any) => state.auth?.token);
 
-  const connect = (token: string) => {
-    try {
-      const socket = socketService.connect(token); 
-      if (socket) {
-        socket.on("connect", () => {
-          setIsConnected(true);
-          console.log("🌐 Socket connected via provider");
-        });
-
-        socket.on("disconnect", () => {
-          setIsConnected(false);
-          console.warn("⚠️ Socket disconnected via provider");
-        });
-
-        socket.on("connect_error", (err) => {
-          setIsConnected(false);
-          console.error("❌ Socket connection error via provider:", err);
-        });
-
-        socket.on("error", (payload: any) => {
-          console.error("❌ Socket error:", payload?.message || payload);
-        });
-      }
-    } catch (error) {
-      console.error("❌ Failed to connect socket:", error);
-    }
-  };
-
-  const disconnect = () => {
-    socketService.disconnect();
-    setIsConnected(false);
-  };
-
-  const getSocket = () => socketService.getSocket();
-
-  // Reconnect whenever token changes
+  // Setup socket
   useEffect(() => {
-    if (token && token !== "undefined" && token !== "null" && token.trim() !== "") {
-      connect(token);
-    } else {
-      disconnect();
-    }
+    if (!token || token === "undefined" || token === "null") return;
+
+    const newSocket = io(SOCKET_URL, {
+      auth: { token },
+      transports: ["websocket"],
+      reconnectionAttempts: 5,
+      timeout: 15000,
+    });
+
+    setSocket(newSocket);
+
+    newSocket.on("connect", () => {
+      setIsConnected(true);
+      console.log("🌐 Socket connected");
+    });
+
+    newSocket.on("disconnect", () => {
+      setIsConnected(false);
+      console.warn("⚠️ Socket disconnected");
+    });
+
+    newSocket.on("connect_error", (err) => {
+      setIsConnected(false);
+      console.error("❌ Socket connection error:", err);
+    });
+
+    // ========== EVENTS ==========
+
+    newSocket.on("receive-message", (data: any) => {
+      console.log("📩 Received:", data);
+      store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
+
+      const state = store.getState();
+      if (state.chat.activeChatId === data.chatId) {
+        newSocket.emit("mark-message-read", { messageId: data.message._id });
+      }
+    });
+
+    newSocket.on("message-delivered", (data: any) => {
+      console.log("📬 Delivered:", data);
+      store.dispatch(deliverMessage(data));
+    });
+
+    newSocket.on("chat-read-confirmed", (data: any) => {
+      console.log("✅ Read confirmed:", data);
+      store.dispatch(updateReadMessageUserSettings(data));
+    });
+
+    newSocket.on("message-read", (data: any) => {
+      console.log("👀 Message read:", data);
+      store.dispatch(readMessage(data));
+    });
+
+    newSocket.on("message-edited", (data: any) => {
+      console.log("✏️ Message edited:", data);
+      // TODO: dispatch editMessage action
+    });
+
+    newSocket.on("message-deleted", (data: any) => {
+      console.log("🗑️ Message deleted:", data);
+      // TODO: dispatch deleteMessage action
+    });
+
+    newSocket.on("user-typing", (data: TypingStatus) => {
+      console.log("⌨️ Typing:", data);
+    });
+
+    newSocket.on("user-joined", (data: UserStatus) => {
+      console.log("👤 Joined:", data);
+    });
+
+    newSocket.on("user-left", (data: UserStatus) => {
+      console.log("🚪 Left:", data);
+    });
+
+    newSocket.on("message-forwarded", (data: any) => {
+      console.log("📤 Message forwarded:", data);
+    });
+
+    newSocket.on("chat-updated", (data: any) => {
+      console.log("🔄 Chat updated:", data);
+    });
+
+    newSocket.on("pin-updated", (data: any) => {
+      console.log("📌 Pin updated:", data);
+    });
+
+    newSocket.on("error", (payload: any) => {
+      console.error("❌ Socket error:", payload?.message || payload);
+    });
 
     return () => {
-      disconnect();
+      newSocket.disconnect();
+      setIsConnected(false);
+      setSocket(null);
     };
   }, [token]);
 
-  const value: SocketContextType = {
-    isConnected,
-    connect,
-    disconnect,
-    getSocket,
+  // ========== EMITTERS ==========
+  const sendMessage = (
+    chatId: string,
+    content: string,
+    options = {},
+    sId?: string
+  ) => {
+    socket?.emit("send-message", {
+      chatId,
+      content,
+      messageType: options.messageType || "text",
+      contentType: options.contentType || "text",
+      replyTo: options.replyTo,
+      attachments: options.attachments,
+      sId,
+    });
   };
 
+  const reactionOnMessage = (messageId: string, emoji: string) => {
+    socket?.emit("add-reaction", { messageId, emoji });
+  };
+
+  const editMessage = (messageId: string, newContent: string) => {
+    socket?.emit("edit-message", { messageId, newContent });
+  };
+
+  const deleteMessage = (messageId: string) => {
+    socket?.emit("delete-message", { messageId });
+  };
+
+  const forwardMessage = (messageId: string, targetChatId: string) => {
+    socket?.emit("forward-message", { messageId, targetChatId });
+  };
+
+  const markMessageAsRead = (messageId: string) => {
+    socket?.emit("mark-message-read", { messageId });
+  };
+
+  const markChatAsRead = (data: { chatId: string; userId: string }) => {
+    socket?.emit("mark-chat-read", data);
+  };
+
+  const startTyping = (chatId: string) => {
+    socket?.emit("typing-start", { chatId });
+  };
+
+  const stopTyping = (chatId: string) => {
+    socket?.emit("typing-stop", { chatId });
+  };
+
+  const joinChat = (chatId: string) => {
+    socket?.emit("join-chat", { chatId });
+  };
+
+  const leaveChat = (chatId: string) => {
+    socket?.emit("leave-chat", { chatId });
+  };
+
+  const pinChat = (chatId: string, pin: boolean) => {
+    socket?.emit("pin-chat", { chatId, pin });
+  };
+
+  // Expose getSocket
+  const getSocket = () => socket;
+
   return (
-    <SocketContext.Provider value={value}>
+    <SocketContext.Provider
+      value={{
+        isConnected,
+        getSocket,
+        sendMessage,
+        reactionOnMessage,
+        editMessage,
+        deleteMessage,
+        forwardMessage,
+        markMessageAsRead,
+        markChatAsRead,
+        startTyping,
+        stopTyping,
+        joinChat,
+        leaveChat,
+        pinChat,
+      }}
+    >
       {children}
     </SocketContext.Provider>
   );
