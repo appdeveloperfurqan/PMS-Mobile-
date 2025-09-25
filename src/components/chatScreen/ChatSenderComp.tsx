@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { act, useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, { useSharedValue, withTiming } from 'react-native-reanimated';
 import RNFetchBlob from 'react-native-blob-util';
@@ -49,7 +49,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
   const userInfo = useSelector((state: any) => state.auth.userInfo);
   const token = useSelector((state: any) => state.auth.token);
   const dispatch = useDispatch();
-  const { sendMessage } = useSocket(); // ✅ use provider methods
+  const { sendMessage,startTyping,stopTyping } = useSocket(); // ✅ use provider methods
 
   const { isRecording, recordTime, audioPath, startRecording, stopRecording, audioSize } =
     useAudioRecorder();
@@ -303,7 +303,13 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
             style={styles.inputStyle}
             value={message}
             placeholderTextColor={colors.grayOverlay}
-            onChangeText={(text) => setMessage(text.replace(/^\s+/, ''))}
+            onChangeText={(text) => {
+              startTyping(chatId);
+              setMessage(text.replace(/^\s+/, ''))}}
+              onBlur={() => {
+                console.log("dasdasdasdas")
+                stopTyping(chatId);
+              }}
           />
           <Pressable
             disabled={!message}

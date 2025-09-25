@@ -15,6 +15,7 @@ import {
   deliverMessage,
   readMessage,
   removeReaction,
+  setTyping,
   updateReadMessageUserSettings,
 } from "@/store/messagesSlice";
 import { TypingStatus, UserStatus } from "@/navigation/types";
@@ -64,6 +65,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const token = useSelector((state: any) => state.auth?.token);
+  const userInfo = useSelector((state: any) => state.auth?.userInfo);
 
   // Setup socket
   useEffect(() => {
@@ -148,7 +150,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     });
 
     newSocket.on("user-typing", (data: TypingStatus) => {
-      console.log("⌨️ Typing:", data);
+      if(userInfo?.id === data.userId) return
+      store.dispatch(setTyping(data));
+      console.log("⌨️ userInfo?._id === data.userId:",userInfo, data.userId, userInfo?._id === data.userId);
     });
 
     newSocket.on("user-joined", (data: UserStatus) => {

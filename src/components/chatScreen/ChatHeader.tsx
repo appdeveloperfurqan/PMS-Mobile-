@@ -9,6 +9,7 @@ import { Variant } from '@/core/AppText';
 import { screenNames } from '@/navigation/screenNames';
 import { ChatHeaderProps } from '@/navigation/types';
 import { truncateText } from '@/utilities/helperFunctions';
+import { useSelector } from 'react-redux';
 
 type RootStackParamList = {
     ChatProfile: undefined;
@@ -17,7 +18,13 @@ type RootStackParamList = {
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>()
+const {TypingState,activeChatId}=useSelector((state: any)=>state.chat)
+const typingUsers =
+  TypingState?.[activeChatId]
+    ?.filter((u: any) => u.isTyping) // only active typers
+    .map((u: any) => u.username) || [];
 
+console.log(typingUsers,typingUsers[0], "👤 Typing usernames",activeChatId);
     return (
         <View style={styles.container}>
 
@@ -40,7 +47,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
                     >
                         {truncateText(data?.name?.toUpperCase() ?? '', 44)}
                     </AppText>
-                    <AppText variant={Variant.caption} color={colors.textGray}>Tap to see details</AppText>
+                    <AppText variant={Variant.caption} color={colors.textGray}>{typingUsers.length > 0 ? `${typingUsers?.[0]} is Typing...` : "Tap to see details"}</AppText>
                 </Pressable>
             </View>
 

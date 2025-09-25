@@ -13,11 +13,13 @@ interface ChatMessage {
 interface MessagesState {
   messages: ChatMessage[]; // single array for all messages
   activeChatId: string | null;
+  TypingState:any
 }
 
 const initialState: MessagesState = {
   messages: [],
   activeChatId: null,
+  TypingState:{}
 };
 
 const messagesSlice = createSlice({
@@ -194,8 +196,56 @@ const messagesSlice = createSlice({
       }
     },
 
+    setTyping(
+      state,
+      action: PayloadAction<{
+        chatId: string;
+        userId: string;
+        username: string;
+        isTyping: boolean;
+      }>
+    ) {
+      const { chatId, userId, username, isTyping } = action.payload;
+    
+      if (!state.TypingState[chatId]) {
+        state.TypingState[chatId] = [];
+      }
+    
+      if (isTyping) {
+        
+        const existingIndex = state.TypingState[chatId].findIndex(
+          (u: any) => u.userId === userId
+        );
+    
+        if (existingIndex !== -1) {
+          state.TypingState[chatId][existingIndex] = {
+            ...state.TypingState[chatId][existingIndex],
+            isTyping: true,
+          };
+        } else {
+          state.TypingState[chatId].push({ userId, username, isTyping: true });
+        }
+      } else {
+        // ✅ Remove user when they stop typing
+        state.TypingState[chatId] = state.TypingState[chatId].filter(
+          (u: any) => u.userId !== userId
+        );
+    
+        // optional: cleanup empty chats
+        if (state.TypingState[chatId].length === 0) {
+          delete state.TypingState[chatId];
+        }
+      }
+    }
+    
+
+
+
+
+
+
   },
 });
 
-export const { setAllMessages, addMessage, updateMessage, removeMessage, deliverMessage, setActiveChatId, readMessage, updateReadMessageUserSettings, addReaction, removeReaction } = messagesSlice.actions;
+export const { setAllMessages, addMessage, updateMessage, removeMessage, deliverMessage, setActiveChatId, readMessage, updateReadMessageUserSettings, addReaction, removeReaction,setTyping } = messagesSlice.actions;
 export default messagesSlice.reducer;
