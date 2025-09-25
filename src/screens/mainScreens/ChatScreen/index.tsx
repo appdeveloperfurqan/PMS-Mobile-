@@ -31,7 +31,7 @@ import { useSocket } from '@/providers/socket-context';
 import { current } from '@reduxjs/toolkit';
 import { showToast, toastTypes } from '@/utilities/toastConfig';
 import { clearUsers } from '@/store/selectUsers';
-import { setAllMessages, setChatMessages } from '@/store/messagesSlice';
+import { setActiveChatId, setAllMessages, setChatMessages } from '@/store/messagesSlice';
 import { RootState } from '@/store/store';
 import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
@@ -83,7 +83,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const [localMessages, setLocalMessages] = useState([]);
     const [page, setPage] = useState(1);
     const limit = 20;
-console.log("chat data:::::::::", chatData)
+
     const { data, isLoading, isFetching } = useGetChatMessagesQuery({
         chatId: chatData?._id ?? '',
         userId: userInfo?.id ?? '',
@@ -93,11 +93,17 @@ console.log("chat data:::::::::", chatData)
         refetchOnMountOrArgChange: true,
     });
     useEffect(() => {
+        dispatch(setActiveChatId(chatData?._id));
+      
         if (data?.data) {
-            dispatch(setAllMessages(data?.data));
+          dispatch(setAllMessages(data?.data));
         }
-    }, [data, chatData?._id, dispatch]);
-
+      
+        // cleanup runs on unmount
+        return () => {
+          dispatch(setActiveChatId(null));
+        };
+      }, [data, chatData?._id, dispatch]);
     const chatMessages = useSelector((state: RootState) =>
         state.chat.messages.filter(m => m.chatId === chatData?._id)
     );
@@ -165,12 +171,16 @@ console.log("chat data:::::::::", chatData)
             console.log('️ 👀 Message read:', data);
 
         });
+        socketService.onMessageRead((data) => {
+            console.log('️ 👀 Message read111:', data);
+
+        });
         socketService.onMessageDelivered((data) => {
             console.log('️ 👀 Message delivered:', data);
 
         });
 
-        // handleMarkChatAsRead();
+        handleMarkChatAsRead();
 
         socketService.onUserTyping((data) => {
             // console.log('⌨️ User typing:', data);

@@ -35,8 +35,6 @@ export const chatApi = apiSlice.injectEndpoints({
     }),
     addChatMember: builder.mutation<void, { chatId: string; userId: { userId: string }[] }>({
       query: ({ chatId, userId }) => {
-        console.log("Chat ID:", chatId);
-        console.log("Users:", userId, "members");
         const members={members:userId}
         return {
           url: `chats/${chatId}/members`,

@@ -93,12 +93,6 @@ interface ChatMember {
   }
   
 
-
-
-
-
-
-
     return (
         <View style={styles.container}>
 
@@ -125,7 +119,7 @@ interface ChatMember {
                     <View style={{ marginBottom: hp(0.5) }}>
                         {getMessageStatus(item, members).status === "sent" ?<VectorIcons name={iconLibName.Octicons} iconName={item?.sending ? "clock" : "check"} size={wp(3)} color={colors.whiteFA} />
                         : getMessageStatus(item, members).status === "delivered" ? <VectorIcons name={iconLibName.FontAwesome6} iconName={item?.sending ? "clock" : "check-double"} size={wp(3)} color={colors.whiteFA} />:
-                        <VectorIcons name={iconLibName.FontAwesome6} iconName={item?.sending ? "clock" : "check-double"} size={wp(3)} color={"blue"} />}
+                        <VectorIcons name={iconLibName.FontAwesome6} iconName={item?.sending ? "clock" : "check-double"} size={wp(3)} color={"orange"} />}
                     </View>
                 )}
             </View>

@@ -12,10 +12,12 @@ interface ChatMessage {
 
 interface MessagesState {
   messages: ChatMessage[]; // single array for all messages
+  activeChatId: string | null;
 }
 
 const initialState: MessagesState = {
   messages: [],
+  activeChatId: null,
 };
 
 const messagesSlice = createSlice({
@@ -30,20 +32,16 @@ const messagesSlice = createSlice({
     },
     addMessage: (state, action: PayloadAction<ChatMessage>) => {
       const newMessage = action.payload.message; // payload IS the message
-      console.log("first test index:::::", newMessage)
+     
       const index = state.messages.findIndex(m => m.sId === newMessage.sId);
       if (index !== -1) {
         // Update existing message
-        console.log("edit index:::::")
-       
-
         state.messages[index] = {
           ...newMessage,
         };
        
       } else {
-        // Add new message
-        console.log("new index:::::",)
+        
         state.messages = [ newMessage,...state.messages,];
         // state.messages.push(newMessage);
       }
@@ -62,7 +60,7 @@ const messagesSlice = createSlice({
       // payload should look like { messageId, userSetting }
     
       const index = state.messages.findIndex(m => m._id === payload?.messageId);
-      console.log("first deliver index:::::", state.messages[index]);
+    
     
       if (index !== -1) {
         const existingMessage = state.messages[index];
@@ -70,7 +68,7 @@ const messagesSlice = createSlice({
         
           // ✅ update existing userSetting
           updatedUserSettings = [...existingMessage.userSettings,payload];
-          console.log("first deliver12",updatedUserSettings,existingMessage)
+
           state.messages[index] = {
             ...existingMessage,
             userSettings: updatedUserSettings,
@@ -78,14 +76,92 @@ const messagesSlice = createSlice({
           
         } 
     
-        console.log("first deliver index:::::2", state.messages[index]);
-      }
- 
+      },
+ setActiveChatId: (state, action: PayloadAction<any>) => {
+      state.activeChatId = action.payload;
+    },
     
+
+
+   readMessage: (state, action: PayloadAction<any>) => {
+      const payload = action.payload.data; 
+
+    
+      const index = state.messages.findIndex(m => m._id === payload?.messageId);
+    
+      if (index !== -1) {
+        const existingMessage = state.messages[index];
+    
+        // copy old userSettings
+        let updatedUserSettings = [...(existingMessage.userSettings || [])];
+    
+        // find user in userSettings
+        const userIndex = updatedUserSettings.findIndex(
+          (u: any) => u.userId === payload.userId
+        );
+    
+        if (userIndex !== -1) {
+          // ✅ update existing userSetting
+          updatedUserSettings[userIndex] = {
+            ...updatedUserSettings[userIndex],
+            ...payload,
+          };
+        } else {
+          // ✅ add new userSetting
+          updatedUserSettings.push(payload);
+        }
+    
+        state.messages[index] = {
+          ...existingMessage,
+          userSettings: updatedUserSettings,
+        };
+      }
+    },
+    updateReadMessageUserSettings: (state, action: PayloadAction<any>) => {
+      const { chatId, userId, readAt, messageIds } = action.payload;
+    console.log("first",chatId, userId, readAt, messageIds)
+      messageIds.forEach((msgId: string) => {
+        const index = state.messages.findIndex(m => m._id === msgId);
+    
+        if (index !== -1) {
+          const existingMessage = state.messages[index];
+          let updatedUserSettings = [...(existingMessage.userSettings || [])];
+    
+          // check if this user already has a setting
+          const userIndex = updatedUserSettings.findIndex(
+            (u: any) => u.userId === userId
+          );
+    
+          if (userIndex !== -1) {
+            // ✅ update existing entry
+            updatedUserSettings[userIndex] = {
+              ...updatedUserSettings[userIndex],
+              chatId,
+              userId,
+              readAt,
+            };
+          } else {
+            // ✅ add new entry
+            updatedUserSettings.push({ chatId, userId, readAt });
+          }
+    
+          // update the message
+          state.messages[index] = {
+            ...existingMessage,
+            userSettings: updatedUserSettings,
+          };
+        }
+      });
+    },
+    
+
+
+
+
 
 
   },
 });
 
-export const { setAllMessages, addMessage, updateMessage, removeMessage,deliverMessage } = messagesSlice.actions;
+export const { setAllMessages, addMessage, updateMessage, removeMessage,deliverMessage ,setActiveChatId,readMessage,updateReadMessageUserSettings} = messagesSlice.actions;
 export default messagesSlice.reducer;

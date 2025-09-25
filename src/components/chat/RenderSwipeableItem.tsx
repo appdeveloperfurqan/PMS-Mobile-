@@ -23,7 +23,7 @@ interface RenderSwipeableItemProps {
 
 const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
   ({ item, onPinToggle, onDelete, renderRightActions, onPress }) => {
-    console.log(item)
+    
     const isPinned = !!item.pinnedAtForRequester;
     const swipeableRef = useRef<Swipeable>(null);
     const screenWidth = Dimensions.get('window').width;
