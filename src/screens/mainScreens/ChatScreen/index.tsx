@@ -134,7 +134,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
       replyTo: swipedMessage?._id,
       attachments,
     };
-    
+
     sendMessage(
       chatData?._id,
       content || `Sent ${attachments.length} file${attachments.length > 1 ? "s" : ""}`,

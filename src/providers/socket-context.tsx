@@ -11,16 +11,17 @@ import { SOCKET_URL } from "@/utilities/var";
 import { store } from "@/store/store";
 import {
   addMessage,
+  addReaction,
   deliverMessage,
   readMessage,
+  removeReaction,
   updateReadMessageUserSettings,
 } from "@/store/messagesSlice";
-import { ChatMessage, TypingStatus, UserStatus } from "@/navigation/types";
+import { TypingStatus, UserStatus } from "@/navigation/types";
 
 interface SocketContextType {
   isConnected: boolean;
   getSocket: () => Socket | null;
-  // emitters
   sendMessage: (
     chatId: string,
     content: string,
@@ -33,6 +34,7 @@ interface SocketContextType {
     sId?: string
   ) => void;
   reactionOnMessage: (messageId: string, emoji: string) => void;
+  removeReactionOnMessage: (messageId: string, emoji: string) => void;
   editMessage: (messageId: string, newContent: string) => void;
   deleteMessage: (messageId: string) => void;
   forwardMessage: (messageId: string, targetChatId: string) => void;
@@ -43,6 +45,7 @@ interface SocketContextType {
   joinChat: (chatId: string) => void;
   leaveChat: (chatId: string) => void;
   pinChat: (chatId: string, pin: boolean) => void;
+
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -105,6 +108,23 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     newSocket.on("message-delivered", (data: any) => {
       console.log("📬 Delivered:", data);
       store.dispatch(deliverMessage(data));
+    });
+
+    newSocket.on("reaction", (data: any) => {
+      store.dispatch(addReaction({
+        messageId: data?.messageId,
+        reactionsCount: data?.reactionsCount,
+        reactions: data?.reactions,
+      }));
+    });
+
+    // Reaction removed
+    newSocket.on("remove-reaction-response", (data: any) => {
+      store.dispatch(removeReaction({
+        messageId: data?.messageId,
+        reactionsCount: data?.reactionsCount,
+        reactions: data?.reactions,
+      }));
     });
 
     newSocket.on("chat-read-confirmed", (data: any) => {
@@ -184,8 +204,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     socket?.emit("add-reaction", { messageId, emoji });
   };
 
-  const editMessage = (messageId: string, newContent: string) => {
-    socket?.emit("edit-message", { messageId, newContent });
+  const removeReactionOnMessage = (messageId: string, emoji: string) => {
+    socket?.emit("remove-reaction", { messageId, emoji });
   };
 
   const deleteMessage = (messageId: string) => {
@@ -234,6 +254,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         getSocket,
         sendMessage,
         reactionOnMessage,
+        removeReactionOnMessage,
         editMessage,
         deleteMessage,
         forwardMessage,

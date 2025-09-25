@@ -13,8 +13,8 @@ import { RbSheetRef } from '@/core/RbSheetComponet';
 import ChatReplyItem from './ChatReplyItem';
 import MessageFooter from './MessageFooter';
 import ChatReactions from './ChatReactions';
-import socketService from '@/services/socket.service';
 import ReactionSheet from './ReactionSheet';
+import { useSocket } from '@/providers/socket-context';
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
@@ -22,6 +22,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     sending,
     members
 }) => {
+    const { reactionOnMessage, removeReactionOnMessage } = useSocket()
     const userInfo = useSelector((state: any) => state.auth.userInfo);
 
     const reactionSheetRef = useRef<RbSheetRef>(null)
@@ -67,11 +68,14 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     const handleReaction = (emoji: string) => {
         if (!item?._id || !userInfo?.id) return;
 
-        const alreadyReacted = item.reactions?.some((r) => r.userId === userInfo.id && r.emoji === emoji)
+        const alreadyReacted = item.reactions?.some(
+            (r) => r.userId === userInfo.id && r.emoji === emoji
+        );
+
         if (alreadyReacted) {
-            socketService.removeReactionOnMessage(item._id, emoji)
+            removeReactionOnMessage(item._id, emoji);
         } else {
-            socketService.reactionOnMessage(item._id, emoji)
+            reactionOnMessage(item._id, emoji);
         }
     }
 
