@@ -5,7 +5,7 @@ import React, {
   ReactNode,
   ForwardRefRenderFunction,
 } from 'react';
-import { StyleSheet, ViewStyle } from 'react-native';
+import { ViewStyle } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { colors, hp, wp } from '@/theme';
 
@@ -18,7 +18,6 @@ interface RbSheetComponentProps {
   onClose?: () => void;
 }
 
-// Correct ref type for a forwardRef component
 export type RbSheetRef = React.ElementRef<typeof RBSheet>;
 
 const RbSheetComponentBase: ForwardRefRenderFunction<
@@ -28,19 +27,9 @@ const RbSheetComponentBase: ForwardRefRenderFunction<
   { children, height, bgColor, wrapperColor, containerStyle, onClose },
   ref
 ) => {
-  const [isVisible, setIsVisible] = useState(false);
+    const [isVisible, setIsVisible] = useState(false);
 
-  return (
-    <>
-      {/* Optional blur overlay */}
-      {/* {isVisible && (
-        <BlurView
-          style={StyleSheet.absoluteFill}
-          blurType="light"
-          blurAmount={5}
-        />
-      )} */}
-
+    return (
       <RBSheet
         ref={ref}
         closeOnDragDown={true}
@@ -68,8 +57,7 @@ const RbSheetComponentBase: ForwardRefRenderFunction<
       >
         {children}
       </RBSheet>
-    </>
-  );
-};
+    );
+  };
 
 export default memo(forwardRef(RbSheetComponentBase));

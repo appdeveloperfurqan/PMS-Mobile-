@@ -1,30 +1,16 @@
-import React, { useMemo } from 'react';
-import {
-    Dimensions,
-    Modal,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
+// import EmojiSelector, { Categories } from 'react-native-emoji-selector'
 import globalStyles from '@/styles/globalStyles';
-import { colors, wp } from '@/theme';
+import { colors, hp, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
-import { AppText } from '@/core';
-import RenderChatItem, { ChatItem, ModalPosition } from '@/components/chatScreen/RenderChatItem';
+import { AppText, RbSheetComponet } from '@/core';
 import { Variant } from '@/core/AppText';
 import { CopyIcon, EditIcon, ForwardIcon, InfoIcon, ReplyIcon } from '@/assets/svg';
-interface BlurModalViewProps {
-    visible: boolean;
-    onClose: () => void;
-    item: ChatItem
-    editEnable?: boolean;
-    alreadyStarred?: boolean;
-    starredmsg?: () => void;
-    position: ModalPosition;
-    onEdit?: () => void;
-}
+import { BlurModalViewProps } from '@/navigation/types';
+import RenderChatItem from './RenderChatItem';
+import { RbSheetRef } from '@/core/RbSheetComponet';
 
 const BlurModalView: React.FC<BlurModalViewProps> = ({
     visible,
@@ -35,10 +21,13 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
     starredmsg,
     position,
     onEdit,
+    addReaction,
+    onEmojiSelect,
 }) => {
-    const screenHeight = Dimensions.get('window').height;
-    const remainingHeight = screenHeight - (position?.y + position?.height);
-    const ReactionEmoji = ['😍', '😂', '😢', '😡', '👍'];
+    const emojiRef = useRef<any | null>(null)
+    const screenHeight = Dimensions.get('window').height
+    const remainingHeight = screenHeight - (position?.y + position?.height)
+    const ReactionEmoji: string[] = ['😍', '😂', '😢', '😡', '👍']
 
     // Calculate top position dynamically
     const calculatedTop = useMemo(() => {
@@ -65,8 +54,15 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
         [editEnable, alreadyStarred, onEdit, starredmsg],
     );
 
-    const filteredOptions =
-        item?.type === 'receive' ? options.slice(0, 5) : options;
+    const filteredOptions = item?.type === 'receive' ? options.slice(0, 5) : options;
+
+
+
+    // const handleEmojiSelect = (emoji: string) => {
+    //     onEmojiSelect(emoji)
+    //     emojiRef.current?.close()
+    //     onClose()
+    // }
 
     return (
         <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
@@ -79,15 +75,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                     overlayColor={colors.grayOverlay}
                 />
 
-                <View
-                    style={{
-                        position: 'absolute',
-                        top: calculatedTop,
-                        left: 0,
-                        right: 0,
-                        paddingHorizontal: wp(2),
-                    }}
-                >
+                <View style={[styles.emojiWrapper, { top: calculatedTop }]}>
                     <View style={{ width: wp(57) }}>
                         <View
                             style={[
@@ -96,13 +84,22 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                             ]}
                         >
                             {ReactionEmoji.map((emoji, index) => (
-                                <Pressable key={index}>
+                                <Pressable key={index} onPress={() => {
+                                    addReaction(emoji);
+                                    onClose();
+                                }}>
                                     <Text style={styles.emoji}>{emoji}</Text>
                                 </Pressable>
                             ))}
-                            <Pressable style={styles.addEmojiButton}>
-                                <VectorIcons name={iconLibName.Ionicons} iconName='add-circle-outline' size={wp(5)} color={colors.white} />
-                            </Pressable>
+                            {/* <Pressable onPress={() => emojiRef.current?.open()}>
+                                <VectorIcons
+                                    name={iconLibName.Ionicons}
+                                    iconName="add-circle-outline"
+                                    size={wp(5)}
+                                    color={colors.white}
+                                />
+                            </Pressable> */}
+
                         </View>
                     </View>
 
@@ -130,11 +127,25 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                     </View>
                 </View>
             </Pressable>
-        </Modal>
-    );
-};
 
-export default BlurModalView;
+            {/* <RbSheetComponet height={hp(35)} bgColor={colors.grayBg} ref={emojiRef}>
+                <View style={[globalStyles.container, { padding: hp(1) }]}>
+                    <EmojiSelector
+                        category={Categories.emotion}
+                        onEmojiSelected={handleEmojiSelect}
+                        columns={8}
+                        showSectionTitles={false}
+                        showSearchBar={false}
+
+                    />
+                </View>
+            </RbSheetComponet> */}
+
+        </Modal>
+    )
+}
+
+export default BlurModalView
 
 const styles = StyleSheet.create({
     centeredView: {
@@ -147,9 +158,14 @@ const styles = StyleSheet.create({
         bottom: 0,
         right: 0,
     },
+    emojiWrapper: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        paddingHorizontal: wp(2),
+    },
     emojiContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        ...globalStyles.flexRow,
         backgroundColor: colors.grayBlur,
         padding: 5,
         borderRadius: 10,
@@ -159,9 +175,6 @@ const styles = StyleSheet.create({
         marginLeft: 3,
         padding: 6,
         fontSize: 18,
-    },
-    addEmojiButton: {
-        // paddingHorizontal: 10,
     },
     optionsContainer: {
         alignItems: 'center',
@@ -189,4 +202,4 @@ const styles = StyleSheet.create({
         backgroundColor: colors.whiteF2,
         opacity: 0.5,
     },
-});
+})

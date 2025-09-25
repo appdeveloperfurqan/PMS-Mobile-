@@ -399,3 +399,75 @@ export interface ChatHeaderProps {
   };
   onPressVideo?: () => void;
 }
+
+export interface Attachment {
+  name?: string;
+  type?: string;
+  size?: number;
+  url?: string;
+}
+export interface ReplyTo {
+  content: string;
+  messageId: ChatItem;
+  senderName: string;
+};
+export interface ModalPosition {
+  x?: any;
+  y?: any;
+  width?: any;
+  height?: any;
+}
+
+export interface RenderChatItemProps {
+  item: ChatItem;
+  disableBlur?: boolean;
+  onPressPaidReply?: () => void;
+  sending?: boolean;
+  members?: any[];
+}
+
+export interface ChatItem {
+  _id: string | number | undefined;
+  text?: string;
+  seenBy?: string[];
+  replyTo?: ReplyTo;
+  audio?: boolean;
+  contentType?: string;
+  content?: string;
+  attachments?: Attachment[];
+  sender?: {
+    _id: string | number;
+    name?: string;
+    profilePic?: string
+  }
+  createdAt?: string | number;
+  chatType?: string;
+  sending?: boolean
+  lastMessage?: { createdAt?: string | undefined }
+  unreadCount?: {
+    number: number
+    length: number
+  }
+  members?: [{
+    _id: string
+    name: string
+  }]
+  pinned?: boolean
+  name?: string
+  senderName?: string;
+  type?: string
+}
+
+
+export interface BlurModalViewProps {
+  visible: boolean;
+  onClose: () => void;
+  item: ChatItem;
+  editEnable?: boolean;
+  alreadyStarred?: boolean;
+  starredmsg?: () => void;
+  position: ModalPosition;
+  onEdit?: () => void;
+  addReaction?: (emoji: string) => void;
+  onEmojiSelect: (emoji: string) => void;
+}

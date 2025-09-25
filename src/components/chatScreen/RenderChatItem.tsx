@@ -3,71 +3,15 @@ import { StyleSheet, View, Pressable, Image, Text } from 'react-native';
 import { AppText } from '@/core';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import RenderMediaItem from './RenderMediaItem';
-import BlurModalView from './BlurModalView';
+import BlurModalView, { ModalPosition } from './BlurModalView';
 import { useSelector } from 'react-redux';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
-import moment from 'moment';
-import MessageFooter from './MessageFooter';
 import ChatReplyItem from './ChatReplyItem';
-export interface Attachment {
-    name?: string;
-    type?: string;
-    size?: number;
-    url?: string;
-}
-export interface ReplyTo {
-    content: string;
-    messageId: ChatItem;
-    senderName: string;
-};
-export interface ChatItem {
-    _id: string | number | undefined;
-    text?: string;
-    seenBy?: string[];
-    replyTo?: ReplyTo;
-    audio?: boolean;
-    contentType?: string;
-    content?: string;
-    attachments?: Attachment[];
-    sender?: {
-        _id: string | number;
-        name?: string;
-        profilePic?: string
-    }
-    createdAt?: string | number;
-    chatType?: string;
-    sending?: boolean
-    lastMessage?: { createdAt?: string | undefined }
-    unreadCount?: {
-        number: number
-        length: number
-    }
-    members?: [{
-        _id: string
-        name: string
-    }]
-    pinned?: boolean
-    name?: string
-    senderName?: string
-}
-
-export interface ModalPosition {
-    x?: number;
-    y?: number;
-    width?: number;
-    height?: number;
-}
-
-interface RenderChatItemProps {
-    item: ChatItem;
-    disableBlur?: boolean;
-    onPressPaidReply?: () => void;
-    sending?: boolean;
-    members?: any[];
-}
-
+import { RenderChatItemProps } from '@/navigation/types';
+import MessageFooter from './MessageFooter';
+import ChatReactions from './ChatReactions';
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
@@ -79,7 +23,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSender = item?.sender?._id !== userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
-    const itemRef = useRef<View>(null);
+    const itemRef = useRef<any>(null);
     const handleLongPress = () => {
 
         itemRef.current?.measure?.((fx, fy, width, height, px, py) => {
@@ -109,20 +53,28 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
         return null;
     };
 
-    const renderReplyHeader = () =>
-        item?.replyTo && (
-            <View style={styles.paidReplyHeader}>
-                <View style={styles.replyHeaderLeft}>
 
-                    <AppText color={colors.primary} variant={Variant.captionMedium}>
-                        {item?.replyTo?.senderName}
-                    </AppText>
-                    <AppText variant={Variant.smallCaption}>
-                        {item?.replyTo?.content}
-                    </AppText>
-                </View>
-            </View>
-        );
+    const addReactionOnMessage = (emoji, userData) => {
+
+    }
+
+    const removeEmoji = (emoji, userData) => {
+
+
+
+    }
+
+    const handleReaction = (emoji) => {
+        // const reactions = item?.reactionCounts ? Object.keys(item?.reactionCounts) : [];
+
+        // const user = item?.reactions.find(user => user.userId === userInfo.id);
+        // if (user?.emoji === emoji) {
+
+        //     removeEmoji(emoji, item?.reactions);
+        // } else {
+        //     addReactionOnMessage(emoji, item?.reactions);
+        // }
+    }
 
     return (
         <Pressable disabled={disableBlur} ref={itemRef} onLongPress={handleLongPress}>
@@ -152,18 +104,26 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                     </View>
 
 
+                    <View style={{ marginBottom: hp(1.5) }}>
+                        <ChatReactions item={item} />
+                    </View>
+
                 </View>
             )}
             {(!isSender && item?.sending) && <Text style={{ marginTop: -hp(0.5), marginBottom: hp(1), textAlign: "right", fontStyle: 'italic', color: colors.textGray }}>
                 Sending...
             </Text>}
 
-            <BlurModalView
+            {/* <BlurModalView
                 visible={showModal}
                 onClose={() => setShowModal(false)}
                 item={item}
                 position={modalPosition}
-            />
+                addReaction={handleReaction}
+                onEmojiSelect={handleReaction}
+            /> */}
+
+
         </Pressable>
     );
 };
