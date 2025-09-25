@@ -79,6 +79,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const flatListRef = useRef<any>(null);
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const keyboardVerticalOffset = Platform.OS === 'ios' ? hp(8) : 0;
+    const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
     const chatData = route.params?.item ?? null;
     const [localMessages, setLocalMessages] = useState([]);
     const [page, setPage] = useState(1);
@@ -126,9 +127,22 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         setMessages([...messages].reverse());
     };
     useEffect(() => {
+        if (shouldAutoScroll && chatMessages.length > 0) {
+          
+           flatListRef .current?.scrollToOffset({
+              offset: 0, // bottom, because inverted
+              animated: true,
+            });
+
+         
+        }
+        
+      }, [chatMessages.length, shouldAutoScroll]);
+    useEffect(() => {
         if (!isConnected) return;
         socketService.onMessageReceived((data) => {
             // console.log("📨 New message received:", data);
+            
             dispatch(
                 chatApi.util.updateQueryData(
                     "getChatMessages",
@@ -229,6 +243,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         socketService.markChatAsRead(data);
     }
     const handleSendMessage = async (attachments: any, content: any, mediaType: any, sId: string) => {
+        flatListRef .current?.scrollToOffset({
+            offset: 0, // bottom, because inverted
+            animated: true,
+          });
         setFilesToUpload(true);
         const messageOptions = {
             messageType: mediaType,
@@ -271,26 +289,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             <View style={styles.chatContainer}>
                 {isLoading ? <CustomeLoader /> :
                     <View style={styles.messagesContainer}>
-                        {/* <FlatList
-                                ref={flatListRef}
-                                data={chatMessages}
-                                renderItem={({ item }) =>
-                                    <Swipeable
-                                        ref={(ref) => (swipeableRefs.current[item.id] = ref)}
-                                        renderLeftActions={renderLeftActions}
-                                        onSwipeableWillOpen={() => handleSwipe(item.id, item)}
-                                        leftThreshold={swipeThreshold}
-                                    >
-
-                                        <RenderChatItem item={item} />
-                                    </Swipeable>
-                                }
-                                keyExtractor={(item) => item?.id?.toString()}
-                                showsVerticalScrollIndicator={false}
-                                onContentSizeChange={(contentWidth, contentHeight) => {
-                                    flatListRef.current?.scrollToOffset({ offset: contentHeight, animated: true, });
-                                }}
-                            /> */}
+                        
                         <FlatList
                             ref={flatListRef}
                             data={chatMessages}
@@ -307,12 +306,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                             }
                             keyExtractor={(item) => item?.id?.toString()}
                             showsVerticalScrollIndicator={false}
-                            onContentSizeChange={() => {
-                                flatListRef.current?.scrollToOffset({
-                                  offset: 0, 
-                                  animated: true,
-                                });
-                              }}
                             inverted 
                             ListFooterComponent={
                                 isFetching && page > 1 ? (
@@ -323,6 +316,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                                 console.log(isFetching, page, data?.pages, "Fetching older messages...");
                                 if (!isFetching && page < (data?.pagination?.pages ?? 1)) {
                                     console.log("Fetching older messages...");
+                                    setShouldAutoScroll(false)
                                     setPage(prev => prev + 1);
                                 }
                             }}
@@ -346,6 +340,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                         chatId={chatData?._id}
                         setLocalMessages={setLocalMessages}
                         replyTo={swipedMessage}
+                        flatListRef={flatListRef}
                         closeReply={() => handleSwipe(swipedMessageId as string | number, null as any)}
                         handleSendCameraImage={handleSendMessage}
                     />

@@ -25,7 +25,7 @@ interface MediaPreviewSheetProps {
 const MediaPreviewSheet: React.FC<MediaPreviewSheetProps> = ({ sheetRef, file }) => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
     const [mainImage, setMainImage] = useState<any>(file?.attachments?.[0]);
-    console.log("file", file)
+   
     const handleImageSelect = (image: any, index: number) => {
         setMainImage(image);
         setSelectedImageIndex(index);

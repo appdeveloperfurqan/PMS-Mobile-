@@ -13,7 +13,7 @@ type ActivityCardProps = {
 }
 
 const ActivityCard: React.FC<ActivityCardProps> = ({ activity, onDelete }) => {
-  console.log('line 16 :: ', activity.activityType)
+  
   return (
     <View style={globalStyles.cardContainer}>
       <View style={globalStyles.rowJustify}>

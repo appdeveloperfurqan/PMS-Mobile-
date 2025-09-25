@@ -186,7 +186,7 @@ const FormField = <T extends FieldValues>({
               />
             );
           case "uploadFile":
-            console.log("value", value);
+           
             return (
               <UploadFileSection
                 value={value}
@@ -195,7 +195,7 @@ const FormField = <T extends FieldValues>({
               />
             );
           case "dropdown":
-            // console.log("dropDownData", dropDownData);
+           
             return (
               <DropDownField
                 value={value}
