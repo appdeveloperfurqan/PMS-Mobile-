@@ -392,3 +392,10 @@ export type PdfViewerRouteParams = {
   url: string;
   name?: string;
 }
+
+export interface ChatHeaderProps {
+  data?: {
+    name?: any;
+  };
+  onPressVideo?: () => void;
+}

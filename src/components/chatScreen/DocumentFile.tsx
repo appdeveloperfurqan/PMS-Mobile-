@@ -121,8 +121,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                         </View>
                                     </View>
                                 </View>
-
-                                <View style={styles.bottomRight}>
+                                <View style={{ paddingHorizontal: hp(1), paddingBottom: hp(1) }}>
                                     <MessageFooter item={item} isSender={!isSent} />
                                 </View>
                             </LinearGradient>
@@ -157,8 +156,8 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                         </View>
                                     </View>
                                 </View>
+                                <View style={{ paddingHorizontal: hp(1), paddingBottom: hp(1) }}>
 
-                                <View style={styles.bottomRight}>
                                     <MessageFooter item={item} isSender={!isSent} />
                                 </View>
                             </LinearGradient>
@@ -190,10 +189,15 @@ export default DocumentFile;
 
 const styles = StyleSheet.create({
     card: {
-        width: wp(60),
-        height: hp(20),
-        borderRadius: hp(1.5),
+        // width: wp(60),
+        // height: hp(20),
+        // borderRadius: hp(1.5),
+        // overflow: 'hidden',
+
+        width: wp(70),
+        borderRadius: hp(1.2),
         overflow: 'hidden',
+        justifyContent: "space-between",
     },
     secondCard: {
         width: wp(60),
@@ -225,6 +229,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         // width: wp(14.5),
+        //   paddingHorizontal: hp(1), paddingBottom: hp(1)
     },
     tickIcon: {
         width: hp(2.1),

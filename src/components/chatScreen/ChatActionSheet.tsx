@@ -5,11 +5,10 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { AppText, RbSheetComponet } from "@/core";
 import MediaPickerRBSheet, { MediaItem } from "./MediaPickerRBSheet";
 import globalStyles from "@/styles/globalStyles";
-import { checkTypeAll, generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectDocument, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
+import { checkTypeAll, generatePresignedPutUrl, openCamera, openGallery, openGalleryVideo, selectChatDocument, selectDocument, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
 import { CameraIcon } from "@/assets/svg";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage } from "@/store/messagesSlice";
-
 
 interface DocumentItem {
     uri?: string;
@@ -37,9 +36,8 @@ export type ChatActionSheetRef = {
     close: () => void;
 };
 
-
 const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
-    ({ data, handleSendData, onClose, setLocalMessages, chatId,closeReply }, ref) => {
+    ({ data, handleSendData, onClose, setLocalMessages, chatId, closeReply }, ref) => {
         const pollRef = useRef<any>(null);
         const librarySheetRef = useRef<any>(null);
         const userInfo = useSelector((state: any) => state.auth.userInfo);
@@ -51,6 +49,16 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const token = useSelector((state: any) => state.auth.token);
         const [isLoading, setIsLoading] = useState(false);
         const dispatch = useDispatch();
+
+        function getFileNameFromPath(path: any): string {
+            if (!path) return "unknown";
+            // Remove query params if any
+            const cleanPath = path.split("?")[0];
+            // Take the last segment after `/`
+            return cleanPath.substring(cleanPath.lastIndexOf("/") + 1);
+        }
+
+
         const handleSendMedia = async (message?: string) => {
             librarySheetRef.current?.close();
             setTimeout(() => {
@@ -84,22 +92,22 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             closeReply?.()
             setIsLoading(true);
             let imageKeys: { name: string, url: string, size: number, type: string }[] = []
+            console.log(selectedImages, 'lolo pino')
             if (selectedImages.length) {
                 const uploads = await Promise.all(
                     selectedImages.map(async (img: MediaItem) => {
-                        // console.log('Image Path:', img)
-                        // return
-                        console.log('mediaType', mediaType)
+                        const fileName = img?.filename || getFileNameFromPath(img?.path);
+                        console.log(img, '------=>lolo popo')
+
                         const imageData = {
-                            fileName: img?.filename,
+                            fileName: fileName,
                             fileType: img?.mime,
                             fileSize: img?.size,
                         }
-                        console.log('imageData', imageData)
-                        const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
-                        await uploadFileToS3WithPut2(uploadUrl, img?.path)
+                        const { uploadUrl, fileUrl, fileType }: any = await generatePresignedPutUrl(imageData, token);
+                        await uploadFileToS3WithPut2(uploadUrl, img?.path, fileType)
                         return {
-                            name: img?.filename,
+                            name: img?.filename || getFileNameFromPath(img?.path),
                             url: fileUrl,
                             size: img?.size,
                             type: img?.mime || img?.type
@@ -110,14 +118,12 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             }
 
 
-            handleSendData(imageKeys, message, mediaType,newMessage?.sId);
+            handleSendData(imageKeys, message, mediaType, newMessage?.sId);
             setIsLoading(false);
         }
-        console.log("mediaType::::::", mediaType)
         const handleOpenGallery = async () => {
             try {
                 const images = await openGallery({ multiple: true });
-                console.log("images", images)
                 // return
                 setSelectedImages(images);
                 setMainImage(images?.[0]);
@@ -146,8 +152,10 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const handleOpenCamera = async () => {
             try {
                 const image = await openCamera();
-                setSelectedImages([image]);
-                setMainImage(image);
+                // setSelectedImages([image]);
+                // setMainImage(image);
+                setSelectedImages(image);
+                setMainImage(image?.[0]);
                 setMediaType("image");
                 librarySheetRef.current?.open();
             } catch (error) {
@@ -157,18 +165,16 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
 
         const handleDocumentPick = async () => {
             try {
-                const document = await selectDocument();
-                setMainImage(document?.[0]);
-                 
+                const documents = await selectChatDocument();
+                setMainImage(documents[0]);
                 setMediaType('file');
-                setSelectedImages(document);
+                setSelectedImages(documents);
                 librarySheetRef.current?.open();
-                // setSelectedDoc(document);
-                // handleSendData("document", document, document?.[0]?.filename);
             } catch (error) {
                 console.error("Document selection error:", error);
             }
         };
+
 
         const handleTabPress = (title: string) => {
             const actions: Record<string, () => void> = {

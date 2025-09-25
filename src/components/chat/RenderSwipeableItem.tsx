@@ -23,6 +23,7 @@ interface RenderSwipeableItemProps {
 
 const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
   ({ item, onPinToggle, onDelete, renderRightActions, onPress }) => {
+    console.log(item)
     const isPinned = !!item.pinnedAtForRequester;
     const swipeableRef = useRef<Swipeable>(null);
     const screenWidth = Dimensions.get('window').width;
@@ -88,12 +89,14 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
             closeSwipeable();
           } else if (direction === 'left') {
             closeSwipeable();
+
             requestAnimationFrame(() => {
-              // onPinToggle(item._id, !item.pin);
-              onPinToggle(item)
+              // ✅ pass item._id, not the whole object
+              onPinToggle(item._id);
             });
           }
         }}
+
 
         renderLeftActions={leftActions}
         renderRightActions={item.pin ? rightActions : renderRightActions}
@@ -105,7 +108,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
         <Pressable onPress={onPress}>
           <View style={styles.row}>
             <View style={globalStyles.rowJustify}>
-              <AppText variant={Variant.bodySemiBold}>{item?.name}</AppText>
+              <AppText style={{ width: wp(62) }} variant={Variant.bodySemiBold}>{truncateText(item?.name, 53)}</AppText>
               <View style={globalStyles.flexRowGap}>
                 <TagCard
                   style={{ marginRight: wp(0), borderRadius: wp(2.5) }}

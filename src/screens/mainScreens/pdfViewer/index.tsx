@@ -5,6 +5,7 @@ import Pdf from "react-native-pdf"
 import { colors, hp, wp } from "@/theme"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { PdfViewerRouteParams } from "@/navigation/types"
+import AppWrapper from "@/core/AppWrapper"
 
 const PdfViewer: React.FC = () => {
   const route = useRoute<any>()
@@ -12,7 +13,7 @@ const PdfViewer: React.FC = () => {
   const { url, name }: PdfViewerRouteParams = route.params
 
   return (
-    <View style={styles.container} >
+    <AppWrapper >
 
       <View style={styles.header} >
         <Pressable onPress={() => navigation.goBack()} style={styles.backBtn} >
@@ -36,24 +37,20 @@ const PdfViewer: React.FC = () => {
           />
         </View>
       </View>
-    </View>
+    </AppWrapper>
   )
 }
 
 export default PdfViewer;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.white,
-  },
   header: {
     flex: 1,
   },
   backBtn: {
     padding: wp(3),
     position: "absolute",
-    top: hp(4),
+    top: hp(2),
     left: wp(2),
     zIndex: 10,
     borderRadius: wp(4),

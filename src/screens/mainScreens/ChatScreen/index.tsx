@@ -97,11 +97,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             dispatch(setAllMessages(data?.data));
         }
     }, [data, chatData?._id, dispatch]);
-    const reduxMessages = useSelector((state: any) => state.chat);
+
     const chatMessages = useSelector((state: RootState) =>
         state.chat.messages.filter(m => m.chatId === chatData?._id)
     );
-    console.log("first chatMessages:::::::::", chatMessages)
     const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(null);
     const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
     useEffect(() => {
@@ -123,7 +122,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     useEffect(() => {
         if (!isConnected) return;
         socketService.onMessageReceived((data) => {
-            console.log("📨 New message received:", data);
+            // console.log("📨 New message received:", data);
             dispatch(
                 chatApi.util.updateQueryData(
                     "getChatMessages",
@@ -170,7 +169,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         handleMarkChatAsRead();
 
         socketService.onUserTyping((data) => {
-            console.log('⌨️ User typing:', data);
+            // console.log('⌨️ User typing:', data);
             if (data.userId !== userInfo?.id) {
                 // setTypingUsers(prev => {
                 //   if (data.isTyping) {
@@ -184,7 +183,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
 
         // Listen for user joined
         socketService.onUserJoined((data) => {
-            console.log('👋 User joined:', data);
+            // console.log('👋 User joined:', data);
             if (data.userId !== userInfo?.id) {
                 // setOnlineUsers(prev => [...prev, data.username]);
             }
@@ -192,7 +191,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
 
 
         socketService.onUserLeft((data) => {
-            console.log('👋 User left:', data);
+            // console.log('👋 User left:', data);
             if (data.userId !== userInfo?.id) {
                 // setOnlineUsers(prev => prev.filter(user => user !== data.username));
             }
@@ -216,7 +215,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         socketService.markChatAsRead(data);
     }
     const handleSendMessage = async (attachments: any, content: any, mediaType: any, sId: string) => {
-        console.log("first sId", sId)
         setFilesToUpload(true);
         const messageOptions = {
             messageType: mediaType,
@@ -225,7 +223,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             attachments
         };
         setFilesToUpload(false);
-        console.log('in main screen', mediaType);
         socketService.sendMessage(
             chatData?._id,
             content || `Sent ${attachments.length} file${attachments.length > 1 ? 's' : ''}`,

@@ -19,6 +19,7 @@ import { delay, generatePresignedPutUrl, isIOS, openCamera, uploadFileToS3WithPu
 import { ChatItem } from './RenderChatItem';
 import MediaPickerRBSheet, { MediaItem } from './MediaPickerRBSheet';
 import { addMessage } from '@/store/messagesSlice';
+import globalStyles from '@/styles/globalStyles';
 
 const MAX_TRANSLATE_Y = -120;
 
@@ -136,7 +137,6 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
     };
     const handleVoiceSubmit = async (path: string, size?: number) => {
         let filePath = path.replace("file:///", "");
-        console.log('Voice message submit attempt', path, filePath);
         const fileExists = await RNFetchBlob.fs.exists(filePath);
         const filename = getFilenameFromPath(filePath);
 
@@ -144,9 +144,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             fileName: filename,
             fileType: 'audio/mpeg',
             fileSize: size,
-        }
-        console.log("imageData", audioFile, audioSize)
-        // return
+        }        // return
         const newMessage = {
             content: message,
             createdAt: new Date().toISOString(),
@@ -174,12 +172,8 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             return [...prevMessages, newMessage];
         })
         const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(audioFile, token);
-        console.log("uploadUrl", uploadUrl, fileUrl)
         await uploadFileToS3WithPut(uploadUrl, filePath)
         if (fileExists) {
-            console.log("File exists:", filename);
-            // handleSendMesssage();
-
             const messageOptions = {
                 messageType: "audio",
                 contentType: "audio",
@@ -240,7 +234,6 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             replyTo: replyTo?._id ? replyTo._id : undefined,
             // attachments: undefined
         };
-        console.log("www",    newMessage?.sId)
         socketService.sendMessage(
             chatId,
             message,
@@ -281,7 +274,6 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
             senderName: userInfo?.name,
             sending: true
         };
-        console.log('newMessage', newMessage);
         setLocalMessages((prevMessages: any) => {
             return [...prevMessages, newMessage];
         })
@@ -290,15 +282,11 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
         if (selectedImages.length) {
             const uploads = await Promise.all(
                 selectedImages.map(async (img: MediaItem) => {
-                    // console.log('Image Path:', img)
-                    // return
-
                     const imageData = {
                         fileName: img?.filename,
                         fileType: img?.mime,
                         fileSize: img?.size,
                     }
-                    console.log('imageData', imageData)
                     const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
                     await uploadFileToS3WithPut2(uploadUrl, img?.path)
                     return {
@@ -334,7 +322,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                         onChangeText={(text) => {
                             const cleaned = text.replace(/^\s+/, "");
                             setMessage(cleaned);
-                          }}
+                        }}
                     />
 
                     <Pressable disabled={!message} style={[styles.sendBtn, { backgroundColor: message ? colors.blue : colors.grayBlur }]} onPress={() => handleSendMesssage()}>
@@ -342,15 +330,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                     </Pressable>
 
                 </View>
-                <View
-                    style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        // marginLeft: 5,
-                        gap: wp(2)
-                    }}
-                >
-
+                <View style={globalStyles.flexRowGap}>
                     <TouchableOpacity onPress={() => {
                         setRecord(!record);
                         handlePressOut();
@@ -367,7 +347,6 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
                         selectedImages={selectedImages}
                         mainImage={mainImage}
                         setMainImage={setMainImage}
-                    // isLoading={isLoading}
                     />
                 </RbSheetComponet>
             </View>

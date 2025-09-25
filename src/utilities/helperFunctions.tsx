@@ -1,4 +1,4 @@
-import { Platform, Text, View } from "react-native";
+import { Alert, Platform, Text, View } from "react-native";
 import moment from "moment";
 import ImagePicker from "react-native-image-crop-picker";
 // import DocumentPicker from '@react-native-documents/picker'
@@ -17,7 +17,7 @@ import { color } from "react-native-elements/dist/helpers";
 import { BASE_URL } from "./var";
 import axios from "axios";
 import { size } from "lodash";
-import { pick, types } from "@react-native-documents/picker";
+import { keepLocalCopy, pick, types } from "@react-native-documents/picker";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { SubtaskInput, SubtaskOutput } from "@/navigation/types";
 
@@ -182,7 +182,8 @@ export const formatDeliveredDate = (dateString: string): string =>
 
 export const uploadFileToS3WithPut = async (
   presignedUrl: string,
-  filePath?: string
+  filePath?: string,
+  fileType?: any
 ): Promise<void> => {
   console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
   try {
@@ -193,7 +194,7 @@ export const uploadFileToS3WithPut = async (
     const response = await fetch(presignedUrl, {
       method: "PUT",
       headers: {
-        "Content-Type": "image/jpeg",
+        "Content-Type": fileType ?? "image/jpeg",
         "Content-Length": buffer.length.toString(),
       },
       body: buffer,
@@ -211,25 +212,40 @@ export const uploadFileToS3WithPut = async (
 };
 export const uploadFileToS3WithPut2 = async (
   presignedUrl: string,
-  filePath?: string
+  filePath?: string,
+  fileType?: string
 ): Promise<void> => {
-  console.log("uploadFileToS3WithPut called:", presignedUrl, filePath);
+
   let actualPath = filePath;
+
   try {
-    if (!isIOS && filePath.startsWith("content://")) {
+    // Handle content:// URIs (Android only)
+    if (!isIOS && filePath?.startsWith("content://")) {
       const stat = await ReactNativeBlobUtil.fs.stat(filePath);
       actualPath = stat.path;
-      console.log("Converted path:", actualPath);
     }
 
+    if (!actualPath) {
+      throw new Error("Invalid File");
+    }
+
+    // 🔑 Decode %20 or other URI encoding in local file path
+    actualPath = decodeURIComponent(actualPath);
+
+    // Get file info
     const fileStat = await RNFS.stat(actualPath);
+
+    // Read file as base64
     const file = await RNFS.readFile(fileStat.path, "base64");
+
+    // Convert base64 → buffer
     const buffer = Buffer.from(file, "base64");
 
+    // Upload to S3
     const response = await fetch(presignedUrl, {
       method: "PUT",
       headers: {
-        "Content-Type": "image/jpeg",
+        "Content-Type": fileType ?? "application/octet-stream", // safer fallback
         "Content-Length": buffer.length.toString(),
       },
       body: buffer,
@@ -237,18 +253,19 @@ export const uploadFileToS3WithPut2 = async (
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Upload failed:", errorText);
       throw new Error(`Upload failed. Status: ${response.status}`);
     }
+
   } catch (err) {
     console.error("uploadFileToS3WithPut error:", err);
     throw err;
   }
 };
+
 export const generatePresignedPutUrl = async (body: any, token: string) => {
 
   try {
-    console.log("body::::::", body, token);
+    // console.log("body::::::", body, token);
     const res = await axios.post(
       `${BASE_URL}s3/presigned-url`,
       body,
@@ -260,7 +277,7 @@ export const generatePresignedPutUrl = async (body: any, token: string) => {
     );
 
     const data = res.data?.data;
-    console.log("data::::::231", res)
+    // console.log("data::::::231", res)
     if (!data?.uploadUrl) {
       throw new Error("Presigned URL or fileUrl is missing in response.");
     }
@@ -378,6 +395,74 @@ export const formatFileSize = (sizeInBytes: number): string => {
   if (sizeInBytes < 1024 * 1024) return `${(sizeInBytes / 1024).toFixed(2)} KB`; // KB
   return `${(sizeInBytes / (1024 * 1024)).toFixed(2)} MB`; // MB
 };
+
+const alertPermissionNeeded = () => {
+  Alert.alert(
+    'Permission Required',
+    'This permission is necessary. Please enable it in settings.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Open Settings', onPress: () => { /* openSettings logic if needed */ } }
+    ]
+  )
+}
+
+export const selectChatDocument = async ({
+  fileTypes = [types.pdf],
+}: {
+  allowMulti?: boolean
+  fileTypes?: string[]
+} = {}) => {
+  try {
+    const results = await pick({
+      type: fileTypes,
+    })
+
+    if (!results || results.length === 0) {
+      return []
+    }
+
+    const copyParams = results.map(item => ({
+      uri: item.uri,
+      fileName: item.name
+    }))
+
+    const copyResults = await keepLocalCopy({
+      files: copyParams,
+      destination: 'documentDirectory'
+    })
+
+    const mapped = results.map((orig, idx) => {
+      const cr = copyResults[idx]
+      if (cr.status === 'success' && cr.localUri) {
+        return {
+          mediaUrl: cr.localUri,
+          path: cr.localUri,
+          filename: orig.name,
+          size: orig.size,
+          mime: orig.type
+        }
+      } else {
+        return {
+          mediaUrl: orig.uri,
+          path: orig.uri,
+          filename: orig.name,
+          size: orig.size,
+          mime: orig.type
+        }
+      }
+    })
+
+    return mapped
+  } catch (err) {
+    if ((err as any)?.code === 'USER_CANCELED') {
+      return []
+    }
+    console.error('selectDocuments error', err)
+    alertPermissionNeeded()
+    return []
+  }
+}
 
 export const openGalleryVideo = (options = {}) => {
   return new Promise((resolve, reject) => {

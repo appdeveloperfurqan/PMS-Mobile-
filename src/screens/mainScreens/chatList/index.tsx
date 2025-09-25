@@ -33,24 +33,21 @@ const ChatList: React.FC = () => {
     const [filters, setFilters] = useState({
         date: '',
     })
-    // Function to handle pinning an item
-    // const togglePinConversation = (chat_id: string) => {
-    //     setChatData(prevChatData =>
-    //         prevChatData.map(item =>
-    //             item.chatId === chat_id ? { ...item, pinned: !item.pinned } : item
-    //         )
-    //     );
-    // };
-    const togglePinConversation = (chat: ChatItem) => {
-        const shouldPin = !chat.pinnedAtForRequester; // true if null → pin
+    const togglePinConversation = (chatId: string) => {
+        const chat = chatData.find(c => c._id === chatId);
+        if (!chat) return;
+
+        const shouldPin = !chat.pinnedAtForRequester;
+
         console.log("🔄 togglePinConversation called with:", {
-          chatId: chat._id,
-          pin: shouldPin,
+            chatId,
+            pin: shouldPin,
         });
-      
-        socketService.pinChat(chat._id, shouldPin);
-      };
-      
+
+        socketService.pinChat(chatId, shouldPin);
+    };
+
+
 
 
     const { data, isFetching, refetch, error, isLoading } = useGetChatListsQuery({
@@ -92,34 +89,35 @@ const ChatList: React.FC = () => {
     );
     useEffect(() => {
         socketService.onPinUpdated(({ chatId, pin, pinnedAt }) => {
-            setChatData(prev => {
-                const updated = prev.map(item =>
-                    item._id === chatId
-                        ? {
-                            ...item,
-                            pinnedAtForRequester: pin ? pinnedAt : null, // if unpinned, set back to null
-                        }
-                        : item
-                );
-
-                // sort pinned chats on top by date
-                return [
-                    ...updated
-                        .filter(c => !!c.pinnedAtForRequester)
-                        .sort(
-                            (a, b) =>
-                                new Date(b.pinnedAtForRequester!).getTime() -
-                                new Date(a.pinnedAtForRequester!).getTime()
-                        ),
-                    ...updated.filter(c => !c.pinnedAtForRequester),
-                ];
-            });
+          setChatData(prev => {
+            const updated = prev.map(item =>
+              item._id === chatId
+                ? { ...item, pinnedAtForRequester: pin ? pinnedAt : null }
+                : item
+            );
+      
+            return [
+              ...updated
+                .filter(c => !!c.pinnedAtForRequester)
+                .sort(
+                  (a, b) =>
+                    new Date(b.pinnedAtForRequester!).getTime() -
+                    new Date(a.pinnedAtForRequester!).getTime()
+                ),
+              ...updated.filter(c => !c.pinnedAtForRequester),
+            ];
+          });
+      
+          // 🔄 Optional: only refetch if you think server may have extra changes
+          // if (!pin) refetch();
         });
-
+      
         return () => {
-            socketService.removeAllListeners();
+          socketService.removeAllListeners();
         };
-    }, []);
+      }, [refetch]);
+      
+
 
 
 

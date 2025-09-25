@@ -14,7 +14,6 @@ interface MessageFooterProps {
 
 const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender }) => {
     const isMedia = ['audio', 'image', 'file', 'video'].includes(item?.contentType || '');
-console.log("object",item)
     return (
         <View style={styles.container}>
 
