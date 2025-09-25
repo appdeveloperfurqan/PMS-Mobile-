@@ -100,6 +100,10 @@ class SocketService {
     this.socket.emit("send-message", messageData);
   }
 
+  reactionOnMessage(messageId: string, emoji: string) {
+    this.socket?.emit("add-reaction", { messageId, emoji });
+  }
+
   editMessage(messageId: string, newContent: string) {
     this.socket?.emit("edit-message", { messageId, newContent });
   }
