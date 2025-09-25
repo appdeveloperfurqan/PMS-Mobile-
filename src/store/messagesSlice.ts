@@ -56,8 +56,36 @@ const messagesSlice = createSlice({
       // optional: remove message by _id
       state.messages = state.messages.filter(m => m._id !== action.payload);
     },
+   
+    deliverMessage: (state, action: PayloadAction<any>) => {
+      const payload = action.payload.data; 
+      // payload should look like { messageId, userSetting }
+    
+      const index = state.messages.findIndex(m => m._id === payload?.messageId);
+      console.log("first deliver index:::::", state.messages[index]);
+    
+      if (index !== -1) {
+        const existingMessage = state.messages[index];
+        let updatedUserSettings;
+        
+          // ✅ update existing userSetting
+          updatedUserSettings = [...existingMessage.userSettings,payload];
+          console.log("first deliver12",updatedUserSettings,existingMessage)
+          state.messages[index] = {
+            ...existingMessage,
+            userSettings: updatedUserSettings,
+          };
+          
+        } 
+    
+        console.log("first deliver index:::::2", state.messages[index]);
+      }
+ 
+    
+
+
   },
 });
 
-export const { setAllMessages, addMessage, updateMessage, removeMessage } = messagesSlice.actions;
+export const { setAllMessages, addMessage, updateMessage, removeMessage,deliverMessage } = messagesSlice.actions;
 export default messagesSlice.reducer;

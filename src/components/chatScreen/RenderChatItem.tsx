@@ -64,14 +64,16 @@ interface RenderChatItemProps {
     item: ChatItem;
     disableBlur?: boolean;
     onPressPaidReply?: () => void;
-    sending?: boolean
+    sending?: boolean;
+    members?: any[];
 }
 
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
     disableBlur,
-    sending
+    sending,
+    members
 }) => {
     const [showModal, setShowModal] = useState(false);
     const userInfo = useSelector((state: any) => state.auth.userInfo);
@@ -145,7 +147,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                             }]}
                         >
                             <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
-                            <MessageFooter item={item} isSender={isSender} />
+                            <MessageFooter members={members} item={item} isSender={isSender} />
                         </View>
                     </View>
 

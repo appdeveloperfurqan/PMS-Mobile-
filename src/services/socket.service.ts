@@ -1,7 +1,7 @@
 import { io, Socket } from "socket.io-client";
 import { ChatMessage, TypingStatus, UserStatus } from "@/navigation/types";
 import { SOCKET_URL } from "@/utilities/var";
-import { addMessage } from "@/store/messagesSlice";
+import { addMessage, deliverMessage } from "@/store/messagesSlice";
 import { store } from "@/store/store";
 
 class SocketService {
@@ -133,7 +133,20 @@ class SocketService {
       store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
     });
   }
+  onMessageDelivered(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
+    this.socket?.on("message-delivered", (data: any) => {
+      console.log("message-delivered", data);
+      store.dispatch(deliverMessage({ data }));
+    });
+  }
 
+  onChatReadConfirmed(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
+    this.socket?.on("chat-read-confirmed", (data: any) => {
+      console.log("read-confirmed", data);
+      this.markMessageAsRead(data.messageId);
+      // store.dispatch(deliverMessage({ data }));
+  })}
+ 
   onMessageEdited(callback: (data: { messageId: string; newContent: string; editedAt: Date; chatId: string }) => void) {
     this.socket?.on("message-edited", callback);
   }
@@ -172,9 +185,7 @@ class SocketService {
     this.socket?.on("chat-updated", callback);
   }
 
-  onChatReadConfirmed(callback: (data: { chatId: string; userId: string }) => void) {
-    this.socket?.on("chat-read-confirmed", callback);
-  }
+  
   
   pinChat(chatId: string, pin: boolean) {
     if (!this.socket || !this.isConnected) {
