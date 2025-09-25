@@ -7,7 +7,7 @@ import globalStyles from '@/styles/globalStyles'
 import { fonts } from '@/assets/fonts'
 
 const ChatReactions = ({ item }) => {
-    if (item?.reactions?.[0])
+    // if (item?.reactions?.[0])
         return (
             <View>
                 <View style={[styles.reactionContainer, { flexDirection: "row" }]}>
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.gray,
         paddingVertical: hp(.5),
         borderRadius: hp(2),
-        ...globalStyles.center
+        ...globalStyles.center,
     },
     reaction: {
         ...globalStyles.center,

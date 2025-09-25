@@ -96,12 +96,19 @@ class SocketService {
       sId
     };
     // console.log("messageData tp send :::", messageData)
-  
+
     this.socket.emit("send-message", messageData);
   }
 
   reactionOnMessage(messageId: string, emoji: string) {
     this.socket?.emit("add-reaction", { messageId, emoji });
+  }
+
+  onReactionAdded(callback: (data: { messageId: string; emoji: string; }) => void) {
+    this.socket?.on("reaction", (data) => {
+      console.log("🎉 Reaction received from server:", data);
+      callback(data);
+    });
   }
 
   editMessage(messageId: string, newContent: string) {
@@ -117,7 +124,7 @@ class SocketService {
   }
 
   markMessageAsRead(messageId: string) {
-    console.log("message id========116 socket`",messageId)
+    console.log("message id========116 socket`", messageId)
     this.socket?.emit("mark-message-read", { messageId });
   }
   markChatAsRead(data: { chatId: string; userId: any }) {
@@ -137,11 +144,11 @@ class SocketService {
       console.log("Received message:", data);
       store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
       const state = store.getState();
-    const activeChatId = state.chat.activeChatId;
-    if (activeChatId === data.chatId ) {
-      // alert("Message received");
-      this.markMessageAsRead(data.message?._id);
-    }
+      const activeChatId = state.chat.activeChatId;
+      if (activeChatId === data.chatId) {
+        // alert("Message received");
+        this.markMessageAsRead(data.message?._id);
+      }
     });
   }
   onMessageDelivered(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
@@ -155,9 +162,10 @@ class SocketService {
     this.socket?.on("chat-read-confirmed", (data: any) => {
       console.log("read-confirmed", data);
       // this.markMessageAsRead(data.messageId);
-      store.dispatch(updateReadMessageUserSettings(data ));
-  })}
- 
+      store.dispatch(updateReadMessageUserSettings(data));
+    })
+  }
+
   onMessageEdited(callback: (data: { messageId: string; newContent: string; editedAt: Date; chatId: string }) => void) {
     this.socket?.on("message-edited", callback);
   }
@@ -167,12 +175,12 @@ class SocketService {
   }
 
   onMessageRead(callback: (data: { messageId: string; userId: string; chatId: string }) => void) {
-   
+
     this.socket?.on("message-read", (data: any) => {
       console.log("message-read", data);
       store.dispatch(readMessage({ data }));
     });
-     
+
   }
 
   onUserTyping(callback: (data: TypingStatus) => void) {
@@ -201,23 +209,23 @@ class SocketService {
     this.socket?.on("chat-updated", callback);
   }
 
-  
-  
+
+
   pinChat(chatId: string, pin: boolean) {
     if (!this.socket || !this.isConnected) {
       console.error("❌ cannot pin chat: Socket not connected");
       return;
     }
-  
+
     console.log("📤 Emitting pin-chat:", { chatId, pin, typeOfPin: typeof pin });
     this.socket.emit("pin-chat", { chatId, pin });
   }
-  
-  
+
+
   onPinUpdated(callback: (data: { chatId: string; pin: boolean }) => void) {
     this.socket?.on("pin-updated", callback);
   }
-  
+
   onError(callback: (data: { message: string }) => void) {
     this.socket?.on("error", callback);
   }
