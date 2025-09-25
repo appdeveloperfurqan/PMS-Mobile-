@@ -456,7 +456,7 @@ export interface ChatItem {
   name?: string
   senderName?: string;
   type?: string
-  reactions?: Reaction[]
+  reactions: Reaction[]
 }
 
 

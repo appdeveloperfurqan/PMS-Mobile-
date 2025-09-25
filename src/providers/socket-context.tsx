@@ -255,7 +255,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         sendMessage,
         reactionOnMessage,
         removeReactionOnMessage,
-        editMessage,
+        // editMessage,
         deleteMessage,
         forwardMessage,
         markMessageAsRead,

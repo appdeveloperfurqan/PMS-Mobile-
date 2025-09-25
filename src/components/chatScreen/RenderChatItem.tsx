@@ -105,7 +105,6 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                             <MessageFooter members={members} item={item} isSender={isSender} />
                         </View>
 
-                        <ChatReactions item={item} onPressEmoji={handleOpenReactionSheet} />
 
                     </View>
 
@@ -114,9 +113,16 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 </View>
             )}
 
+            {item?.reactions?.length > 0 &&
+                <View style={{ alignSelf: isSender ? 'flex-start' : 'flex-end', marginLeft: isSender ? wp(12) : 0, marginTop: hp(-.7) }}>
+                    <ChatReactions item={item} onPressEmoji={handleOpenReactionSheet} />
+                </View>
+            }
+
             {(!isSender && item?.sending) && <Text style={{ marginTop: -hp(0.5), marginBottom: hp(1), textAlign: "right", fontStyle: 'italic', color: colors.textGray }}>
                 Sending...
             </Text>}
+
 
             <BlurModalView
                 visible={showModal}
