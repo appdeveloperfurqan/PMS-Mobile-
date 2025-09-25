@@ -1,7 +1,7 @@
 import { io, Socket } from "socket.io-client";
 import { ChatMessage, TypingStatus, UserStatus } from "@/navigation/types";
 import { SOCKET_URL } from "@/utilities/var";
-import { addMessage, deliverMessage } from "@/store/messagesSlice";
+import { addMessage, deliverMessage, readMessage, updateReadMessageUserSettings, } from "@/store/messagesSlice";
 import { store } from "@/store/store";
 
 class SocketService {
@@ -96,7 +96,7 @@ class SocketService {
       sId
     };
     // console.log("messageData tp send :::", messageData)
-    console.log("send message data", messageData)
+  
     this.socket.emit("send-message", messageData);
   }
 
@@ -113,6 +113,7 @@ class SocketService {
   }
 
   markMessageAsRead(messageId: string) {
+    console.log("message id========116 socket`",messageId)
     this.socket?.emit("mark-message-read", { messageId });
   }
   markChatAsRead(data: { chatId: string; userId: any }) {
@@ -131,6 +132,12 @@ class SocketService {
     this.socket?.on("receive-message", (data: any) => {
       console.log("Received message:", data);
       store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
+      const state = store.getState();
+    const activeChatId = state.chat.activeChatId;
+    if (activeChatId === data.chatId ) {
+      // alert("Message received");
+      this.markMessageAsRead(data.message?._id);
+    }
     });
   }
   onMessageDelivered(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
@@ -143,8 +150,8 @@ class SocketService {
   onChatReadConfirmed(callback: (data: { message: ChatMessage; chatId: string; sender: any }) => void) {
     this.socket?.on("chat-read-confirmed", (data: any) => {
       console.log("read-confirmed", data);
-      this.markMessageAsRead(data.messageId);
-      // store.dispatch(deliverMessage({ data }));
+      // this.markMessageAsRead(data.messageId);
+      store.dispatch(updateReadMessageUserSettings(data ));
   })}
  
   onMessageEdited(callback: (data: { messageId: string; newContent: string; editedAt: Date; chatId: string }) => void) {
@@ -156,7 +163,12 @@ class SocketService {
   }
 
   onMessageRead(callback: (data: { messageId: string; userId: string; chatId: string }) => void) {
-    this.socket?.on("message-read", callback);
+   
+    this.socket?.on("message-read", (data: any) => {
+      console.log("message-read", data);
+      store.dispatch(readMessage({ data }));
+    });
+     
   }
 
   onUserTyping(callback: (data: TypingStatus) => void) {
