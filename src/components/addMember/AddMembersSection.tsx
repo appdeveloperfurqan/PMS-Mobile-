@@ -30,7 +30,7 @@ const AddMembersSection: React.FC<AddMembersSectionProps> = ({
     buttonLabel = "Select Members",
     chatType,
 }) => {
-    console.log("filters:::::::::", chatType)
+   
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const dispatch = useDispatch();
     const selectedUsers = useSelector((state: any) => state.selectUsers.users);

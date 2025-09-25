@@ -30,11 +30,12 @@ interface ChatSenderCompProps {
     replyTo?: ChatItem,
     closeReply?: () => void
     handleSendCameraImage?: () => void
+    flatListRef?: any
 }
 
 
 
-const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages, replyTo, closeReply, handleSendCameraImage }) => {
+const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId, setLocalMessages, replyTo, closeReply, handleSendCameraImage,flatListRef }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const dispatch = useDispatch();
     const token = useSelector((state: any) => state.auth.token)
@@ -139,7 +140,10 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
         let filePath = path.replace("file:///", "");
         const fileExists = await RNFetchBlob.fs.exists(filePath);
         const filename = getFilenameFromPath(filePath);
-
+        flatListRef .current?.scrollToOffset({
+            offset: 0, // bottom, because inverted
+            animated: true,
+          });
         const audioFile = {
             fileName: filename,
             fileType: 'audio/mpeg',
@@ -201,6 +205,10 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({ onPressAddIcon, chatId,
 
     const handleSendMesssage = async (attachments?: any) => {
         if (!message) return
+        flatListRef .current?.scrollToOffset({
+            offset: 0, // bottom, because inverted
+            animated: true,
+          });
         const newMessage = {
             _id: Date.now().toString(),
             sId: Date.now().toString(),

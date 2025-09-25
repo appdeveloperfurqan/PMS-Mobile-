@@ -30,6 +30,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
         itemRef.current?.measure?.((fx, fy, width, height, px, py) => {
             setModalPosition({ x: px, y: py, height, width: width });
             setShowModal(true);
+           
         });
     };
 

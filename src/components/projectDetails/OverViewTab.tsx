@@ -22,7 +22,7 @@ const OverViewTab = ({
   const createdDate = moment(project?.startDate).format("MMM D, YYYY h:mm A");
   const startDate = moment(project?.startDate).format("MMM D, YYYY h:mm A");
   const endDate = moment(project?.endDate).format("MMM D, YYYY h:mm A");
-  console.log("project:::::::::  ", project);
+ 
   const checkDate = (date: string) => {
     if (moment(date).isBefore(moment(new Date()))) {
       return moment(date).format("MMM D, YYYY h:mm A");

@@ -37,7 +37,7 @@ const renderItem = ({ item, onPress }: any) => (
 
 const DocumentTab: React.FC<DocumentTabProps> = ({ data }) => {
   const pdfViewerSheetRef = useRef(null);
-  console.log("data", data)
+ 
   return (
     <Scrollable containerStyle={styles.container}>
       {/* Title */}

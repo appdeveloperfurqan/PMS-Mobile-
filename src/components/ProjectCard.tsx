@@ -13,7 +13,6 @@ import TagCard from "./projectDetails/TagCard";
 
 
 const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => void }) => {
-  // console.log("Projects Card:", project);
   const statusColor = getStatusColor(project.priority);
   const startDate = moment(project.startDate).format("MMM D, YYYY");
   const endDate = moment(project.endDate).format("MMM D, YYYY");

@@ -92,12 +92,12 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             closeReply?.()
             setIsLoading(true);
             let imageKeys: { name: string, url: string, size: number, type: string }[] = []
-            console.log(selectedImages, 'lolo pino')
+        
             if (selectedImages.length) {
                 const uploads = await Promise.all(
                     selectedImages.map(async (img: MediaItem) => {
                         const fileName = img?.filename || getFileNameFromPath(img?.path);
-                        console.log(img, '------=>lolo popo')
+                       
 
                         const imageData = {
                             fileName: fileName,
