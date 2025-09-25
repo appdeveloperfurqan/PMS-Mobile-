@@ -83,7 +83,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const [localMessages, setLocalMessages] = useState([]);
     const [page, setPage] = useState(1);
     const limit = 20;
-
+console.log("chat data:::::::::", chatData)
     const { data, isLoading, isFetching } = useGetChatMessagesQuery({
         chatId: chatData?._id ?? '',
         userId: userInfo?.id ?? '',
@@ -165,8 +165,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             console.log('️ 👀 Message read:', data);
 
         });
+        socketService.onMessageDelivered((data) => {
+            console.log('️ 👀 Message delivered:', data);
 
-        handleMarkChatAsRead();
+        });
+
+        // handleMarkChatAsRead();
 
         socketService.onUserTyping((data) => {
             // console.log('⌨️ User typing:', data);
@@ -277,7 +281,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                                     flatListRef.current?.scrollToOffset({ offset: contentHeight, animated: true, });
                                 }}
                             /> */}
-                        <KeyboardAwareFlatList
+                        <FlatList
                             ref={flatListRef}
                             data={chatMessages}
                             renderItem={({ item }) =>
@@ -288,16 +292,19 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                                     leftThreshold={swipeThreshold}
                                 >
 
-                                    <RenderChatItem item={item} />
+                                    <RenderChatItem members={chatData?.members} item={item} />
                                 </Swipeable>
                             }
                             keyExtractor={(item) => item?.id?.toString()}
                             showsVerticalScrollIndicator={false}
                             onContentSizeChange={() => {
-                                flatListRef.current?.scrollToEnd({ animated: true });
-                            }}
-                            inverted // 👈 so messages stack from bottom
-                            ListFooterComponent={ // 👈 because list is inverted
+                                flatListRef.current?.scrollToOffset({
+                                  offset: 0, 
+                                  animated: true,
+                                });
+                              }}
+                            inverted 
+                            ListFooterComponent={
                                 isFetching && page > 1 ? (
                                     <ActivityIndicator style={{ marginVertical: 10 }} size="small" color={colors.primary} />
                                 ) : null
