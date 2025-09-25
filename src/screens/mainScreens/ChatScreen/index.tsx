@@ -31,7 +31,7 @@ import { useSocket } from '@/providers/socket-context';
 import { current } from '@reduxjs/toolkit';
 import { showToast, toastTypes } from '@/utilities/toastConfig';
 import { clearUsers } from '@/store/selectUsers';
-import { setActiveChatId, setAllMessages, setChatMessages } from '@/store/messagesSlice';
+import { addReaction, removeReaction, setActiveChatId, setAllMessages, setChatMessages } from '@/store/messagesSlice';
 import { RootState } from '@/store/store';
 import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 
@@ -95,16 +95,16 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     });
     useEffect(() => {
         dispatch(setActiveChatId(chatData?._id));
-      
+
         if (data?.data) {
-          dispatch(setAllMessages(data?.data));
+            dispatch(setAllMessages(data?.data));
         }
-      
+
         // cleanup runs on unmount
         return () => {
-          dispatch(setActiveChatId(null));
+            dispatch(setActiveChatId(null));
         };
-      }, [data, chatData?._id, dispatch]);
+    }, [data, chatData?._id, dispatch]);
     const chatMessages = useSelector((state: RootState) =>
         state.chat.messages.filter(m => m.chatId === chatData?._id)
     );
@@ -128,21 +128,21 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     };
     useEffect(() => {
         if (shouldAutoScroll && chatMessages.length > 0) {
-          
-           flatListRef .current?.scrollToOffset({
-              offset: 0, // bottom, because inverted
-              animated: true,
+
+            flatListRef.current?.scrollToOffset({
+                offset: 0, // bottom, because inverted
+                animated: true,
             });
 
-         
+
         }
-        
-      }, [chatMessages.length, shouldAutoScroll]);
+
+    }, [chatMessages.length, shouldAutoScroll]);
     useEffect(() => {
         if (!isConnected) return;
         socketService.onMessageReceived((data) => {
             // console.log("📨 New message received:", data);
-            
+
             dispatch(
                 chatApi.util.updateQueryData(
                     "getChatMessages",
@@ -225,6 +225,22 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             }
         });
 
+        socketService.onReactionAdded((data: any) => {
+            // console.log("reaction received in screen:", data);
+            dispatch(addReaction({
+                messageId: data?.messageId,
+                reactionsCount: data?.reactionsCount,
+                reactions: data?.reactions,
+            }))
+        })
+
+        socketService.onReactionRemoved((data: any) => {
+            dispatch(removeReaction({
+                messageId: data?.messageId,
+                reactionsCount: data?.reactionsCount,
+                reactions: data?.reactions,
+            }))
+        })
 
         socketService.onError((data) => {
             console.error('❌ Socket error:', data.message);
@@ -243,10 +259,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
         socketService.markChatAsRead(data);
     }
     const handleSendMessage = async (attachments: any, content: any, mediaType: any, sId: string) => {
-        flatListRef .current?.scrollToOffset({
+        flatListRef.current?.scrollToOffset({
             offset: 0, // bottom, because inverted
             animated: true,
-          });
+        });
         setFilesToUpload(true);
         const messageOptions = {
             messageType: mediaType,
@@ -289,7 +305,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             <View style={styles.chatContainer}>
                 {isLoading ? <CustomeLoader /> :
                     <View style={styles.messagesContainer}>
-                        
+
                         <FlatList
                             ref={flatListRef}
                             data={chatMessages}
@@ -306,7 +322,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                             }
                             keyExtractor={(item) => item?.id?.toString()}
                             showsVerticalScrollIndicator={false}
-                            inverted 
+                            inverted
                             ListFooterComponent={
                                 isFetching && page > 1 ? (
                                     <ActivityIndicator style={{ marginVertical: 10 }} size="small" color={colors.primary} />

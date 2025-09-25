@@ -1,18 +1,20 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View, Pressable, Image, Text } from 'react-native';
-import { AppText } from '@/core';
+import { useSelector } from 'react-redux';
+import { AppText, RbSheetComponet } from '@/core';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import RenderMediaItem from './RenderMediaItem';
-import BlurModalView, { ModalPosition } from './BlurModalView';
-import { useSelector } from 'react-redux';
+import BlurModalView from './BlurModalView';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
+import { ModalPosition, RenderChatItemProps } from '@/navigation/types';
+import { RbSheetRef } from '@/core/RbSheetComponet';
 import ChatReplyItem from './ChatReplyItem';
-import { RenderChatItemProps } from '@/navigation/types';
 import MessageFooter from './MessageFooter';
 import ChatReactions from './ChatReactions';
 import socketService from '@/services/socket.service';
+import ReactionSheet from './ReactionSheet';
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
@@ -20,19 +22,27 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     sending,
     members
 }) => {
-    const [showModal, setShowModal] = useState(false);
     const userInfo = useSelector((state: any) => state.auth.userInfo);
+
+    const reactionSheetRef = useRef<RbSheetRef>(null)
+    const itemRef = useRef<any>(null);
+
+    const [showModal, setShowModal] = useState(false);
     const isSender = item?.sender?._id !== userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
-    const itemRef = useRef<any>(null);
-    const handleLongPress = () => {
+    const [selectedReactions, setSelectedReactions] = useState([]);
 
-        itemRef.current?.measure?.((fx, fy, width, height, px, py) => {
+    const handleOpenReactionSheet = (reactions: any) => {
+        setSelectedReactions(reactions);
+        reactionSheetRef.current?.open();
+    }
+
+    const handleLongPress = () => {
+        itemRef.current?.measure?.((fx: number, fy: number, width: number, height: number, px: number, py: number) => {
             setModalPosition({ x: px, y: py, height, width: width });
             setShowModal(true);
-           
-        });
-    };
+        })
+    }
 
     const renderMediaContent = () => {
         const isMedia =
@@ -49,21 +59,21 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                     longPressed={handleLongPress}
                     disableBlur={disableBlur}
                 />
-            );
+            )
         }
-        return null;
+        return null
     }
 
     const handleReaction = (emoji: string) => {
-        if (!item?._id) {
-            console.warn("⚠️ Cannot react: message has no ID");
-            return;
+        if (!item?._id || !userInfo?.id) return;
+
+        const alreadyReacted = item.reactions?.some((r) => r.userId === userInfo.id && r.emoji === emoji)
+        if (alreadyReacted) {
+            socketService.removeReactionOnMessage(item._id, emoji)
+        } else {
+            socketService.reactionOnMessage(item._id, emoji)
         }
-
-        socketService.reactionOnMessage(item._id, emoji);
-
-        console.log(`✅ Reaction sent: ${emoji} on message ${item._id}`);
-    };
+    }
 
     return (
         <Pressable disabled={disableBlur} ref={itemRef} onLongPress={handleLongPress}>
@@ -90,15 +100,15 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                             <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
                             <MessageFooter members={members} item={item} isSender={isSender} />
                         </View>
+
+                        <ChatReactions item={item} onPressEmoji={handleOpenReactionSheet} />
+
                     </View>
 
 
 
                 </View>
             )}
-            <View style={{}}>
-                <ChatReactions item={item} />
-            </View>
 
             {(!isSender && item?.sending) && <Text style={{ marginTop: -hp(0.5), marginBottom: hp(1), textAlign: "right", fontStyle: 'italic', color: colors.textGray }}>
                 Sending...
@@ -113,10 +123,19 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 onEmojiSelect={handleReaction}
             />
 
+            <RbSheetComponet
+                ref={reactionSheetRef}
+                height={hp(30)}
+                bgColor={colors.grayBg}
+                children={<ReactionSheet data={selectedReactions} />}
+            />
+
 
         </Pressable>
-    );
-};
+    )
+}
+
+export default RenderChatItem
 
 const styles = StyleSheet.create({
     messageContainer: {
@@ -160,13 +179,10 @@ const styles = StyleSheet.create({
         marginBottom: hp(0.6),
     },
     messageText: {
-        // color: colors.white,
         fontSize: getFontSize(14),
     },
     footer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
+        ...globalStyles.rowCenter,
         alignSelf: 'flex-end',
         marginTop: hp(0.5),
         gap: wp(1),
@@ -174,8 +190,7 @@ const styles = StyleSheet.create({
     paidReplyInfo: {
         marginRight: 4,
         marginBottom: -2,
-        flexDirection: 'row',
-        alignItems: 'center',
+        ...globalStyles.flexRow
     },
     priceText: {
         marginRight: wp(1),
@@ -189,6 +204,4 @@ const styles = StyleSheet.create({
         backgroundColor: colors.green,
     },
 
-});
-
-export default RenderChatItem;
+})

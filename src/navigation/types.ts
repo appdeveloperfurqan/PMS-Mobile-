@@ -427,7 +427,7 @@ export interface RenderChatItemProps {
 }
 
 export interface ChatItem {
-  _id: string | number | undefined;
+  _id: string | any;
   text?: string;
   seenBy?: string[];
   replyTo?: ReplyTo;
@@ -456,6 +456,7 @@ export interface ChatItem {
   name?: string
   senderName?: string;
   type?: string
+  reactions?: Reaction[]
 }
 
 
@@ -470,4 +471,15 @@ export interface BlurModalViewProps {
   onEdit?: () => void;
   addReaction?: (emoji: string) => void;
   onEmojiSelect: (emoji: string) => void;
+}
+
+export interface Reaction {
+  userId: string;
+  name: string;
+  dp: string;
+  emoji: string;
+}
+
+export interface ReactionSheetProps {
+  data: Reaction[];
 }

@@ -1,45 +1,58 @@
-import { StyleSheet, View } from 'react-native'
-import React from 'react'
-import { colors, hp, wp } from '@/theme'
-import { AppText } from '@/core'
-import { Variant } from '@/core/AppText'
-import globalStyles from '@/styles/globalStyles'
-import { fonts } from '@/assets/fonts'
+import React from "react"
+import { View, Pressable, StyleSheet } from "react-native"
+import AppText, { Variant } from "@/core/AppText"
+import globalStyles from "@/styles/globalStyles"
+import { ChatItem, Reaction } from "@/navigation/types"
+import { colors, wp } from "@/theme"
 
-const ChatReactions = ({ item }) => {
-    // if (item?.reactions?.[0])
-        return (
-            <View>
-                <View style={[styles.reactionContainer, { flexDirection: "row" }]}>
-                    {item?.reactions?.map(((itemss: any, index: number) =>
-                        <View key={index} style={styles.reaction}>
-                            <AppText variant={Variant.captionMedium}>
-                                {itemss.emoji}
-                            </AppText>
-                        </View>))}
-                </View>
+interface ReactionProps {
+    item?: ChatItem
+    onPressEmoji?: (reactions: Reaction[]) => void
+}
 
+const ChatReactions: React.FC<ReactionProps> = ({ item, onPressEmoji }) => {
+    if (!item?.reactions?.length) return null
+
+    const reactions = item.reactions
+    const maxVisible = 3
+    const extraCount = reactions.length - maxVisible
+
+    const visibleReactions = reactions.slice(0, maxVisible)
+
+    return (
+        <View style={styles.container}>
+            <View style={styles.reactionRow}>
+                {visibleReactions.map((reaction, index: number) => (
+                    <Pressable
+                        key={index}
+                        onPress={() => onPressEmoji?.(reactions)}>
+                        <AppText variant={Variant.captionMedium}>{reaction.emoji}</AppText>
+                    </Pressable>
+                ))}
+
+                {extraCount > 0 && (
+                    <Pressable onPress={() => onPressEmoji?.(reactions)}>
+                        <AppText variant={Variant.captionMedium}>+{extraCount}</AppText>
+                    </Pressable>
+                )}
             </View>
-        )
+        </View>
+    )
 }
 
 export default ChatReactions
 
 const styles = StyleSheet.create({
-    reactionContainer: {
-        marginBottom: hp(1),
-        alignSelf: 'flex-end',
-        marginRight: wp(7),
-        position: 'absolute',
-        bottom: hp(-2.87),
-        paddingHorizontal: hp(.5),
-        backgroundColor: colors.gray,
-        paddingVertical: hp(.5),
-        borderRadius: hp(2),
-        ...globalStyles.center,
+    container: {
+        backgroundColor: colors.whiteF2,
+        borderRadius: 12,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        alignSelf: 'flex-start'
     },
-    reaction: {
-        ...globalStyles.center,
-        marginHorizontal: hp(.2),
-    },
+    reactionRow: {
+        ...globalStyles.flexRow,
+        flexWrap: "wrap",
+        gap: wp(1)
+    }
 })

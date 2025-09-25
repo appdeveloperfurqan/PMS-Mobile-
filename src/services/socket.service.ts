@@ -106,9 +106,20 @@ class SocketService {
 
   onReactionAdded(callback: (data: { messageId: string; emoji: string; }) => void) {
     this.socket?.on("reaction", (data) => {
-      console.log("🎉 Reaction received from server:", data);
-      callback(data);
-    });
+      // console.log("reaction received from server:", data);
+      callback(data)
+    })
+  }
+
+  removeReactionOnMessage(messageId: string, emoji: string) {
+    this.socket?.emit("remove-reaction", { messageId, emoji });
+  }
+
+  onReactionRemoved(callback: (data: { messageId: string; emoji: string; }) => void) {
+    this.socket?.on("remove-reaction-response", (data) => {
+      console.log("reaction removed from server:", data);
+      callback(data)
+    })
   }
 
   editMessage(messageId: string, newContent: string) {
