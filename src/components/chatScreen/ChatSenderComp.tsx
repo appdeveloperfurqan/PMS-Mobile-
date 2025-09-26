@@ -220,6 +220,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
     };
 
     // setLocalMessages((prev: any) => [...prev, newMessage]);
+    console.log("ssssss",newMessage)
     dispatch(addMessage({ chatId, message: newMessage }));
 
     const options = {
@@ -251,6 +252,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       message: msg,
       createdAt: new Date().toISOString(),
       _id: Date.now().toString(),
+      sId: Date.now().toString(),
       chatId,
       contentType: 'image',
       attachments: selectedImages.map((img) => ({
@@ -265,7 +267,8 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       senderName: userInfo?.name,
       sending: true,
     };
-
+    console.log("objectdasdasd",newMessage)
+ dispatch(addMessage({ message: newMessage }));
     let uploads: any[] = [];
     if (selectedImages.length) {
       uploads = await Promise.all(
@@ -285,7 +288,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       );
     }
 
-    handleSendCameraImage?.(uploads, msg, 'image');
+    handleSendCameraImage?.(uploads, msg, 'image',newMessage?.sId);
   };
 
   return (
@@ -304,8 +307,11 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
             value={message}
             placeholderTextColor={colors.grayOverlay}
             onChangeText={(text) => {
-              startTyping(chatId);
+              // startTyping(chatId);
               setMessage(text.replace(/^\s+/, ''))}}
+              onFocus={() => {
+                startTyping(chatId);
+              }}
               onBlur={() => {
                 console.log("dasdasdasdas")
                 stopTyping(chatId);

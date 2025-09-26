@@ -83,6 +83,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 senderName: userInfo?.name,
                 sending: true
             };
+            console.log("object",newMessage)
             dispatch(addMessage({ message: newMessage }));
             // setLocalMessages((prevMessages: any) => {
             //     return [...prevMessages, newMessage];
@@ -124,7 +125,6 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const handleOpenGallery = async () => {
             try {
                 const images = await openGallery({ multiple: true });
-                // return
                 setSelectedImages(images);
                 setMainImage(images?.[0]);
                 setMediaType("image");
@@ -152,8 +152,6 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const handleOpenCamera = async () => {
             try {
                 const image = await openCamera();
-                // setSelectedImages([image]);
-                // setMainImage(image);
                 setSelectedImages(image);
                 setMainImage(image?.[0]);
                 setMediaType("image");
