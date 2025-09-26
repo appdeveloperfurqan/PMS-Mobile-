@@ -147,16 +147,22 @@ const AddMember: React.FC = () => {
   };
 
   const handleSaveSelectedMembers = async () => {
-    console.log("first selected", selected.map(item => ({ userId: item._id })))
+    // console.log("Selected Members ", selected.map(item => ({ userId: item._id })))
     const response = await addMember({ chatId: chatId, userId: selected.map(item => ({ userId: item._id })) });
-    console.log(response, "55")
+    // console.log(response, "55")
     // dispatch(selectUsersBulk(selected));
     // navigation.goBack();
-    navigation.navigate(screenNames.Tab_NAVIGATION, {
-      screen: screenNames.CHAT,
-      param: {}
-    })
-  };
+    navigation.navigate(
+      screenNames.DRAWER_NAVIGATION,
+      {
+        screen: screenNames.Tab_NAVIGATION,
+        params: {
+          screen: screenNames.CHAT,
+          params: {},
+        },
+      }
+    )
+  }
 
 
   const handleLoadMore = () => {
@@ -168,7 +174,7 @@ const AddMember: React.FC = () => {
   };
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Add Member" />
         <View style={{ flex: 1 }}>

@@ -304,8 +304,11 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
             value={message}
             placeholderTextColor={colors.grayOverlay}
             onChangeText={(text) => {
-              startTyping(chatId);
+              // startTyping(chatId);
               setMessage(text.replace(/^\s+/, ''))}}
+              onFocus={() => {
+                startTyping(chatId);
+              }}
               onBlur={() => {
                 console.log("dasdasdasdas")
                 stopTyping(chatId);
