@@ -164,79 +164,79 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
   );
 
   return (
- 
+
     <AppWrapper backgroundColor={colors.white}>
       <ChatHeader
         data={chatData}
         onPressVideo={() => messageInfoRef.current?.open()}
       />
-<KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 70 : 0} // adjust offset as needed
-    >
-      <View style={styles.chatContainer}>
-        {isLoading ? (
-          <CustomeLoader />
-        ) : (
-          <View style={styles.messagesContainer}>
-            <FlatList
-              ref={flatListRef}
-              data={chatMessages}
-              renderItem={({ item }) => (
-                <Swipeable
-                  ref={(ref: any) => (swipeableRefs.current[item._id] = ref)}
-                  renderLeftActions={renderLeftActions}
-                  onSwipeableWillOpen={() => handleSwipe(item._id, item)}
-                  leftThreshold={swipeThreshold}
-                >
-                  <RenderChatItem members={chatData?.members} item={item} />
-                </Swipeable>
-              )}
-              keyExtractor={(item) => item?._id?.toString()}
-              showsVerticalScrollIndicator={false}
-              inverted
-              ListFooterComponent={
-                isFetching && page > 1 ? (
-                  <ActivityIndicator
-                    style={{ marginVertical: 10 }}
-                    size="small"
-                    color={colors.primary}
-                  />
-                ) : null
-              }
-              onEndReached={() => {
-                if (!isFetching && page < (data?.pagination?.pages ?? 1)) {
-                  setShouldAutoScroll(false);
-                  setPage((prev) => prev + 1);
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 70 : 0} // adjust offset as needed
+      >
+        <View style={styles.chatContainer}>
+          {isLoading ? (
+            <CustomeLoader />
+          ) : (
+            <View style={styles.messagesContainer}>
+              <FlatList
+                ref={flatListRef}
+                data={chatMessages}
+                renderItem={({ item }) => (
+                  <Swipeable
+                    ref={(ref: any) => (swipeableRefs.current[item._id] = ref)}
+                    renderLeftActions={renderLeftActions}
+                    onSwipeableWillOpen={() => handleSwipe(item._id, item)}
+                    leftThreshold={swipeThreshold}
+                  >
+                    <RenderChatItem members={chatData?.members} item={item} />
+                  </Swipeable>
+                )}
+                keyExtractor={(item) => item?._id?.toString()}
+                showsVerticalScrollIndicator={false}
+                inverted
+                ListFooterComponent={
+                  isFetching && page > 1 ? (
+                    <ActivityIndicator
+                      style={{ marginVertical: 10 }}
+                      size="small"
+                      color={colors.primary}
+                    />
+                  ) : null
                 }
-              }}
-              onEndReachedThreshold={0.2}
+                onEndReached={() => {
+                  if (!isFetching && page < (data?.pagination?.pages ?? 1)) {
+                    setShouldAutoScroll(false);
+                    setPage((prev) => prev + 1);
+                  }
+                }}
+                onEndReachedThreshold={0.2}
+              />
+            </View>
+          )}
+
+          {swipedMessage && (
+            <ReplyCard
+              username={"name"}
+              message={swipedMessage}
+              onClose={() => handleSwipe(swipedMessageId as string, null)}
+            />
+          )}
+
+          <View
+            style={[styles.senderContainer, { backgroundColor: colors.white }]}
+          >
+            <ChatSenderComp
+              onPressAddIcon={() => mediaSheetRef.current?.open()}
+              chatId={chatData?._id}
+              replyTo={swipedMessage}
+              flatListRef={flatListRef}
+              closeReply={() => handleSwipe(swipedMessageId as string, null)}
+              handleSendCameraImage={handleSendMessage}
             />
           </View>
-        )}
-
-        {swipedMessage && (
-          <ReplyCard
-            username={"name"}
-            message={swipedMessage}
-            onClose={() => handleSwipe(swipedMessageId as string, null)}
-          />
-        )}
-
-        <View
-          style={[styles.senderContainer, { backgroundColor: colors.white }]}
-        >
-          <ChatSenderComp
-            onPressAddIcon={() => mediaSheetRef.current?.open()}
-            chatId={chatData?._id}
-            replyTo={swipedMessage}
-            flatListRef={flatListRef}
-            closeReply={() => handleSwipe(swipedMessageId as string, null)}
-            handleSendCameraImage={handleSendMessage}
-          />
         </View>
-      </View>
       </KeyboardAvoidingView>
       {/* Action Sheets */}
       <RbSheetComponet

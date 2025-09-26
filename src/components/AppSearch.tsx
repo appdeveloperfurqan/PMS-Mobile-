@@ -2,7 +2,7 @@ import React, { memo } from "react"
 import { View, StyleSheet, ViewStyle, TextInput } from "react-native"
 import { AppInputField, AppText, Pressable } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
-import { colors, hp, wp } from "@/theme"
+import { colors, getFontSize, hp, wp } from "@/theme"
 import { FilterIcon, SearchIcon } from "@/assets/svg"
 import globalStyles from "@/styles/globalStyles"
 import { Variant } from "@/core/AppText"
@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
     },
     input: {
         flex: 1,
+        fontSize: getFontSize(12)
     },
     divider: {
         height: hp(2.5),

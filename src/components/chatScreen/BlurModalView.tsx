@@ -20,8 +20,10 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
     alreadyStarred,
     starredmsg,
     position,
+    isSender,
     onEdit,
     addReaction,
+    onInfoPress,
     onEmojiSelect,
 }) => {
     const emojiRef = useRef<any | null>(null)
@@ -49,14 +51,12 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
             { text: 'Copy', icon: <CopyIcon />, call: undefined },
             { text: 'Reply', icon: <ReplyIcon />, call: undefined },
             ...(editEnable ? [{ text: 'Edit', icon: <EditIcon />, call: onEdit }] : []),
-            { text: 'Info', icon: <InfoIcon />, call: undefined },
+            ...(!isSender ? [{ text: 'Info', icon: <InfoIcon />, call: undefined }] : []),
         ],
         [editEnable, alreadyStarred, onEdit, starredmsg],
     );
 
     const filteredOptions = item?.type === 'receive' ? options.slice(0, 5) : options;
-
-
 
     // const handleEmojiSelect = (emoji: string) => {
     //     onEmojiSelect(emoji)
@@ -113,7 +113,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                     >
                         {filteredOptions.map(({ text, icon: Icon, call }, index) => (
                             <View key={index} style={styles.option}>
-                                <Pressable style={styles.optionButton} onPress={call}>
+                                <Pressable style={styles.optionButton} onPress={text === 'Info' ? onInfoPress : call}>
                                     {Icon}
                                     <AppText color={colors.white} variant={Variant.caption} style={styles.optionText}>
                                         {text}

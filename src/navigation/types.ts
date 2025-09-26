@@ -468,7 +468,9 @@ export interface BlurModalViewProps {
   alreadyStarred?: boolean;
   starredmsg?: () => void;
   position: ModalPosition;
+  isSender: boolean;
   onEdit?: () => void;
+  onInfoPress?: () => void;
   addReaction?: (emoji: string) => void;
   onEmojiSelect: (emoji: string) => void;
 }

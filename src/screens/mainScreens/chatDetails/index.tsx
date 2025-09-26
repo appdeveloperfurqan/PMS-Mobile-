@@ -30,7 +30,9 @@ const ChatDetails: React.FC = () => {
     const [selectedMember, setSelectedMember] = useState()
     const dispatch = useDispatch();
     const userInfo = useSelector((state: any) => state.auth.userInfo);
-    console.log("first",item)
+
+    const [removeChatMember, { isLoading }] = useRemoveChatMemberMutation();
+
     useEffect(() => {
         if (item?.members) {
             const updateUsers = item.members
@@ -42,28 +44,28 @@ const ChatDetails: React.FC = () => {
                 })
             dispatch(selectUsersBulk(updateUsers ?? []));
         }
-    }, [item?.members]);
-    const [removeChatMember, { isLoading }] = useRemoveChatMemberMutation();
+    }, [item?.members])
+
     const handleRemove = async (chatId: string, userId: string) => {
         console.log("first, chatId, userId", chatId, userId)
         try {
-         const result= await removeChatMember({ chatId, userId }).unwrap();
-         setShowRemoveModal(false)
-         navigation.navigate(
-            screenNames.DRAWER_NAVIGATION,
-            {
-              screen: screenNames.Tab_NAVIGATION,
-              params: {
-                screen: screenNames.CHAT,
-                params: {},
-              },
-            }
-          )
-          console.log("✅ Member removed successfully",result);
+            const result = await removeChatMember({ chatId, userId }).unwrap();
+            setShowRemoveModal(false)
+            navigation.navigate(
+                screenNames.DRAWER_NAVIGATION,
+                {
+                    screen: screenNames.Tab_NAVIGATION,
+                    params: {
+                        screen: screenNames.CHAT,
+                        params: {},
+                    },
+                }
+            )
+            console.log("✅ Member removed successfully", result);
         } catch (error) {
-          console.error("❌ Failed to remove member:", error);
+            console.error("❌ Failed to remove member:", error);
         }
-      };
+    };
     return (
         <AppWrapper>
             <Scrollable containerStyle={styles.container}>
@@ -136,6 +138,16 @@ const ChatDetails: React.FC = () => {
                         setShowRemoveModal(true)
                     }}
                 />
+
+                {item?.pastMembers.length > 0 &&
+                    <ChatMembers
+                        membersCount={4}
+                        members={item?.pastMembers}
+                        chatId={item._id}
+                        isPastMember={true}
+                    />
+                }
+
                 {/* Delete Chat */}
                 {userInfo?.role === 'admin' && <Pressable onPress={() => setShowDelModal(true)} style={styles.deleteChatRow}>
                     <DelIcon height={styles.deleteIcon.height} width={styles.deleteIcon.width} />
@@ -156,7 +168,7 @@ const ChatDetails: React.FC = () => {
                 description={`Are you sure you want to remove${'\n'} ${selectedMember?.userName} from this chat?`}
                 isVisible={showRemoveModal}
                 onClose={() => setShowRemoveModal(false)} buttonText='Remove'
-                onPress={() => handleRemove(item._id, selectedMember?.userId )}
+                onPress={() => handleRemove(item._id, selectedMember?.userId)}
                 Icon={<LogoutIcon height={wp(7)} width={wp(7)} />}
             />
 

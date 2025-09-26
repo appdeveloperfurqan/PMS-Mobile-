@@ -20,7 +20,8 @@ interface ChatMembersProps {
     membersCount?: number;
     members?: Array<MemberProps>;
     onAddMember?: () => void;
-    chatId:any
+    chatId: any
+    isPastMember:boolean
     onRemoveMember?: (member: MemberProps) => void;
 }
 
@@ -29,16 +30,18 @@ const ChatMembers: React.FC<ChatMembersProps> = ({
     members = [],
     chatId,
     onRemoveMember,
+    onAddMember,
+    isPastMember
 }) => {
     const navigation = useNavigation()
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     return (
         <View style={globalStyles.cardContainer}>
             <AppText color={colors.textGray} variant={Variant.smallCaption}>
-                {membersCount} members
+                {membersCount} {isPastMember ? 'past members' : 'members'}
             </AppText>
 
-            {userInfo?.role === 'admin' && <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatMember: true,chatId: chatId  })} style={globalStyles.flexRowGap}>
+            {(userInfo?.role === 'admin' && !isPastMember) && <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatMember: true, chatId: chatId })} style={globalStyles.flexRowGap}>
                 <View style={styles.addMemberButton} >
                     <UsersWhite height={wp(6)} width={wp(6)} />
                 </View>
@@ -47,6 +50,7 @@ const ChatMembers: React.FC<ChatMembersProps> = ({
                 </AppText>
             </Pressable>
             }
+
             {members.map((member) => (
                 <View key={member.userId} style={styles.memberRow}>
                     <View style={globalStyles.flexRowGap}>

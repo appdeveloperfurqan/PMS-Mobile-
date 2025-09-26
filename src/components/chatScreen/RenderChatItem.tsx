@@ -15,6 +15,7 @@ import MessageFooter from './MessageFooter';
 import ChatReactions from './ChatReactions';
 import ReactionSheet from './ReactionSheet';
 import { useSocket } from '@/providers/socket-context';
+import ChatInfoSheet from './ChatInfoSheet';
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
@@ -27,7 +28,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
 
     const reactionSheetRef = useRef<RbSheetRef>(null)
     const itemRef = useRef<any>(null);
-
+    const infoRef = useRef<any>(null);
     const [showModal, setShowModal] = useState(false);
     const isSender = item?.sender?._id !== userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
@@ -79,6 +80,10 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
         }
     }
 
+    const handleInfoSheet = () => {
+        infoRef.current.open()
+        setShowModal(false)
+    }
     return (
         <Pressable disabled={disableBlur} ref={itemRef} onLongPress={handleLongPress}>
 
@@ -123,7 +128,6 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 Sending...
             </Text>}
 
-
             <BlurModalView
                 visible={showModal}
                 onClose={() => setShowModal(false)}
@@ -131,6 +135,8 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 position={modalPosition}
                 addReaction={handleReaction}
                 onEmojiSelect={handleReaction}
+                isSender={isSender}
+                onInfoPress={() => handleInfoSheet()}
             />
 
             <RbSheetComponet
@@ -138,6 +144,13 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 height={hp(30)}
                 bgColor={colors.grayBg}
                 children={<ReactionSheet data={selectedReactions} />}
+            />
+
+            <RbSheetComponet
+                ref={infoRef}
+                height={hp(50)}
+                bgColor={colors.grayBg}
+                children={<ChatInfoSheet data={item?.userSettings} />}
             />
 
 

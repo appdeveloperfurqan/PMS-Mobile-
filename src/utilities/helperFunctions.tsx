@@ -551,4 +551,18 @@ export const getLastMessage = (chat: any) => {
   }
 };
 
+export const formatDate = (dateString?: string) => {
+  if (!dateString) return ""
+  const date = new Date(dateString)
+  const now = new Date()
 
+  const isToday = date.toDateString() === now.toDateString()
+
+  const options: Intl.DateTimeFormatOptions = {
+    hour: "numeric",
+    minute: "numeric",
+    hour12: true
+  }
+
+  return `${isToday ? "Today" : date.toLocaleDateString()} , ${date.toLocaleTimeString([], options)}`
+}
