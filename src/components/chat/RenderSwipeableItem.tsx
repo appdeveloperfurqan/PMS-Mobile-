@@ -99,8 +99,6 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
           }
           
         }}
-        
-
 
         renderLeftActions={leftActions}
         renderRightActions={item.pin ? rightActions : renderRightActions}

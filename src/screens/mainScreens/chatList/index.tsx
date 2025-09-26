@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { FlatList, View, ListRenderItemInfo } from "react-native";
-import { useNavigation, NavigationProp } from "@react-navigation/native";
+import { FlatList, View, ListRenderItemInfo, ActivityIndicator } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import AppSearch from "@/components/AppSearch";
 import RenderSwipeableItem from "@/components/chat/RenderSwipeableItem";
 import {
@@ -10,8 +10,6 @@ import {
   DummyVoiceMessages,
 } from "@/utilities/dummyData";
 import ChatListItemActions from "@/components/chat/ChatListItemActions";
-import AppWrapper from "@/core/AppWrapper";
-import { RootStackParamList } from "@/navigation/types";
 import { hp } from "@/theme";
 import { screenNames } from "@/navigation/screenNames";
 import { styles } from "./styles";
@@ -28,32 +26,19 @@ interface ChatItem {
 }
 
 const ChatList: React.FC = () => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const [search, setSearch] = useState<string>("");
-  const [chatData, setChatData] = useState<ChatItem[]>([]);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [refreshing, setRefreshing] = useState(false);
-  const { getSocket } = useSocket();
+  const navigation = useNavigation<any>()
+  const [search, setSearch] = useState<string>("")
+  const [page, setPage] = useState<number>(1)
+  const [chatData, setChatData] = useState<ChatItem[]>([])
+  const [refreshing, setRefreshing] = useState(false)
 
-  const { data, isFetching, refetch, isLoading } = useGetChatListsQuery(
+  const { getSocket } = useSocket()
+
+  const { data, isFetching, isLoading, refetch } = useGetChatListsQuery(
     { page, limit: 10 },
     { refetchOnMountOrArgChange: true }
-  );
-
-  useEffect(() => {
-    if (!data?.data) return;
-
-    if (page === 1) {
-      setChatData(data.data)
-    } else {
-      setChatData((prev) => [...prev, ...data.data])
-    }
-
-    setTotalPages(data?.meta?.totalPages || 1)
-    setRefreshing(false)
-  }, [data, page])
-
+  )
+  
   const togglePinConversation = (chatId: string) => {
     const chat = chatData.find((c) => c._id === chatId)
     if (!chat) return
@@ -61,50 +46,44 @@ const ChatList: React.FC = () => {
     const isPinned = !!chat.pinnedAtForRequester
     const shouldPin = !isPinned
     getSocket()?.emit("pin-chat", { chatId, pin: shouldPin })
+
+    refetch()
   }
 
   const handleDelete = (chat_id: string) => {
-    setChatData((prev) => prev.filter((item) => item._id !== chat_id));
-  };
+    setChatData((prev) => prev.filter((item) => item._id !== chat_id))
+  }
 
-  const handleLoadMore = () => {
-    if (!isFetching && page < totalPages) {
-      setPage((prev) => prev + 1);
-    }
-  };
-
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setRefreshing(true)
     setPage(1)
+    await refetch()
+    setRefreshing(false)
+  }
+
+  const handleLoadMore = () => {
+    if (isFetching) return
+    if (!data?.pagination) return
+    if (page < data.pagination.pages) {
+      setPage((prev) => prev + 1)
+    }
   }
 
   useEffect(() => {
-    const socket = getSocket()
-    if (!socket) return
+    const socket = getSocket();
+    if (!socket) return;
 
     const handlePinUpdated = ({ chatId, pin, pinnedAt }: any) => {
       if (pin) {
-        setChatData((prev) => {
-          const updated = prev.map((item) =>
+        setChatData((prev) =>
+          prev.map((item) =>
             item._id === chatId
               ? { ...item, pinnedAtForRequester: pinnedAt }
               : item
           )
-
-          return [
-            ...updated
-              .filter((c) => !!c.pinnedAtForRequester)
-              .sort(
-                (a, b) =>
-                  new Date(b.pinnedAtForRequester!).getTime() -
-                  new Date(a.pinnedAtForRequester!).getTime()
-              ),
-            ...updated.filter((c) => !c.pinnedAtForRequester),
-          ]
-        })
-      } else {
-        refetch()
+        );
       }
+      refetch()
     }
 
     socket.on("pin-updated", handlePinUpdated)
@@ -112,6 +91,33 @@ const ChatList: React.FC = () => {
       socket.off("pin-updated", handlePinUpdated)
     }
   }, [getSocket, refetch])
+
+  useEffect(() => {
+    if (!data?.data) return
+
+    if (page === 1) {
+      setChatData(data.data)
+    } else {
+      setChatData((prev) => [...prev, ...data.data])
+    }
+  }, [data, page])
+
+  useEffect(() => {
+    if (!chatData.length) return
+
+    setChatData((prev) => {
+      const pinned = prev
+        .filter((c) => !!c.pinnedAtForRequester)
+        .sort(
+          (a, b) =>
+            new Date(b.pinnedAtForRequester!).getTime() -
+            new Date(a.pinnedAtForRequester!).getTime()
+        )
+      const unpinned = prev.filter((c) => !c.pinnedAtForRequester)
+      return [...pinned, ...unpinned]
+    })
+  }, [chatData.length])
+
 
   const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
     <RenderSwipeableItem
@@ -135,7 +141,7 @@ const ChatList: React.FC = () => {
       }
       renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
     />
-  )
+  );
 
   return (
     <View style={styles.container}>
@@ -152,22 +158,27 @@ const ChatList: React.FC = () => {
         <CustomeLoader />
       ) : (
         <FlatList
-          showsVerticalScrollIndicator={false}
           data={chatData}
           renderItem={renderItem}
           keyExtractor={(item) => item._id}
+          showsVerticalScrollIndicator={false}
           onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.7}
+          contentContainerStyle={{
+            gap: hp(1),
+            paddingBottom: hp(2)
+          }}
+          onEndReachedThreshold={0.5}
           refreshing={refreshing}
           onRefresh={handleRefresh}
           ListFooterComponent={
-            isFetching && page > 1 ? <CustomeLoader /> : null
+            isFetching && page > 1 ? (
+              <ActivityIndicator style={{ margin: 16 }} />
+            ) : null
           }
         />
       )}
     </View>
-  );
-};
+  )
+}
 
-
-export default ChatList;
+export default ChatList

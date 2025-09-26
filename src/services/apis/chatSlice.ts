@@ -1,6 +1,6 @@
 import { cleanParams } from "@/utilities/helperFunctions";
 import { apiSlice } from "../apiSlice";
-import { CreateChatData } from "@/navigation/types";
+import { ChatItem, CreateChatData } from "@/navigation/types";
 
 type GetChatByIdParams = {
   chatId: string;
@@ -16,10 +16,12 @@ export const chatApi = apiSlice.injectEndpoints({
 
     getChatLists: builder.query<any, { page?: number; limit?: number }>({
       query: ({ page = 1, limit = 10 }) => ({
-        url: `chats?page=${page}&limit=${limit}`,
+        url: `chats`,
+        params: { page, limit },
       }),
       providesTags: ["Chats"],
     }),
+    
 
     getChatMessages: builder.query<any, { chatId: string; userId: string; page?: number; limit?: number }>({
       query: ({ chatId, userId, page = 1, limit = 20 }) =>
@@ -35,7 +37,7 @@ export const chatApi = apiSlice.injectEndpoints({
     }),
     addChatMember: builder.mutation<void, { chatId: string; userId: { userId: string }[] }>({
       query: ({ chatId, userId }) => {
-        const members={members:userId}
+        const members = { members: userId }
         return {
           url: `chats/${chatId}/members`,
           method: "POST",
@@ -44,7 +46,7 @@ export const chatApi = apiSlice.injectEndpoints({
       },
       invalidatesTags: ["Chats"],
     }),
-    
+
   }),
 });
 
