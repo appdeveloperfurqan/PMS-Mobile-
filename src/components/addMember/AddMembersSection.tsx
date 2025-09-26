@@ -46,7 +46,7 @@ const AddMembersSection: React.FC<AddMembersSectionProps> = ({
 
 
             <Pressable
-                onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatType })}
+                onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatType,createChat: true })}
                 style={[globalStyles.inputWrapper, { justifyContent: "flex-start", gap: wp(1) }]}
             >
                 <TeamGray height={wp(4.5)} width={wp(4.5)} />

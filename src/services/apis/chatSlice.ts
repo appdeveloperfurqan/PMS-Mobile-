@@ -46,7 +46,13 @@ export const chatApi = apiSlice.injectEndpoints({
       },
       invalidatesTags: ["Chats"],
     }),
-
+    removeChatMember: builder.mutation<void, { chatId: string; userId: string }>({
+      query: ({ chatId, userId }) => ({
+        url: `chats/${chatId}/members/${userId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Chats"], // Invalidate chats to refresh UI
+    }),
   }),
 });
 
@@ -55,5 +61,6 @@ export const {
   useGetChatListsQuery,
   useGetChatMessagesQuery,
   useCreateChatMutation,
-  useAddChatMemberMutation
+  useAddChatMemberMutation,
+  useRemoveChatMemberMutation
 } = chatApi;

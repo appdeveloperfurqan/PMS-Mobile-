@@ -38,7 +38,7 @@ const AddMember: React.FC = () => {
   const navigation = useNavigation<any>();
   const filterSheetRef = useRef<any>(null);
   const dispatch = useDispatch();
-  const { chatType, chatId } = useRoute()?.params;
+  const { chatType, chatId,createChat } = useRoute()?.params;
 
   const [filters, setFilters] = useState({ role: "", department: "" });
   const [search, setSearch] = useState("");
@@ -147,11 +147,15 @@ const AddMember: React.FC = () => {
   };
 
   const handleSaveSelectedMembers = async () => {
-    // console.log("Selected Members ", selected.map(item => ({ userId: item._id })))
+    if (createChat) {
+      dispatch(selectUsersBulk(selected));
+    navigation.goBack();
+      return;
+    }
+    
     const response = await addMember({ chatId: chatId, userId: selected.map(item => ({ userId: item._id })) });
-    // console.log(response, "55")
-    // dispatch(selectUsersBulk(selected));
-    // navigation.goBack();
+   
+    dispatch(selectUsersBulk(selected));
     navigation.navigate(
       screenNames.DRAWER_NAVIGATION,
       {
