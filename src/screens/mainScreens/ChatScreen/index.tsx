@@ -5,6 +5,7 @@ import {
   FlatList,
   Dimensions,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from "react-native";
 import { Swipeable } from "react-native-gesture-handler";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -29,6 +30,7 @@ import {
   setAllMessages,
 } from "@/store/messagesSlice";
 import { RootState } from "@/store/store";
+import { KeyboardAwareFlatList, KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 // ---------- Types ----------
 type RootStackParamList = {
@@ -162,12 +164,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
   );
 
   return (
+ 
     <AppWrapper backgroundColor={colors.white}>
       <ChatHeader
         data={chatData}
         onPressVideo={() => messageInfoRef.current?.open()}
       />
-
+<KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 70 : 0} // adjust offset as needed
+    >
       <View style={styles.chatContainer}>
         {isLoading ? (
           <CustomeLoader />
@@ -230,7 +237,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
           />
         </View>
       </View>
-
+      </KeyboardAvoidingView>
       {/* Action Sheets */}
       <RbSheetComponet
         ref={mediaSheetRef}

@@ -58,7 +58,8 @@ const messagesSlice = createSlice({
     },
 
     deliverMessage: (state, action: PayloadAction<any>) => {
-      const payload = action.payload.data;
+
+      const payload = action.payload;
       // payload should look like { messageId, userSetting }
 
       const index = state.messages.findIndex(m => m._id === payload?.messageId);

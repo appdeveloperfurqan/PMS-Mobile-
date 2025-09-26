@@ -111,6 +111,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     newSocket.on("message-delivered", (data: any) => {
       console.log("📬 Delivered:", data);
       store.dispatch(deliverMessage(data));
+    
     });
 
     newSocket.on("reaction", (data: any) => {
