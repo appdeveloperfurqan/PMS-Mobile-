@@ -3,19 +3,14 @@ import { FlatList, View, ListRenderItemInfo, ActivityIndicator } from "react-nat
 import { useNavigation } from "@react-navigation/native";
 import AppSearch from "@/components/AppSearch";
 import RenderSwipeableItem from "@/components/chat/RenderSwipeableItem";
-import {
-  DummyMessages,
-  DummyPdfMessages,
-  DummyVideoMessage,
-  DummyVoiceMessages,
-} from "@/utilities/dummyData";
+import { DummyMessages, DummyPdfMessages, DummyVideoMessage, DummyVoiceMessages } from "@/utilities/dummyData";
 import ChatListItemActions from "@/components/chat/ChatListItemActions";
 import { hp } from "@/theme";
 import { screenNames } from "@/navigation/screenNames";
-import { styles } from "./styles";
 import { useGetChatListsQuery } from "@/services/apis/chatSlice";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useSocket } from "@/providers/socket-context";
+import { styles } from "./styles";
 
 interface ChatItem {
   chatId: string;
@@ -38,16 +33,27 @@ const ChatList: React.FC = () => {
     { page, limit: 10 },
     { refetchOnMountOrArgChange: true }
   )
-  
+
   const togglePinConversation = (chatId: string) => {
-    const chat = chatData.find((c) => c._id === chatId)
+    const chat = chatData.find(c => c._id === chatId)
     if (!chat) return
 
     const isPinned = !!chat.pinnedAtForRequester
     const shouldPin = !isPinned
+
     getSocket()?.emit("pin-chat", { chatId, pin: shouldPin })
 
-    refetch()
+    if (shouldPin) {
+      setChatData(prev => {
+        const target = prev.find(c => c._id === chatId)
+        if (!target) return prev
+
+        const updatedTarget = { ...target, pinnedAtForRequester: new Date().toISOString() }
+        const rest = prev.filter(c => c._id !== chatId)
+
+        return [updatedTarget, ...rest]
+      })
+    }
   }
 
   const handleDelete = (chat_id: string) => {
@@ -70,20 +76,25 @@ const ChatList: React.FC = () => {
   }
 
   useEffect(() => {
-    const socket = getSocket();
-    if (!socket) return;
+    const socket = getSocket()
+    if (!socket) return
 
     const handlePinUpdated = ({ chatId, pin, pinnedAt }: any) => {
       if (pin) {
-        setChatData((prev) =>
-          prev.map((item) =>
-            item._id === chatId
-              ? { ...item, pinnedAtForRequester: pinnedAt }
-              : item
-          )
-        );
+        setChatData(prev => {
+          const target = prev.find(c => c._id === chatId)
+          if (!target) return prev
+
+          const updatedTarget = { ...target, pinnedAtForRequester: pinnedAt }
+          const rest = prev.filter(c => c._id !== chatId)
+
+          return [updatedTarget, ...rest]
+        })
+      } else {
+        setPage(1)
+        setChatData([])
+        refetch()
       }
-      refetch()
     }
 
     socket.on("pin-updated", handlePinUpdated)
@@ -92,32 +103,18 @@ const ChatList: React.FC = () => {
     }
   }, [getSocket, refetch])
 
+
   useEffect(() => {
     if (!data?.data) return
 
-    if (page === 1) {
-      setChatData(data.data)
-    } else {
-      setChatData((prev) => [...prev, ...data.data])
-    }
-  }, [data, page])
+    setChatData(prev => {
+      const merged = page === 1 ? data.data : [...prev, ...data.data]
 
-  useEffect(() => {
-    if (!chatData.length) return
+      const unique = Array.from(new Map(merged.map((item: ChatItem) => [item._id, item])).values())
 
-    setChatData((prev) => {
-      const pinned = prev
-        .filter((c) => !!c.pinnedAtForRequester)
-        .sort(
-          (a, b) =>
-            new Date(b.pinnedAtForRequester!).getTime() -
-            new Date(a.pinnedAtForRequester!).getTime()
-        )
-      const unpinned = prev.filter((c) => !c.pinnedAtForRequester)
-      return [...pinned, ...unpinned]
+      return unique
     })
-  }, [chatData.length])
-
+  }, [data, page])
 
   const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
     <RenderSwipeableItem
@@ -141,7 +138,7 @@ const ChatList: React.FC = () => {
       }
       renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
     />
-  );
+  )
 
   return (
     <View style={styles.container}>
@@ -168,7 +165,7 @@ const ChatList: React.FC = () => {
             paddingBottom: hp(2)
           }}
           onEndReachedThreshold={0.5}
-          refreshing={refreshing}
+          refreshing={refreshing || isFetching}
           onRefresh={handleRefresh}
           ListFooterComponent={
             isFetching && page > 1 ? (
