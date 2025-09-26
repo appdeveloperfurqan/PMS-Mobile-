@@ -18,6 +18,8 @@ import LogoutModal from '@/components/LogoutModal';
 import ChatMembers, { MemberProps } from '@/components/chat/ChatMembers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUsersBulk } from '@/store/selectUsers';
+import { useRemoveChatMemberMutation } from '@/services/apis/chatSlice';
+import { screenNames } from '@/navigation/screenNames';
 
 const ChatDetails: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -41,6 +43,27 @@ const ChatDetails: React.FC = () => {
             dispatch(selectUsersBulk(updateUsers ?? []));
         }
     }, [item?.members]);
+    const [removeChatMember, { isLoading }] = useRemoveChatMemberMutation();
+    const handleRemove = async (chatId: string, userId: string) => {
+        console.log("first, chatId, userId", chatId, userId)
+        try {
+         const result= await removeChatMember({ chatId, userId }).unwrap();
+         setShowRemoveModal(false)
+         navigation.navigate(
+            screenNames.DRAWER_NAVIGATION,
+            {
+              screen: screenNames.Tab_NAVIGATION,
+              params: {
+                screen: screenNames.CHAT,
+                params: {},
+              },
+            }
+          )
+          console.log("✅ Member removed successfully",result);
+        } catch (error) {
+          console.error("❌ Failed to remove member:", error);
+        }
+      };
     return (
         <AppWrapper>
             <Scrollable containerStyle={styles.container}>
@@ -133,6 +156,7 @@ const ChatDetails: React.FC = () => {
                 description={`Are you sure you want to remove${'\n'} ${selectedMember?.userName} from this chat?`}
                 isVisible={showRemoveModal}
                 onClose={() => setShowRemoveModal(false)} buttonText='Remove'
+                onPress={() => handleRemove(item._id, selectedMember?.userId )}
                 Icon={<LogoutIcon height={wp(7)} width={wp(7)} />}
             />
 

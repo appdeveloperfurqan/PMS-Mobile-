@@ -85,8 +85,9 @@ const AddProjectChat: React.FC = () => {
       members: initialMembers,
       isGroupChat: initialMembers.length > 1,
     };
-
+    
     const result = await createChat(chatData).unwrap();
+    console.log(result,"fdsfsdfsdsdfsdfsdfsfd")
     if (result?.success) {
       showToast(result?.message, "Success", toastTypes.success);
       navigation.goBack();
@@ -152,7 +153,7 @@ const AddProjectChat: React.FC = () => {
               error={errors.description?.message}
             />
 
-            <AddMembersSection chatType={selectedChatType?.value} />
+            <AddMembersSection chatType={selectedChatType?.value}  />
           </View>
 
           {/* Footer Button */}
