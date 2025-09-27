@@ -457,6 +457,8 @@ export interface ChatItem {
   senderName?: string;
   type?: string
   reactions: Reaction[]
+  userSettings: any[]
+  forwardedFrom: any
 }
 
 
@@ -471,7 +473,8 @@ export interface BlurModalViewProps {
   isSender: boolean;
   onEdit?: () => void;
   onInfoPress?: () => void;
-  addReaction?: (emoji: string) => void;
+  onForwardPress?: () => void;
+  addReaction?: any;
   onEmojiSelect: (emoji: string) => void;
 }
 
@@ -485,3 +488,12 @@ export interface Reaction {
 export interface ReactionSheetProps {
   data: Reaction[];
 }
+
+export type editChatDetailProps = {
+  field: "name" | "description" | null;
+  value: string;
+  onChange: (val: string) => void;
+  onSave: () => void;
+  onClose: () => void;
+  loading: boolean;
+};

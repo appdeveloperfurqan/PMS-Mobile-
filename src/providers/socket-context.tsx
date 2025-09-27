@@ -111,7 +111,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     newSocket.on("message-delivered", (data: any) => {
       console.log("📬 Delivered:", data);
       store.dispatch(deliverMessage(data));
-    
+
     });
 
     newSocket.on("reaction", (data: any) => {
@@ -152,9 +152,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     });
 
     newSocket.on("user-typing", (data: TypingStatus) => {
-      if(userInfo?.id === data.userId) return
+      if (userInfo?.id === data.userId) return
       store.dispatch(setTyping(data));
-      console.log("⌨️ userInfo?._id === data.userId:",userInfo, data.userId, userInfo?._id === data.userId);
+      console.log("⌨️ userInfo?._id === data.userId:", userInfo, data.userId, userInfo?._id === data.userId);
     });
 
     newSocket.on("user-joined", (data: UserStatus) => {
@@ -221,9 +221,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     socket?.emit("delete-message", { messageId });
   };
 
-  const forwardMessage = (messageId: string, targetChatId: string) => {
-    socket?.emit("forward-message", { messageId, targetChatId });
-  };
+  const forwardMessage = (targetChatId: string, messageId: string, sId: string) => {
+    socket?.emit("forward-message", { targetChatId, messageId, sId });
+  }
 
   const markMessageAsRead = (messageId: string) => {
     socket?.emit("mark-message-read", { messageId });

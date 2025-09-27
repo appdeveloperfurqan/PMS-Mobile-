@@ -19,9 +19,11 @@ export const chatApi = apiSlice.injectEndpoints({
         url: `chats`,
         params: { page, limit },
       }),
-      providesTags: ["Chats"],
+      providesTags: (result) =>
+        result?.data?.map((chat: any) => ({ type: "Chats", id: chat._id })) || [
+          { type: "Chats", id: "LIST" },
+        ],
     }),
-    
 
     getChatMessages: builder.query<any, { chatId: string; userId: string; page?: number; limit?: number }>({
       query: ({ chatId, userId, page = 1, limit = 20 }) =>
@@ -53,6 +55,29 @@ export const chatApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Chats"], // Invalidate chats to refresh UI
     }),
+
+    chatDetail: builder.query<any, { chatId: string }>({
+      query: ({ chatId }) => ({
+        url: `chats/${chatId}`,
+      }),
+      providesTags: ["Chats"],
+    }),
+
+    updateChatDetail: builder.mutation<
+      any,
+      { chatId: string; body: { name?: string; projectName?: string; profilePicture?: string } }
+    >({
+      query: ({ chatId, body }) => ({
+        url: `chats/${chatId}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (result, error, { chatId }) => [
+        { type: "Chats", id: chatId },
+        { type: "Chats", id: "LIST" },
+      ],
+    }),
+
   }),
 });
 
@@ -62,5 +87,7 @@ export const {
   useGetChatMessagesQuery,
   useCreateChatMutation,
   useAddChatMemberMutation,
-  useRemoveChatMemberMutation
+  useRemoveChatMemberMutation,
+  useChatDetailQuery,
+  useUpdateChatDetailMutation
 } = chatApi;

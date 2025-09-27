@@ -107,8 +107,8 @@ const UploadImage: React.FC<UploadProductProps> = ({
                                 )
                             }
                         >
-                            <View style={styles.icon}> {option.icon}</View>
-                            <AppText style={styles.buttonTitle}> {option.title}</AppText>
+                            <View style={styles.icon}>{option.icon}</View>
+                            <AppText style={styles.buttonTitle}>{option.title}</AppText>
                         </Pressable>
                     ))}
                 </View>

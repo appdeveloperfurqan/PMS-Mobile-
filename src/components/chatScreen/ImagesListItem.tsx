@@ -7,11 +7,10 @@ import { colors, hp, wp } from '@/theme';
 import { useSelector } from 'react-redux';
 import { Attachment, ChatItem } from './RenderChatItem';
 import MessageFooter from './MessageFooter';
-import moment from 'moment';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
-
+import Forward from './Forward';
 
 interface ImagesListItemProps {
     imagesData?: Attachment[];
@@ -43,10 +42,10 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
     return (
         <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
             {!isSent &&
-                    <Image
-                        source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
-                        style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
-                    />
+                <Image
+                    source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                    style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
+                />
             }
             <View>
                 {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
@@ -59,6 +58,11 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
                         },
                     ]}
                 >
+                    {(isSent && item?.forwardedFrom) &&
+                        <View style={globalStyles.forwardedStyle}>
+                            <Forward />
+                        </View>
+                    }
                     <Pressable
                         onPress={() => pnfSheetRef.current?.open()}
                         onLongPress={longPressed}

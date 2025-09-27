@@ -44,6 +44,7 @@ const EditProfile: React.FC = () => {
     },
   });
   console.log("userInfo?.avatar ", userInfo?.avatar)
+  
   const onSubmit: SubmitHandler<FormValues> = (data) => {
     console.log("Profile Updated:", data);
     // navigation.navigate("ProjectDetailScreen", { id: "123" });

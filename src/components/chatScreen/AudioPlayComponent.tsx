@@ -18,6 +18,7 @@ import images from "@/assets/images";
 import globalStyles from "@/styles/globalStyles";
 import { ChatItem } from "./RenderChatItem";
 import MessageFooter from "./MessageFooter";
+import Forward from "./Forward";
 
 interface AudioPlayComponentProps {
   item: ChatItem;
@@ -104,6 +105,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
 
           style={[styles.chatItemCommon, isSent ? styles.send1 : styles.receive1]}
         >
+          {(isSent && item?.forwardedFrom) && <Forward />}
           <View style={styles.audioContainer}>
             <Pressable style={{}} onPress={handlePlayPause} disabled={!sound}>
               {!sound ? (

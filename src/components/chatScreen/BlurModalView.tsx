@@ -24,14 +24,13 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
     onEdit,
     addReaction,
     onInfoPress,
+    onForwardPress,
     onEmojiSelect,
 }) => {
-    const emojiRef = useRef<any | null>(null)
     const screenHeight = Dimensions.get('window').height
     const remainingHeight = screenHeight - (position?.y + position?.height)
     const ReactionEmoji: string[] = ['😍', '😂', '😢', '😡', '👍']
 
-    // Calculate top position dynamically
     const calculatedTop = useMemo(() => {
         return remainingHeight < 400
             ? screenHeight - 360 - position?.height
@@ -58,11 +57,23 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
 
     const filteredOptions = item?.type === 'receive' ? options.slice(0, 5) : options;
 
-    // const handleEmojiSelect = (emoji: string) => {
-    //     onEmojiSelect(emoji)
-    //     emojiRef.current?.close()
-    //     onClose()
-    // }
+    const handleOptions = (text: string, call?: () => void) => {
+        switch (text) {
+            case "Info":
+                onInfoPress?.()
+                break
+            case "Forward":
+                onForwardPress?.()
+                break
+            default:
+                if (call) {
+                    call()
+                }
+                break;
+        }
+
+        onClose?.()
+    }
 
     return (
         <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
@@ -113,7 +124,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                     >
                         {filteredOptions.map(({ text, icon: Icon, call }, index) => (
                             <View key={index} style={styles.option}>
-                                <Pressable style={styles.optionButton} onPress={text === 'Info' ? onInfoPress : call}>
+                                <Pressable style={styles.optionButton} onPress={() => handleOptions(text, call)}>
                                     {Icon}
                                     <AppText color={colors.white} variant={Variant.caption} style={styles.optionText}>
                                         {text}

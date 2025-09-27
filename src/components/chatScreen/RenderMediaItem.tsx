@@ -49,7 +49,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
             </View >
         );
     }
-
+    
     if (item?.contentType == 'audio') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
@@ -61,6 +61,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
     if (item?.contentType == 'file') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
+                
                 <DocumentFile
                     item={item}
                     longPressed={longPressed}

@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
         marginTop: hp(1),
     },
     chatDescriptionContainer: {
-        marginVertical: hp(2),
+        // marginVertical: hp(2),
         alignItems: 'flex-start',
     },
     chatDescriptionText: {

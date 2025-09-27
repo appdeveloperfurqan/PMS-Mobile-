@@ -224,6 +224,12 @@ const globalStyles = StyleSheet.create({
   senderName: {
     textAlign: "left",
     marginBottom: wp(1)
+  },
+  forwardedStyle: {
+    paddingVertical: wp(1.2),
+    paddingHorizontal: wp(2),
+    borderTopLeftRadius: hp(1.2),
+    borderTopRightRadius: hp(1.2),
   }
 });
 

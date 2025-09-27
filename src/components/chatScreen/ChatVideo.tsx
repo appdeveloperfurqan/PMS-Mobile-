@@ -13,6 +13,7 @@ import MessageFooter from './MessageFooter';
 import { Variant } from '@/core/AppText';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
+import Forward from './Forward';
 
 interface ChatVideoProps {
     item: ChatItem
@@ -21,7 +22,6 @@ interface ChatVideoProps {
 }
 
 const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur }) => {
-    console.log("item::::::", item)
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef(null);
@@ -46,14 +46,17 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
                         onLongPress={longPressed}
                         onPress={() => pnfSheetRef.current?.open()}
                     >
+                        {(isSent && item?.forwardedFrom) &&
+                            <View style={globalStyles.forwardedStyle}>
+                                <Forward />
+                            </View>
+                        }
                         <View style={styles.videoContainer}>
                             <Video
                                 style={styles.video}
                                 source={{ uri: item?.attachments?.[0]?.url ?? "" }}
-                                // useNativeControls
                                 paused
                                 muted
-                                // renderLoader={<CustomeLoader />}
                                 resizeMode='cover'
                             />
                         </View>

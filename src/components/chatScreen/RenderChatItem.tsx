@@ -2,13 +2,13 @@ import React, { useRef, useState } from 'react';
 import { StyleSheet, View, Pressable, Image, Text } from 'react-native';
 import { useSelector } from 'react-redux';
 import { AppText, RbSheetComponet } from '@/core';
-import { colors, getFontSize, hp, wp } from '@/theme';
+import { colors, getFontSize, hp, iconLibName, wp } from '@/theme';
 import RenderMediaItem from './RenderMediaItem';
 import BlurModalView from './BlurModalView';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
-import { ModalPosition, RenderChatItemProps } from '@/navigation/types';
+import { ChatItem, ModalPosition, RenderChatItemProps } from '@/navigation/types';
 import { RbSheetRef } from '@/core/RbSheetComponet';
 import ChatReplyItem from './ChatReplyItem';
 import MessageFooter from './MessageFooter';
@@ -16,6 +16,9 @@ import ChatReactions from './ChatReactions';
 import ReactionSheet from './ReactionSheet';
 import { useSocket } from '@/providers/socket-context';
 import ChatInfoSheet from './ChatInfoSheet';
+import ForwardUserSheet from './ForwardUserSheet';
+import VectorIcons from '@/theme/vectorIcon';
+import Forward from './Forward';
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
@@ -29,10 +32,12 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     const reactionSheetRef = useRef<RbSheetRef>(null)
     const itemRef = useRef<any>(null);
     const infoRef = useRef<any>(null);
+    const forwardRef = useRef<any>(null);
     const [showModal, setShowModal] = useState(false);
     const isSender = item?.sender?._id !== userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
     const [selectedReactions, setSelectedReactions] = useState([]);
+    const [selectedMessage, setSelectedMessage] = useState(null);
 
     const handleOpenReactionSheet = (reactions: any) => {
         setSelectedReactions(reactions);
@@ -84,6 +89,13 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
         infoRef.current.open()
         setShowModal(false)
     }
+
+    const handleForwardedSheet = (item: ChatItem) => {
+        setSelectedMessage(item)
+        forwardRef.current.open()
+        setShowModal(false)
+    }
+
     return (
         <Pressable disabled={disableBlur} ref={itemRef} onLongPress={handleLongPress}>
 
@@ -95,6 +107,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
 
                     ]}
                 >
+
                     {isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
                     <View>
                         {isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
@@ -106,6 +119,8 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                                 borderTopLeftRadius: item?.replyTo?.senderName ? 0 : 10, borderTopRightRadius: item?.replyTo?.senderName ? 0 : 10
                             }]}
                         >
+                            {(!isSender && item?.forwardedFrom) && <Forward />}
+
                             <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
                             <MessageFooter members={members} item={item} isSender={isSender} />
                         </View>
@@ -137,6 +152,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 onEmojiSelect={handleReaction}
                 isSender={isSender}
                 onInfoPress={() => handleInfoSheet()}
+                onForwardPress={() => handleForwardedSheet(item)}
             />
 
             <RbSheetComponet
@@ -153,6 +169,12 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 children={<ChatInfoSheet data={item?.userSettings} />}
             />
 
+            <RbSheetComponet
+                ref={forwardRef}
+                height={hp(80)}
+                bgColor={colors.grayBg}
+                children={<ForwardUserSheet ref={forwardRef} selectedMessage={selectedMessage} />}
+            />
 
         </Pressable>
     )

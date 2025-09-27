@@ -15,6 +15,7 @@ import MessageFooter from './MessageFooter';
 import { Modal } from 'react-native';
 import { screenNames } from '@/navigation/screenNames';
 import { useNavigation } from '@react-navigation/native';
+import Forward from './Forward';
 
 interface DocumentFileProps {
     item: ChatItem
@@ -62,7 +63,6 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
             }
             <View>
                 {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
-
                 <Pressable
                     onPress={() => {
                         if (pdfFile && url) {
@@ -72,8 +72,16 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                     onLongPress={longPressed}
                     disabled={disableBlur}
                 >
+                    {(isSent && item?.forwardedFrom) &&
+                        <LinearGradient
+                            colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.whiteF2]}
+                            style={styles.forwarded}
+                        >
+                            <Forward />
+                        </LinearGradient>
+                    }
                     {pdfFile ? (
-                        <View style={styles.card}>
+                        <View style={item?.forwardedFrom ? styles.forwardedCard : styles.card}>
                             <View
                                 style={{
                                     width: '100%',
@@ -189,13 +197,16 @@ export default DocumentFile;
 
 const styles = StyleSheet.create({
     card: {
-        // width: wp(60),
-        // height: hp(20),
-        // borderRadius: hp(1.5),
-        // overflow: 'hidden',
-
         width: wp(70),
         borderRadius: hp(1.2),
+        overflow: 'hidden',
+        justifyContent: "space-between",
+    },
+    forwardedCard: {
+        width: wp(70),
+        borderRadius: hp(1.2),
+        borderTopLeftRadius: 0,
+        borderTopRightRadius: 0,
         overflow: 'hidden',
         justifyContent: "space-between",
     },
@@ -215,6 +226,12 @@ const styles = StyleSheet.create({
         width: '100%',
         height: hp(4),
         justifyContent: 'center',
+    },
+    forwarded: {
+        paddingVertical: wp(1.2),
+        paddingHorizontal: wp(2),
+        borderTopLeftRadius: hp(1.2),
+        borderTopRightRadius: hp(1.2),
     },
     gradient: {
         flex: 1,
