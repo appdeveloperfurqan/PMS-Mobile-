@@ -33,12 +33,7 @@ import {
 } from "@/services/apis/userSlice";
 import LogoutModal from "@/components/LogoutModal";
 import CustomeLoader from "@/core/CustomeLoader";
-
-type RootStackParamList = {
-    Projects: undefined;
-    ProjectDetailScreen: { id: string };
-    ADD_PROJECT: undefined;
-};
+import { RootStackParamList } from "@/navigation/types";
 
 
 const FILTER_FIELDS = [
@@ -81,7 +76,7 @@ const Team: React.FC = () => {
     };
 
     return (
-        <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+        <AppWrapper>
             <View style={globalStyles.container}>
                 <TabHeader backButton title="Team Management" />
 
@@ -125,7 +120,7 @@ const Team: React.FC = () => {
                         renderItem={({ item }) => (
                             <TeamManagmentCard
                                 item={item}
-                                onPress={() => navigation.navigate(screenNames.VIEW_TEAM_MEMBER, { item })}
+                                onPress={() => navigation.navigate(screenNames.VIEW_TEAM_MEMBER)}
                             />
                         )}
                         showsVerticalScrollIndicator={false}

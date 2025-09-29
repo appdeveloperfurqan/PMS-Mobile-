@@ -22,18 +22,7 @@ import { screenNames } from "@/navigation/screenNames";
 import LogoutModal from "@/components/LogoutModal";
 import { logout } from "@/store/authSlice";
 import { useDispatch } from "react-redux";
-
-type RootStackParamList = {
-  Projects: undefined;
-  ProjectDetailScreen: { id: string };
-  ADD_PROJECT: undefined;
-};
-
-type Project = {
-  id: string;
-  title: string;
-  [key: string]: any;
-};
+import { RootStackParamList } from "@/navigation/types";
 
 const SettingItem = ({
   icon,
@@ -65,7 +54,6 @@ const SettingItem = ({
 const Settings: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const dispatch = useDispatch()
-  const [search, setSearch] = useState("");
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const handleLogout = () => {
@@ -75,7 +63,7 @@ const Settings: React.FC = () => {
     }, 300)
   }
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <Scrollable contentContainerStyle={globalStyles.container}>
         <TabHeader backButton notification={false} title="Settings" />
 

@@ -22,20 +22,7 @@ import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
 import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
 import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
-
-// ✅ Types
-type RootStackParamList = {
-    Projects: undefined;
-    ProjectDetailScreen: { id: string };
-    ADD_PROJECT: undefined;
-};
-
-type Project = {
-    id: string;
-    title: string;
-    [key: string]: any;
-};
-
+import { RootStackParamList, Task, FilterField } from "@/navigation/types";
 const LeaveManagment: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const filterSheetRef = useRef<any>(null);
@@ -43,36 +30,58 @@ const LeaveManagment: React.FC = () => {
 
     const [search, setSearch] = useState("");
 
-    const handlePressProject = (project: Project) => {
+    const handlePressProject = (project: Task) => {
         console.log(`Pressed Project: ${project.id} - ${project.title}`);
-        navigation.navigate(screenNames.TASK_DETAIL);
+        navigation.navigate(screenNames.TASK_DETAIL, { id: project.id, title: project.title });
     };
 
+    const filterData: FilterField[] = [
+        {
+            key: 'status',
+            label: 'Status',
+            data: [
+                { name: 'All Status', value: undefined },
+                { name: 'Done', value: 'done' },
+                { name: 'In Progress', value: 'in-progress' },
+                { name: 'Todo', value: 'todo' },
+            ],
+        },
+        {
+            key: 'priority',
+            label: 'Priority',
+            data: [
+                { name: 'All Priorities', value: undefined },
+                { name: 'Low', value: 'low' },
+                { name: 'Medium', value: 'medium' },
+                { name: 'High', value: 'high' },
+            ],
+        },
+    ];
+
     return (
-        <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+        <AppWrapper >
             <View style={globalStyles.container}>
                 {/* Header */}
-                <TabHeader backButton notification={false} title="Task Management" />
+                <TabHeader backButton notification={false} title="Leave Management" />
 
                 {/* Progress cards */}
                 <View style={styles.rowBetween}>
                     <ProjectProgress
                         Icon={<LaoderIcon height={wp(5)} width={wp(5)} />}
                         progress
-                        item={{}}
                     />
                     <ProjectProgress
                         Icon={<UsersWhite height={wp(5)} width={wp(5)} />}
-                        item={{}}
+
                         users
                     />
                 </View>
 
                 <View style={styles.rowBetween}>
-                    <ProjectProgress item={{}} check />
+                    <ProjectProgress check />
                     <ProjectProgress
                         Icon={<CalendarWhite height={wp(5)} width={wp(5)} />}
-                        item={{}}
+
                         calendar
                     />
                 </View>
@@ -106,7 +115,7 @@ const LeaveManagment: React.FC = () => {
                     data={mockProjects?.[0]?.tasks}
                     keyExtractor={(item) => item.id}
                     renderItem={({ item }) => (
-                        <TaskManagmentCard project={item} onPress={handlePressProject} />
+                        <TaskManagmentCard project={item as unknown as Task} onPress={handlePressProject} />
                     )}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={styles.listContainer}
@@ -120,7 +129,7 @@ const LeaveManagment: React.FC = () => {
 
             {/* Bottom Sheets */}
             <RbSheetComponet ref={filterSheetRef} height={hp(52)}>
-                <FilterSheet />
+                <FilterSheet data={filterData} />
             </RbSheetComponet>
             <RbSheetComponet ref={generateAiSheet} height={hp(38)}>
                 <GenerateAiSheet />
