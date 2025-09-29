@@ -7,8 +7,8 @@ export type RootStackParamList = {
   [screenNames.ROOT_NAVIGATION]: undefined;
   [screenNames.AUTH_NAVIGATION]: undefined;
   [screenNames.MAIN_NAVIGATION]: undefined;
-  [screenNames.Tab_NAVIGATION]: undefined;
-  [screenNames.DRAWER_NAVIGATION]: undefined;
+  [screenNames.Tab_NAVIGATION]: TabNavigatorParamList;
+  [screenNames.DRAWER_NAVIGATION]: any;
   [screenNames.SIGN_IN]: undefined;
   [screenNames.FORGOT_PASSWORD]: undefined;
   [screenNames.CHNAGE_PASSWORD]: undefined;
@@ -16,11 +16,11 @@ export type RootStackParamList = {
   // Tab Screens
   [screenNames.HOME]: undefined;
   [screenNames.CHAT]: {
-    id: string;
-    name: string;
-    conversationType: string;
-    item: any;
-    chatItemId: string;
+    id?: string;
+    name?: string;
+    conversationType?: string;
+    item?: any;
+    chatItemId?: string;
   };
   [screenNames.PROJECTS]: undefined;
 
@@ -382,11 +382,32 @@ export interface ApiErrorResponse {
   }
 }
 
+export type TabNavigatorParamList = {
+  [screenNames.HOME]: undefined;
+  [screenNames.CHAT]: {
+    id?: string;
+    name?: string;
+    conversationType?: string;
+    item?: any;
+    chatItemId?: string;
+  };
+  [screenNames.PROJECTS]: undefined;
+  [screenNames.TASKS]: undefined;
+  [screenNames.REPORTS]: undefined;
+  [screenNames.EDIT_PROFILE]: undefined;
+};
+
 export type DrawerParamList = {
-  HOME: undefined
-  REPORTS: undefined
-  SETTINGS: undefined
-}
+  [screenNames.Tab_NAVIGATION]: { screen: string; params?: any };
+  [screenNames.ANALYTICS]: undefined;
+  [screenNames.REPORTS]: undefined;
+  [screenNames.SETTINGS]: undefined;
+  [screenNames.TEAM]: undefined;
+  [screenNames.CONTRACTS]: undefined;
+  [screenNames.PROFILE]: undefined;
+  [screenNames.TASK_MANAGEMENT]: undefined;
+  [screenNames.TASK_DETAIL]: undefined;
+};
 
 export type PdfViewerRouteParams = {
   url: string;

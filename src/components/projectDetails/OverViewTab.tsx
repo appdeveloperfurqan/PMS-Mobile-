@@ -111,7 +111,7 @@ const OverViewTab = ({
           Project Dates
         </AppText>
         <ProgressBar progress={project?.progress} />
-        <View style={[globalStyles.rowJustify, styles.summaryRow]}>
+        <View style={[globalStyles.rowJustify]}>
           <AppText color={colors.textGray} variant={Variant.caption}>
             Start: Dec 31, 2023
           </AppText>

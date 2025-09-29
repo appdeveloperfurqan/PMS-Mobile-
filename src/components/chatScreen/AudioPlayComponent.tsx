@@ -16,9 +16,9 @@ import { Variant } from "@/core/AppText";
 import { useSelector } from "react-redux";
 import images from "@/assets/images";
 import globalStyles from "@/styles/globalStyles";
-import { ChatItem } from "./RenderChatItem";
 import MessageFooter from "./MessageFooter";
 import Forward from "./Forward";
+import { ChatItem } from "@/navigation/types";
 
 interface AudioPlayComponentProps {
   item: ChatItem;

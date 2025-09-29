@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { StyleSheet, View, Pressable, Image, Text } from 'react-native';
 import { useSelector } from 'react-redux';
 import { AppText, RbSheetComponet } from '@/core';
-import { colors, getFontSize, hp, iconLibName, wp } from '@/theme';
+import { colors, getFontSize, hp, wp } from '@/theme';
 import RenderMediaItem from './RenderMediaItem';
 import BlurModalView from './BlurModalView';
 import globalStyles from '@/styles/globalStyles';
@@ -17,7 +17,6 @@ import ReactionSheet from './ReactionSheet';
 import { useSocket } from '@/providers/socket-context';
 import ChatInfoSheet from './ChatInfoSheet';
 import ForwardUserSheet from './ForwardUserSheet';
-import VectorIcons from '@/theme/vectorIcon';
 import Forward from './Forward';
 
 const RenderChatItem: React.FC<RenderChatItemProps> = ({
@@ -34,10 +33,10 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     const infoRef = useRef<any>(null);
     const forwardRef = useRef<any>(null);
     const [showModal, setShowModal] = useState(false);
-    const isSender = item?.sender?._id !== userInfo?.id;
+    const isSender = item?.sender?._id === userInfo?.id;
     const [modalPosition, setModalPosition] = useState<ModalPosition>({ x: 0, y: 0 });
     const [selectedReactions, setSelectedReactions] = useState([]);
-    const [selectedMessage, setSelectedMessage] = useState(null);
+    const [selectedMessage, setSelectedMessage] = useState<ChatItem | null>(null);
 
     const handleOpenReactionSheet = (reactions: any) => {
         setSelectedReactions(reactions);
@@ -108,21 +107,21 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                     ]}
                 >
 
-                    {isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
+                    {!isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
                     <View>
-                        {isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
+                        {!isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
                         <ChatReplyItem item={item} />
                         <View
 
                             style={[styles.messageBubble, {
-                                backgroundColor: !isSender ? colors.primary : colors.whiteF2,
+                                backgroundColor: isSender ? colors.primary : colors.whiteF2,
                                 borderTopLeftRadius: item?.replyTo?.senderName ? 0 : 10, borderTopRightRadius: item?.replyTo?.senderName ? 0 : 10
                             }]}
                         >
-                            {(!isSender && item?.forwardedFrom) && <Forward />}
+                            {(isSender && item?.forwardedFrom) && <Forward />}
 
-                            <AppText color={!isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
-                            <MessageFooter members={members} item={item} isSender={isSender} />
+                            <AppText color={isSender ? colors.white : colors.black} style={styles.messageText}>{item?.content}</AppText>
+                            <MessageFooter members={members} item={item} isSender={!isSender} />
                         </View>
 
 
@@ -134,7 +133,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
             )}
 
             {item?.reactions?.length > 0 &&
-                <View style={{ alignSelf: isSender ? 'flex-start' : 'flex-end', marginLeft: isSender ? wp(12) : 0, marginTop: hp(-.7) }}>
+                <View style={{ alignSelf: isSender ? 'flex-end' : 'flex-start', marginLeft: isSender ? 0 : wp(12), marginTop: hp(-.7) }}>
                     <ChatReactions item={item} onPressEmoji={handleOpenReactionSheet} />
                 </View>
             }
@@ -192,11 +191,11 @@ const styles = StyleSheet.create({
         gap: wp(2),
     },
     sentMessage: {
-        alignSelf: 'flex-start',
+        alignSelf: 'flex-end',
         minWidth: wp(30),
     },
     receivedMessage: {
-        alignSelf: 'flex-end',
+        alignSelf: 'flex-start',
         minWidth: wp(30),
     },
     messageBubble: {

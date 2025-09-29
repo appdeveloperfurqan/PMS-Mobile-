@@ -5,7 +5,7 @@ import { truncateText } from '@/utilities/helperFunctions';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import Video from 'react-native-video';
-import { ChatItem } from './RenderChatItem';
+import { ChatItem } from '@/navigation/types';
 
 interface ReplyCardProps {
   username: string;

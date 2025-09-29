@@ -33,7 +33,7 @@ const ChatDetails: React.FC = () => {
     const editRef = useRef<any>(null);
     const [showDelModal, setShowDelModal] = useState(false);
     const [showRemoveModal, setShowRemoveModal] = useState(false);
-    const [selectedMember, setSelectedMember] = useState()
+    const [selectedMember, setSelectedMember] = useState<MemberProps | undefined>(undefined)
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const token = useSelector((state: any) => state.auth.token);
     const [showEditModal, setShowEditModal] = useState(false);
@@ -142,20 +142,12 @@ const ChatDetails: React.FC = () => {
     }, [chatDetail?.members])
 
     const handleRemove = async (chatId: string, userId: string) => {
+
         console.log("first, chatId, userId", chatId, userId)
         try {
             const result = await removeChatMember({ chatId, userId }).unwrap();
             setShowRemoveModal(false)
-            navigation.navigate(
-                screenNames.DRAWER_NAVIGATION,
-                {
-                    screen: screenNames.Tab_NAVIGATION,
-                    params: {
-                        screen: screenNames.CHAT,
-                        params: {},
-                    },
-                }
-            )
+            navigation.goBack()
             console.log("✅ Member removed successfully", result);
         } catch (error) {
             console.error("❌ Failed to remove member:", error);
@@ -255,6 +247,7 @@ const ChatDetails: React.FC = () => {
                             members={chatDetail?.members}
                             onAddMember={() => console.log('Add member')}
                             chatId={chatDetail?._id}
+                            isPastMember={false}
                             onRemoveMember={(member: MemberProps) => {
                                 setSelectedMember(member)
                                 setShowRemoveModal(true)
@@ -294,8 +287,9 @@ const ChatDetails: React.FC = () => {
                 description={`Are you sure you want to remove${'\n'} ${selectedMember?.userName} from this chat?`}
                 isVisible={showRemoveModal}
                 onClose={() => setShowRemoveModal(false)} buttonText='Remove'
-                onPress={() => handleRemove(chatDetail._id, selectedMember?.userId)}
+                onPress={() => handleRemove(chatDetail._id, selectedMember!.userId)}
                 Icon={<LogoutIcon height={wp(7)} width={wp(7)} />}
+                isLoading={removeLoading}
             />
 
             <RbSheetComponet ref={editRef} height={hp(30)} bgColor={colors.grayBg}>

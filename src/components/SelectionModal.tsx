@@ -62,7 +62,7 @@ const SelectionModal: React.FC<SelectionModalProps> = ({
                                 key={option.title}
                                 style={[
                                     styles.optionButton,
-                                    selectedOption?.title === option?.title && {
+                                    selectedOption === option?.title && {
                                         ...shadows.shadowLarge,
                                     },
                                 ]}
@@ -76,13 +76,13 @@ const SelectionModal: React.FC<SelectionModalProps> = ({
                                         styles.radioCircle,
                                         {
                                             borderColor:
-                                                selectedOption?.title === option?.title
+                                                selectedOption === option?.title
                                                     ? colors.primary
                                                     : colors.borderGray,
                                         },
                                     ]}
                                 >
-                                    {selectedOption?.title === option?.title && (
+                                    {selectedOption === option?.title && (
                                         <View style={styles.radioSelected} />
                                     )}
                                 </View>

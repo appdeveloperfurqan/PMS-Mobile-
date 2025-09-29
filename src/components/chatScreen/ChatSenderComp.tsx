@@ -19,11 +19,11 @@ import {
   uploadFileToS3WithPut,
   uploadFileToS3WithPut2,
 } from '@/utilities/helperFunctions';
-import { ChatItem } from './RenderChatItem';
+import { ChatItem } from '@/navigation/types';
 import MediaPickerRBSheet, { MediaItem } from './MediaPickerRBSheet';
 import { addMessage } from '@/store/messagesSlice';
 import globalStyles from '@/styles/globalStyles';
-import { useSocket } from '@/providers/socket-context'; // ✅ use provider
+import { useSocket } from '@/providers/socket-context'; 
 
 const MAX_TRANSLATE_Y = -120;
 
@@ -33,7 +33,7 @@ interface ChatSenderCompProps {
   setLocalMessages: (messages: any) => void;
   replyTo?: ChatItem;
   closeReply?: () => void;
-  handleSendCameraImage?: () => void;
+  handleSendCameraImage?: (uploads: any[], msg: string | undefined, type: string, sId: string) => void;
   flatListRef?: any;
 }
 
@@ -49,7 +49,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
   const userInfo = useSelector((state: any) => state.auth.userInfo);
   const token = useSelector((state: any) => state.auth.token);
   const dispatch = useDispatch();
-  const { sendMessage,startTyping,stopTyping } = useSocket(); // ✅ use provider methods
+  const { sendMessage, startTyping, stopTyping } = useSocket(); 
 
   const { isRecording, recordTime, audioPath, startRecording, stopRecording, audioSize } =
     useAudioRecorder();
@@ -59,7 +59,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
   const pressed = useSharedValue(false);
   const offset = useSharedValue(0);
   const showMaxView = useSharedValue(false);
-  const hideFirstCircle = useSharedValue(false);
+  const hideFirstCircle = useSharedValue(0);
   const scale = useSharedValue(1);
   const isFocused = useIsFocused();
   const librarySheetRef = useRef<any>(null);
@@ -167,8 +167,14 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       ],
     };
 
-    dispatch(addMessage({ chatId, message: newMessage }));
-   
+    dispatch(addMessage({
+      chatId, message: newMessage,
+      _id: '',
+      text: '',
+      userId: '',
+      createdAt: ''
+    }));
+
     const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(
       { fileName: filename, fileType: 'audio/mpeg', fileSize: size },
       token
@@ -211,17 +217,23 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       createdAt: new Date().toISOString(),
       replyTo: replyTo?._id
         ? {
-            content: replyTo?.content,
-            messageId: replyTo,
-            senderName: replyTo?.senderName,
-          }
+          content: replyTo?.content,
+          messageId: replyTo,
+          senderName: replyTo?.senderName,
+        }
         : undefined,
       sending: true,
     };
 
     // setLocalMessages((prev: any) => [...prev, newMessage]);
-    console.log("ssssss",newMessage)
-    dispatch(addMessage({ chatId, message: newMessage }));
+    console.log("ssssss", newMessage)
+    dispatch(addMessage({
+      chatId, message: newMessage,
+      _id: '',
+      text: '',
+      userId: '',
+      createdAt: ''
+    }));
 
     const options = {
       messageType: 'text',
@@ -249,7 +261,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
     librarySheetRef.current?.close();
 
     const newMessage = {
-      message: msg,
+      content: msg,
       createdAt: new Date().toISOString(),
       _id: Date.now().toString(),
       sId: Date.now().toString(),
@@ -267,8 +279,15 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       senderName: userInfo?.name,
       sending: true,
     };
-    console.log("objectdasdasd",newMessage)
- dispatch(addMessage({ message: newMessage }));
+    console.log("objectdasdasd", newMessage)
+    dispatch(addMessage({
+      chatId,
+      message: newMessage,
+      _id: '',
+      text: '',
+      userId: '',
+      createdAt: ''
+    }));
     let uploads: any[] = [];
     if (selectedImages.length) {
       uploads = await Promise.all(
@@ -288,7 +307,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       );
     }
 
-    handleSendCameraImage?.(uploads, msg, 'image',newMessage?.sId);
+    handleSendCameraImage?.(uploads, msg, 'image', newMessage?.sId);
   };
 
   return (
@@ -308,14 +327,15 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
             placeholderTextColor={colors.grayOverlay}
             onChangeText={(text) => {
               // startTyping(chatId);
-              setMessage(text.replace(/^\s+/, ''))}}
-              onFocus={() => {
-                startTyping(chatId);
-              }}
-              onBlur={() => {
-                console.log("dasdasdasdas")
-                stopTyping(chatId);
-              }}
+              setMessage(text.replace(/^\s+/, ''))
+            }}
+            onFocus={() => {
+              startTyping(chatId);
+            }}
+            onBlur={() => {
+              console.log("dasdasdasdas")
+              stopTyping(chatId);
+            }}
           />
           <Pressable
             disabled={!message}

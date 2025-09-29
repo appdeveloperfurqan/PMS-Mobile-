@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { AppButton, AppText, Pressable, RbSheetComponet, Scrollable } from "@/core";
+import { RbSheetRef } from "@/core/RbSheetComponet";
 import { colors, getFontSize, hp, wp } from "@/theme";
 import { Variant } from "@/core/AppText";
 import globalStyles from "@/styles/globalStyles";
@@ -35,8 +36,8 @@ const renderItem = ({ item, onPress }: any) => (
   </Pressable>
 );
 
-const DocumentTab: React.FC<DocumentTabProps> = ({ data }) => {
-  const pdfViewerSheetRef = useRef(null);
+const DocumentTab: React.FC<DocumentTabProps> = ({ data, onPress }) => {
+  const pdfViewerSheetRef = useRef<RbSheetRef>(null);
  
   return (
     <Scrollable containerStyle={styles.container}>
@@ -68,8 +69,8 @@ const DocumentTab: React.FC<DocumentTabProps> = ({ data }) => {
 
       <FlatList
         data={data}
-        renderItem={({ item }) => renderItem({ item, onPress: () => pdfViewerSheetRef.current?.open() })}
-        keyExtractor={(item, index) => `${item.title}-${index}`}
+        renderItem={({ item }) => renderItem({ item, onPress: () => onPress?.(item) })}
+        keyExtractor={(item, index) => `${item.name}-${index}`}
         contentContainerStyle={{ gap: hp(1), marginTop: hp(2) }}
         showsVerticalScrollIndicator={false}
       />

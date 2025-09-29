@@ -23,6 +23,7 @@ import Pdf from 'react-native-pdf';
 export interface MediaItem {
     path?: string;
     filename?: string
+    fileName?: string
     size?: number;
     type?: string;
     mime?: string

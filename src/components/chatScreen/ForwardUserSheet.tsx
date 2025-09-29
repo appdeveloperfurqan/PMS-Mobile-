@@ -13,8 +13,14 @@ import { truncateText } from '@/utilities/helperFunctions'
 import { TeamGray } from '@/assets/svg'
 import { useSocket } from '@/providers/socket-context'
 import { showToast, toastTypes } from '@/utilities/toastConfig'
+import { RbSheetRef } from '@/core/RbSheetComponet'
 
-const ForwardUserSheet = forwardRef(({ selectedMessage }:ChatItem, ref) => {
+interface ForwardUserSheetProps {
+    selectedMessage: ChatItem | null;
+}
+
+const ForwardUserSheet = forwardRef<RbSheetRef, ForwardUserSheetProps>((props, ref) => {
+    const { selectedMessage } = props;
     const { forwardMessage } = useSocket()
     const [search, setSearch] = useState<string>("")
     const [page, setPage] = useState<number>(1)
@@ -47,7 +53,7 @@ const ForwardUserSheet = forwardRef(({ selectedMessage }:ChatItem, ref) => {
         setChatData(prev => {
             const merged = page === 1 ? data.data : [...prev, ...data.data]
 
-            const unique = Array.from(new Map(merged.map((item: ChatItem) => [item._id, item])).values())
+            const unique = Array.from(new Map(merged.map((item: ChatItem) => [item._id, item])).values()) as ChatItem[]
 
             return unique
         })
@@ -56,9 +62,11 @@ const ForwardUserSheet = forwardRef(({ selectedMessage }:ChatItem, ref) => {
 
     const renderItem = ({ item }: any) => (
         <Pressable style={styles.row} onPress={() => {
-            forwardMessage(item._id, selectedMessage._id, Date.now().toString());
-            showToast('Message Forwarded', 'Success', toastTypes.success)
-            ref.current?.close();
+            if (selectedMessage) {
+                forwardMessage(selectedMessage._id, item._id);
+                showToast('Message Forwarded', 'Success', toastTypes.success);
+                (ref as any).current?.close();
+            }
         }}>
             <View style={globalStyles.rowJustify}>
                 <AppText style={{ width: wp(62) }} variant={Variant.bodySemiBold}>{truncateText(item?.name, 53)}</AppText>
