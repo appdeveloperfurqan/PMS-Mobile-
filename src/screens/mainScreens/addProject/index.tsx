@@ -26,33 +26,29 @@ import { useCreateProjectMutation } from "@/services/apis/projectsSlice";
 import { generatePresignedPutUrl, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import moment from "moment";
+import { RootStackParamList } from "@/navigation/types";
 
 interface FormValues {
   name: string;
   description: string;
-  platform: string;
+  platform: any;
   aiModule: boolean;
-  backendTechnology: string;
-  frontendTechnology: string;
-  status: string;
-  priority: string;
+  backendTechnology: any;
+  frontendTechnology: any;
+  status: any;
+  priority: any;
   startDate: string | null;
   endDate: string | null;
-  assignedPM: string;
+  assignedPM: any[];
   assignedLead: string;
   assignedDevs: string[];
   assignedQA: string;
-  client: string;
+  client: any[];
   requirements: string;
   rndProject: boolean;
   hasBlocker: boolean;
-  documents: string[];
+  documents: { name: string; uploadedAt: string; type: string; url?: string; fileKey?: string; }[];
 }
-
-type RootStackParamList = {
-  AddProject: undefined;
-  ProjectDetailScreen: { id: string };
-};
 
 const AddProject: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -99,18 +95,19 @@ const AddProject: React.FC = () => {
     defaultValues: {
       name: "",
       description: "",
-      platform: "",
+      platform: null,
       aiModule: false,
-      backendTechnology: "",
-      frontendTechnology: "",
-      status: "planning",
-      priority: "medium",
+      backendTechnology: null,
+      frontendTechnology: null,
+      status: null,
+      priority: null,
       startDate: null,
       endDate: null,
-      assignedPM: "",
-      // assignedDevs: [],
-      // assignedQA: "",
-      client: "",
+      assignedPM: [],
+      assignedLead: "",
+      assignedDevs: [],
+      assignedQA: "",
+      client: [],
       requirements: "",
       rndProject: false,
       hasBlocker: false,
@@ -128,7 +125,7 @@ const AddProject: React.FC = () => {
       const { assignedPM, client, ...rest } = data
       // console.log('rest:::::::::', assignedPM)
       // return
-      let documents: string[] = [];
+      let documents: { name: string; uploadedAt: string; type: string; url?: string; fileKey?: string; }[] = [];
 
       if (data?.documents?.length) {
         const uploads = await Promise.all(
@@ -139,14 +136,15 @@ const AddProject: React.FC = () => {
               fileSize: item?.size,
             };
             console.log('docData:::::::::', item)
-            const { uploadUrl, fileUrl, fileKey } = await generatePresignedPutUrl(docData, token);
+            const presigned = await generatePresignedPutUrl(docData, token) as any;
+            const { uploadUrl, fileUrl, fileKey } = presigned;
             console.log('fileUrl:::::::::', fileUrl, uploadUrl)
             await uploadFileToS3WithPut2(uploadUrl, item?.mediaUrl);
             return {
               name: item?.filename,
               url: fileUrl,
               type: item?.mime,
-              uploadedAt: new Date(),
+              uploadedAt: new Date().toISOString(),
               fileKey: fileKey
             };
           })
@@ -165,7 +163,7 @@ const AddProject: React.FC = () => {
         startDate: moment(data?.startDate).format("YYYY-MM-DD"),
         endDate: moment(data?.endDate).format("YYYY-MM-DD"),
         createdBy: userInfo?.id || "unknown",
-        assignedTeam: [...selectedUsers, ...assignedPM, ...client]?.map((dev: string) => {
+        assignedTeam: [...selectedUsers, ...assignedPM, ...client]?.map((dev: any) => {
           return {
             userId: dev?._id,
             projectRole: dev?.role,
@@ -176,12 +174,12 @@ const AddProject: React.FC = () => {
       };
       // return
       console.log("Payload to send:", payload);
-      const resp = await createProject(payload).unwrap();
+      const resp = await createProject(payload).unwrap() as any;
       console.log('resp:::::::::', resp)
       setIsLoadingProject(false)
-      showToast(resp?.data?.message, "Success", toastTypes.success);
+      showToast(resp?.data?.message || resp?.message, "Success", toastTypes.success);
       navigation.goBack()
-    } catch (error) {
+    } catch (error: any) {
       console.log('error:::::::::', error?.message)
       setIsLoadingProject(false)
 
@@ -190,7 +188,7 @@ const AddProject: React.FC = () => {
 
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Add Project" />
 
@@ -243,7 +241,7 @@ const AddProject: React.FC = () => {
               label="Backend Technology"
               dropDownData={bakcendTecsData}
               rules={{ required: "Please select backend technology" }}
-              error={errors.backend?.message}
+              error={errors.backendTechnology?.message}
             />
 
             <FormField
@@ -253,7 +251,7 @@ const AddProject: React.FC = () => {
               label="Frontend Technology"
               dropDownData={frontendTecsData}
               rules={{ required: "Please select frontend technology" }}
-              error={errors.frontend?.message}
+              error={errors.frontendTechnology?.message}
             />
 
             <FormField

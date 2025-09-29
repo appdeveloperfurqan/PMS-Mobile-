@@ -1,5 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { Dimensions, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { BlurView } from '@react-native-community/blur';
 // import EmojiSelector, { Categories } from 'react-native-emoji-selector'
 import globalStyles from '@/styles/globalStyles';
@@ -31,7 +32,11 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
     const screenHeight = Dimensions.get('window').height
     const remainingHeight = screenHeight - (position?.y + position?.height)
     const ReactionEmoji: string[] = ['😍', '😂', '😢', '😡', '👍']
-
+    const handleCopyToClipboard = (data?: string) => {
+        console.log('data', data);
+        Clipboard.setString('' + data);
+        onClose?.();
+    }
     const calculatedTop = useMemo(() => {
         return remainingHeight < 400
             ? screenHeight - 360 - position?.height
@@ -48,7 +53,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                 call: starredmsg,
             },
             { text: 'Forward', icon: <ForwardIcon />, call: undefined },
-            { text: 'Copy', icon: <CopyIcon />, call: undefined },
+            { text: 'Copy', icon: <CopyIcon />, call: () => handleCopyToClipboard(item?.content) },
             { text: 'Reply', icon: <ReplyIcon />, call: onReplyPress },
             ...(editEnable ? [{ text: 'Edit', icon: <EditIcon />, call: onEdit }] : []),
             ...(!isSender ? [{ text: 'Info', icon: <InfoIcon />, call: undefined }] : []),
@@ -65,6 +70,11 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
                 break
             case "Forward":
                 onForwardPress?.()
+                break
+            case "Copy":
+                if (item?.content) {
+                    handleCopyToClipboard(item?.content)
+                }
                 break
             default:
                 if (call) {

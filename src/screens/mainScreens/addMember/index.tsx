@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, FlatList, TouchableOpacity } from "react-native";
-import { useNavigation, NavigationProp, useRoute } from "@react-navigation/native";
+import { useNavigation, NavigationProp, useRoute, RouteProp } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { colors, hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
@@ -19,34 +19,28 @@ import CustomeLoader from "@/core/CustomeLoader";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { useAddChatMemberMutation } from "@/services/apis/chatSlice";
 import { screenNames } from "@/navigation/screenNames";
+import { RootStackParamList, User } from "@/navigation/types";
 
-type RootStackParamList = {
-  AddProject: undefined;
-  ProjectDetailScreen: { id: string };
-};
-
-export type Member = {
-  id: number;
-  _id?: string;
-  name: string;
-  role: string;
-  time: string;
-  skills: string[];
-};
+interface AddMemberRouteParams {
+  chatType?: string;
+  chatId?: string;
+  createChat?: boolean;
+}
 
 const AddMember: React.FC = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const filterSheetRef = useRef<any>(null);
   const dispatch = useDispatch();
-  const { chatType, chatId,createChat } = useRoute()?.params;
+  const route = useRoute<any>();
+  const { chatType, chatId, createChat } = route.params || {};
 
   const [filters, setFilters] = useState({ role: "", department: "" });
   const [search, setSearch] = useState("");
-  const [members, setMembers] = useState<Member[]>([]);
+  const [members, setMembers] = useState<User[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const selectedUsers = useSelector((state: any) => state.selectUsers.users);
-  const [selected, setSelected] = useState<Member[]>([]);
+  const [selected, setSelected] = useState<User[]>([]);
   const [addMember, { isLoading: createChatLoading }] = useAddChatMemberMutation();
   const FILTER_FIELDS = [
     { key: "role", label: "Role", data: rolesData },
@@ -64,7 +58,7 @@ const AddMember: React.FC = () => {
     if (chatType === 'inhouse' && newFilters?.role?.value == 'client') {
       showToast("Clients are not allowed to be added as a team member", "Error", toastTypes.error);
       setFilters({
-        role: undefined,
+        role: "",
         department: newFilters.department?.value || "",
       });
       setPage(1);
@@ -73,7 +67,7 @@ const AddMember: React.FC = () => {
     } else if (chatType === 'client' && newFilters?.role?.value !== 'client') {
       showToast("Inhouse members are not allowed to be added as a team member", "Error", toastTypes.error);
       setFilters({
-        role: undefined,
+        role: "",
         department: newFilters.department?.value || "",
       });
       setPage(1);
@@ -97,39 +91,39 @@ const AddMember: React.FC = () => {
       setTotalPages(data.pagination?.totalPages || 1);
       if (chatType === 'inhouse') {
         console.log("chatType:::::::::inhouse", chatType)
-        const updatedMembers = data.data.filter((member) => member.role != 'pm' && member.role != 'client');
+        const updatedMembers = data.data.filter((member: User) => member.role != 'pm' && member.role != 'client');
         console.log("updatedMembers", updatedMembers)
         setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
       } else if (chatType === 'client') {
         console.log("chatType:::::::::", chatType)
 
-        const updatedMembers = data.data.filter((member) => member.role != 'dev' && member.role != 'qa' && member.role != 'designer');
+        const updatedMembers = data.data.filter((member: User) => member.role != 'dev' && member.role != 'qa' && member.role != 'designer');
         console.log("updatedMembers client", updatedMembers)
         setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
       } else if (chatType === 'both') {
         console.log("chatType:::::::::both", chatType)
-        const updatedMembers = data.data.filter((member) => member.role != 'admin');
+        const updatedMembers = data.data.filter((member: User) => member.role != 'admin');
         console.log("updatedMembers", updatedMembers)
         setMembers((prev) => (page === 1 ? updatedMembers : [...prev, ...updatedMembers]));
       } else {
-        const updatedMembers = data.data.filter((member) => member.role != 'pm' && member.role != 'client');
+        const updatedMembers = data.data.filter((member: User) => member.role != 'pm' && member.role != 'client');
         console.log("updatedMembers.......", updatedMembers)
         setMembers((prev) => (page === 1 ? data?.data : [...prev, ...data?.data]));
       }
     }
-  }, [data]);
+  }, [data, page, chatType]);
 
   useEffect(() => {
     if (members.length && selectedUsers.length) {
-      const preSelected = members.filter((member) =>
-        selectedUsers.some((sel) => sel._id === member._id)
+      const preSelected = members.filter((member: User) =>
+        selectedUsers.some((sel: User) => sel._id === member._id)
       );
       setSelected(preSelected);
     }
   }, [members, selectedUsers]);
 
   const toggleSelect = useCallback(
-    (item: Member) => {
+    (item: User) => {
       if (selected.some((m) => m._id === item._id)) {
 
         setSelected((prev) => prev.filter((m) => m._id !== item._id));
@@ -149,12 +143,12 @@ const AddMember: React.FC = () => {
   const handleSaveSelectedMembers = async () => {
     if (createChat) {
       dispatch(selectUsersBulk(selected));
-    navigation.goBack();
+      navigation.goBack();
       return;
     }
-    
-    const response = await addMember({ chatId: chatId, userId: selected.map(item => ({ userId: item._id })) });
-   
+
+    const response = await addMember({ chatId: chatId!, userId: selected.map(item => ({ userId: item._id })) });
+
     dispatch(selectUsersBulk(selected));
     navigation.navigate(
       screenNames.DRAWER_NAVIGATION,
@@ -236,8 +230,8 @@ const AddMember: React.FC = () => {
                 renderItem={({ item }) => (
                   <AddMemberCard
                     item={item}
-                    isSelected={selected.some((m) => m.id === item.id)}
-                    onPress={toggleSelect}
+                    isSelected={selected.some((m) => m._id === item._id)}
+                    onPress={() => toggleSelect(item)}
                   />
                 )}
               />
