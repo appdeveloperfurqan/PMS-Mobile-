@@ -445,10 +445,13 @@ export interface RenderChatItemProps {
   onPressPaidReply?: () => void;
   sending?: boolean;
   members?: any[];
+  onReply?: () => void;
 }
 
 export interface ChatItem {
   _id: string | any;
+  sId?: string;
+  chatId?: string;
   text?: string;
   seenBy?: string[];
   replyTo?: ReplyTo;
@@ -459,7 +462,7 @@ export interface ChatItem {
   sender?: {
     _id: string | number;
     name?: string;
-    profilePic?: string
+    avatar?: string
   }
   createdAt?: string | number;
   chatType?: string;
@@ -478,6 +481,7 @@ export interface ChatItem {
   senderName?: string;
   type?: string
   reactions: Reaction[]
+  reactionsCount?: Record<string, number>;
   userSettings: any[]
   forwardedFrom: any
 }
@@ -497,6 +501,7 @@ export interface BlurModalViewProps {
   onForwardPress?: () => void;
   addReaction?: any;
   onEmojiSelect: (emoji: string) => void;
+  onReplyPress?: () => void;
 }
 
 export interface Reaction {

@@ -1,17 +1,9 @@
 // messagesSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-interface ChatMessage {
-  _id: string;
-  chatId: string;
-  text: string;
-  userId: string;
-  createdAt: string;
-  [key: string]: any;
-}
+import { ChatItem } from "@/navigation/types";
 
 interface MessagesState {
-  messages: ChatMessage[]; // single array for all messages
+  messages: ChatItem[]; // single array for all messages
   activeChatId: string | null;
   TypingState:any
 }
@@ -26,13 +18,13 @@ const messagesSlice = createSlice({
   name: "messages",
   initialState,
   reducers: {
-    setAllMessages: (state, action: PayloadAction<ChatMessage[]>) => {
+    setAllMessages: (state, action: PayloadAction<ChatItem[]>) => {
       // remove duplicates based on _id
       const existingIds = new Set(state.messages.map(m => m._id));
       const newMessages = action.payload.filter(m => !existingIds.has(m._id));
       state.messages.push(...newMessages);
     },
-    addMessage: (state, action: PayloadAction<ChatMessage>) => {
+    addMessage: (state, action: PayloadAction<{ message: any }>) => {
       const newMessage = action.payload.message; // payload IS the message
 
       const index = state.messages.findIndex(m => m.sId === newMessage.sId);
@@ -48,7 +40,7 @@ const messagesSlice = createSlice({
         // state.messages.push(newMessage);
       }
     },
-    updateMessage: (state, action: PayloadAction<ChatMessage>) => {
+    updateMessage: (state, action: PayloadAction<ChatItem>) => {
       const index = state.messages.findIndex(m => m._id === action.payload._id);
       if (index !== -1) state.messages[index] = action.payload;
     },

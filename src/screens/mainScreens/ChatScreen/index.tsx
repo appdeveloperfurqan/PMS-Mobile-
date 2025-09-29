@@ -31,13 +31,14 @@ import {
 } from "@/store/messagesSlice";
 import { RootState } from "@/store/store";
 import { KeyboardAwareFlatList, KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { ChatItem } from "@/navigation/types";
 
 // ---------- Types ----------
 type RootStackParamList = {
   ChatScreen: {
     isRequest?: boolean;
     item?: ChatData;
-    data?: Message[];
+    data?: ChatItem[];
   };
 };
 
@@ -51,11 +52,6 @@ interface ChatData {
   [key: string]: any;
 }
 
-interface Message {
-  _id: string | number;
-  [key: string]: any;
-}
-
 // ---------- Constants ----------
 const screenWidth = Dimensions.get("window").width;
 const swipeThreshold = screenWidth * 0.02;
@@ -65,8 +61,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
   const route = useRoute<RouteProp<RootStackParamList, "ChatScreen">>();
   const navigation = useNavigation<any>();
   const dispatch = useDispatch();
-  const { isConnected, sendMessage, markChatAsRead } = useSocket();
-
+  const { isConnected, sendMessage, markChatAsRead, stopTyping } = useSocket();
   const flatListRef = useRef<any>(null);
   const userInfo = useSelector((state: any) => state.auth.userInfo);
   const chatData = route.params?.item ?? null;
@@ -75,7 +70,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
   const [swipedMessageId, setSwipedMessageId] = useState<string | number | null>(
     null
   );
-  const [swipedMessage, setSwipedMessage] = useState<Message | null>(null);
+  const [swipedMessage, setSwipedMessage] = useState<ChatItem | null>(null);
 
   const [page, setPage] = useState(1);
   const limit = 20;
@@ -98,6 +93,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     }
     return () => {
       dispatch(setActiveChatId(null));
+      stopTyping(chatData?._id ?? "");
     };
   }, [data, chatData?._id, dispatch]);
 
@@ -122,12 +118,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     }
   }, [isConnected, chatData?._id]);
 
-  const handleSendMessage = async (
-    attachments: any,
-    content: any,
-    mediaType: any,
-    sId: string
+  const handleSendMessage = (
+    imageKeys: { name: string; url: string; size: number; type: string; }[],
+    payload: any,
+    message?: string,
+    sid?: string
   ) => {
+    const attachments = imageKeys;
+    const content = payload;
+    const mediaType = message;
+    const sId = sid!; // Assert non-null since it's always passed in usage
+
     flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
 
     const messageOptions = {
@@ -138,14 +139,14 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     };
 
     sendMessage(
-      chatData?._id,
+      chatData?._id ?? "",
       content || `Sent ${attachments.length} file${attachments.length > 1 ? "s" : ""}`,
       messageOptions,
       sId
     );
   };
 
-  const handleSwipe = (messageId: string | number, message: Message | null) => {
+  const handleSwipe = (messageId: string | number, message: ChatItem | null) => {
     if (swipedMessageId && swipeableRefs.current[swipedMessageId]) {
       swipeableRefs.current[swipedMessageId]?.close();
     }
@@ -167,7 +168,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
 
     <AppWrapper backgroundColor={colors.white}>
       <ChatHeader
-        data={chatData}
+        data={chatData as { name?: any } | undefined}
         onPressVideo={() => messageInfoRef.current?.open()}
       />
       <KeyboardAvoidingView
@@ -190,7 +191,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
                     onSwipeableWillOpen={() => handleSwipe(item._id, item)}
                     leftThreshold={swipeThreshold}
                   >
-                    <RenderChatItem members={chatData?.members} item={item} />
+                    <RenderChatItem onReply={() => handleSwipe(item._id, item)} members={chatData?.members} item={item} />
                   </Swipeable>
                 )}
                 keyExtractor={(item) => item?._id?.toString()}
@@ -218,7 +219,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
 
           {swipedMessage && (
             <ReplyCard
-              username={"name"}
+              username={swipedMessage?.sender?.name || "Unknown"}
               message={swipedMessage}
               onClose={() => handleSwipe(swipedMessageId as string, null)}
             />
@@ -230,7 +231,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
             <ChatSenderComp
               onPressAddIcon={() => mediaSheetRef.current?.open()}
               chatId={chatData?._id}
-              replyTo={swipedMessage}
+              replyTo={swipedMessage || undefined}
               flatListRef={flatListRef}
               closeReply={() => handleSwipe(swipedMessageId as string, null)}
               handleSendCameraImage={handleSendMessage}

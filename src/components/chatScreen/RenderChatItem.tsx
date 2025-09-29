@@ -23,7 +23,8 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
     item,
     disableBlur,
     sending,
-    members
+    members,
+    onReply
 }) => {
     const { reactionOnMessage, removeReactionOnMessage } = useSocket()
     const userInfo = useSelector((state: any) => state.auth.userInfo);
@@ -107,7 +108,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                     ]}
                 >
 
-                    {!isSender && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
+                    {!isSender && <Image source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder} style={globalStyles.senderImage} />}
                     <View>
                         {!isSender && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
                         <ChatReplyItem item={item} />
@@ -152,6 +153,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
                 isSender={isSender}
                 onInfoPress={() => handleInfoSheet()}
                 onForwardPress={() => handleForwardedSheet(item)}
+                onReplyPress={onReply}
             />
 
             <RbSheetComponet

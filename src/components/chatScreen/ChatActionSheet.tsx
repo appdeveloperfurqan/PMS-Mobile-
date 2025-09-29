@@ -24,9 +24,14 @@ interface ActionItem {
 
 interface ChatActionSheetProps {
     data: ActionItem[];
-    handleSendData: (type: string, payload: any, message?: string) => void;
+    handleSendData: (imageKeys: {
+    name: string;
+    url: string;
+    size: number;
+    type: string;
+    }[], payload: any, message?: string, sid?: string) => void;
     onClose?: () => void;
-    setLocalMessages: (messages: any) => void
+    setLocalMessages?: (messages: any) => void
     chatId?: string
     closeReply?: () => void
 }
@@ -65,16 +70,16 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 onClose?.()
             }, 600);
             const newMessage = {
-                message,
+                text: message || '',
                 createdAt: new Date().toISOString(),
                 _id: Date.now().toString(),
                 sId: Date.now().toString(),
-                chatId: chatId,
+                chatId: chatId || '',
                 contentType: mediaType,
                 attachments: selectedImages.map((img: any) => {
                     return { name: img?.filename, url: img?.path }
                 }),
-
+                userId: userInfo?.id || '',
                 sender: {
                     _id: userInfo?.id,
                     name: userInfo?.name,
@@ -83,7 +88,7 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                 senderName: userInfo?.name,
                 sending: true
             };
-            console.log("object",newMessage)
+            console.log("object", newMessage)
             dispatch(addMessage({ message: newMessage }));
             // setLocalMessages((prevMessages: any) => {
             //     return [...prevMessages, newMessage];
@@ -93,12 +98,12 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
             closeReply?.()
             setIsLoading(true);
             let imageKeys: { name: string, url: string, size: number, type: string }[] = []
-        
+
             if (selectedImages.length) {
                 const uploads = await Promise.all(
                     selectedImages.map(async (img: MediaItem) => {
                         const fileName = img?.filename || getFileNameFromPath(img?.path);
-                       
+
 
                         const imageData = {
                             fileName: fileName,
@@ -109,9 +114,9 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
                         await uploadFileToS3WithPut2(uploadUrl, img?.path, fileType)
                         return {
                             name: img?.filename || getFileNameFromPath(img?.path),
-                            url: fileUrl,
-                            size: img?.size,
-                            type: img?.mime || img?.type
+                            url: fileUrl as string,
+                            size: img?.size ?? 0,
+                            type: img?.mime || img?.type || ''
                         }
                     })
                 )
@@ -152,8 +157,10 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const handleOpenCamera = async () => {
             try {
                 const image = await openCamera();
-                setSelectedImages(image);
-                setMainImage(image?.[0]);
+                console.log("image::::", image)
+                // return
+                setSelectedImages([image]);
+                setMainImage(image);
                 setMediaType("image");
                 librarySheetRef.current?.open();
             } catch (error) {
@@ -164,9 +171,15 @@ const ChatActionSheet = forwardRef<ChatActionSheetRef, ChatActionSheetProps>(
         const handleDocumentPick = async () => {
             try {
                 const documents = await selectChatDocument();
-                setMainImage(documents[0]);
+                const transformedDocuments: MediaItem[] = documents.map(doc => ({
+                    ...doc,
+                    filename: doc.filename || undefined,
+                    size: doc.size || undefined,
+                    mime: doc.mime || undefined,
+                }));
+                setMainImage(transformedDocuments[0]);
                 setMediaType('file');
-                setSelectedImages(documents);
+                setSelectedImages(transformedDocuments);
                 librarySheetRef.current?.open();
             } catch (error) {
                 console.error("Document selection error:", error);

@@ -8,15 +8,16 @@ import { Pressable, RbSheetComponet } from "@/core"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
 import { colors, hp, wp } from "@/theme"
 import CreateChatSheet from "@/components/bottomSheets/CreateChatSheet"
-import { DrawerActions, useFocusEffect, useNavigation } from "@react-navigation/native"
+import { DrawerActions, NavigationProp, useFocusEffect, useNavigation } from "@react-navigation/native"
 import { screenNames } from "@/navigation/screenNames"
+import { RootStackParamList } from "@/navigation/types"
 import { useDispatch, useSelector } from "react-redux"
 import { clearUsers } from "@/store/selectUsers"
 import AddButton from "@/components/AddButton"
 import { BarIcon } from "@/assets/svg"
 
 const Chat: React.FC = () => {
-  const navigation = useNavigation()
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   const createChatRef = React.useRef<any>(null)
   const userInfo = useSelector((state: any) => state.auth.userInfo)
   const dispatch = useDispatch()
@@ -80,7 +81,7 @@ const Chat: React.FC = () => {
 
       </View>
 
-      {(userInfo?.role === 'admin') && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} />}
+      {(userInfo?.role === 'admin' || userInfo?.role === 'pm') && <AddButton onPress={() => navigation.navigate(screenNames.ADD_PROJECT_CHAT)} />}
 
     </AppWrapper>
   )

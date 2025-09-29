@@ -26,6 +26,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
     onInfoPress,
     onForwardPress,
     onEmojiSelect,
+    onReplyPress
 }) => {
     const screenHeight = Dimensions.get('window').height
     const remainingHeight = screenHeight - (position?.y + position?.height)
@@ -48,7 +49,7 @@ const BlurModalView: React.FC<BlurModalViewProps> = ({
             },
             { text: 'Forward', icon: <ForwardIcon />, call: undefined },
             { text: 'Copy', icon: <CopyIcon />, call: undefined },
-            { text: 'Reply', icon: <ReplyIcon />, call: undefined },
+            { text: 'Reply', icon: <ReplyIcon />, call: onReplyPress },
             ...(editEnable ? [{ text: 'Edit', icon: <EditIcon />, call: onEdit }] : []),
             ...(!isSender ? [{ text: 'Info', icon: <InfoIcon />, call: undefined }] : []),
         ],

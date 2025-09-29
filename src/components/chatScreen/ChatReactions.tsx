@@ -12,12 +12,28 @@ interface ReactionProps {
 
 const ChatReactions: React.FC<ReactionProps> = ({ item, onPressEmoji }) => {
     if (!item?.reactions?.length) return null
+    console.log("item.reactions::::", item.reactions)
 
-    const reactions = item.reactions
+    // ✅ Group by emoji
+    const groupedReactions: { [emoji: string]: Reaction[] } = {}
+    item.reactions.forEach((reaction) => {
+        if (!groupedReactions[reaction.emoji]) {
+            groupedReactions[reaction.emoji] = []
+        }
+        groupedReactions[reaction.emoji].push(reaction)
+    })
+
+    // Convert to array like [{emoji: "😂", count: 2}, ...]
+    const reactionsWithCount = Object.keys(groupedReactions).map((emoji) => ({
+        emoji,
+        count: groupedReactions[emoji].length,
+        users: groupedReactions[emoji],
+    }))
+
     const maxVisible = 3
-    const extraCount = reactions.length - maxVisible
+    const extraCount = reactionsWithCount.length - maxVisible
 
-    const visibleReactions = reactions.slice(0, maxVisible)
+    const visibleReactions = reactionsWithCount.slice(0, maxVisible)
 
     return (
         <View style={styles.container}>
@@ -25,13 +41,15 @@ const ChatReactions: React.FC<ReactionProps> = ({ item, onPressEmoji }) => {
                 {visibleReactions.map((reaction, index: number) => (
                     <Pressable
                         key={index}
-                        onPress={() => onPressEmoji?.(reactions)}>
-                        <AppText variant={Variant.captionMedium}>{reaction.emoji}</AppText>
+                        onPress={() => onPressEmoji?.(reaction.users)}>
+                        <AppText variant={Variant.captionMedium}>
+                            {reaction.emoji}{reaction.count > 1 ? ` ${reaction.count}` : ""}
+                        </AppText>
                     </Pressable>
                 ))}
 
                 {extraCount > 0 && (
-                    <Pressable onPress={() => onPressEmoji?.(reactions)}>
+                    <Pressable onPress={() => onPressEmoji?.(item.reactions)}>
                         <AppText variant={Variant.captionMedium}>+{extraCount}</AppText>
                     </Pressable>
                 )}
@@ -48,11 +66,11 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         paddingHorizontal: 6,
         paddingVertical: 2,
-        alignSelf: 'flex-start'
+        alignSelf: 'flex-start',
     },
     reactionRow: {
         ...globalStyles.flexRow,
         flexWrap: "wrap",
-        gap: wp(1)
-    }
+        gap: wp(1),
+    },
 })

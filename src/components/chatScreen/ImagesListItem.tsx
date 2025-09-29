@@ -5,12 +5,12 @@ import { AppText, RbSheetComponet } from '@/core';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { colors, hp, wp } from '@/theme';
 import { useSelector } from 'react-redux';
-import { Attachment, ChatItem } from './RenderChatItem';
 import MessageFooter from './MessageFooter';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
 import Forward from './Forward';
+import { Attachment, ChatItem } from '@/navigation/types';
 
 interface ImagesListItemProps {
     imagesData?: Attachment[];
@@ -43,7 +43,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
         <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
             {!isSent &&
                 <Image
-                    source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                    source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder}
                     style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
                 />
             }

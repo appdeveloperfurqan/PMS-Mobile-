@@ -6,7 +6,6 @@ import { colors, hp, wp } from '@/theme';
 import { AppText, RbSheetComponet } from '@/core';
 import MediaPreviewSheet from './MediaPreviewSheet';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
-import { ChatItem } from './RenderChatItem';
 import CustomeLoader from '@/core/CustomeLoader';
 import { useSelector } from 'react-redux';
 import MessageFooter from './MessageFooter';
@@ -14,6 +13,7 @@ import { Variant } from '@/core/AppText';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import Forward from './Forward';
+import { ChatItem } from '@/navigation/types';
 
 interface ChatVideoProps {
     item: ChatItem
@@ -29,7 +29,7 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
         <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
             {!isSent &&
                 <Image
-                    source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                    source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder}
                     style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
                 />
             }

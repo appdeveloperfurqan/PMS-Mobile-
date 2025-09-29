@@ -29,8 +29,7 @@ const MAX_TRANSLATE_Y = -120;
 
 interface ChatSenderCompProps {
   onPressAddIcon: () => void;
-  chatId: string;
-  setLocalMessages: (messages: any) => void;
+  chatId?: string;
   replyTo?: ChatItem;
   closeReply?: () => void;
   handleSendCameraImage?: (uploads: any[], msg: string | undefined, type: string, sId: string) => void;
@@ -40,7 +39,6 @@ interface ChatSenderCompProps {
 const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
   onPressAddIcon,
   chatId,
-  setLocalMessages,
   replyTo,
   closeReply,
   handleSendCameraImage,
@@ -167,13 +165,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       ],
     };
 
-    dispatch(addMessage({
-      chatId, message: newMessage,
-      _id: '',
-      text: '',
-      userId: '',
-      createdAt: ''
-    }));
+    dispatch(addMessage({ message: newMessage }));
 
     const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(
       { fileName: filename, fileType: 'audio/mpeg', fileSize: size },
@@ -193,7 +185,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       const content = `Sent ${options.attachments.length} file${
         options.attachments.length > 1 ? 's' : ''
       }`;
-      sendMessage(chatId, content, options, newMessage.sId); // ✅ provider
+      if (chatId) sendMessage(chatId, content, options, newMessage.sId); // ✅ provider
       closeReply?.();
     }
   };
@@ -225,15 +217,8 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       sending: true,
     };
 
-    // setLocalMessages((prev: any) => [...prev, newMessage]);
     console.log("ssssss", newMessage)
-    dispatch(addMessage({
-      chatId, message: newMessage,
-      _id: '',
-      text: '',
-      userId: '',
-      createdAt: ''
-    }));
+    dispatch(addMessage({ message: newMessage }));
 
     const options = {
       messageType: 'text',
@@ -241,7 +226,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       replyTo: replyTo?._id,
     };
 
-    sendMessage(chatId, message, options, newMessage.sId); // ✅ provider
+    if (chatId) sendMessage(chatId, message, options, newMessage.sId); // ✅ provider
     closeReply?.();
     setMessage('');
   };
@@ -280,14 +265,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       sending: true,
     };
     console.log("objectdasdasd", newMessage)
-    dispatch(addMessage({
-      chatId,
-      message: newMessage,
-      _id: '',
-      text: '',
-      userId: '',
-      createdAt: ''
-    }));
+    dispatch(addMessage({ message: newMessage }));
     let uploads: any[] = [];
     if (selectedImages.length) {
       uploads = await Promise.all(
@@ -330,11 +308,11 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
               setMessage(text.replace(/^\s+/, ''))
             }}
             onFocus={() => {
-              startTyping(chatId);
+              if (chatId) startTyping(chatId);
             }}
             onBlur={() => {
-              console.log("dasdasdasdas")
-              stopTyping(chatId);
+              // console.log("dasdasdasdas::::::11")
+              if (chatId) stopTyping(chatId);
             }}
           />
           <Pressable

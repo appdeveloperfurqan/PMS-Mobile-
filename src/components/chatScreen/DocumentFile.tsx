@@ -7,7 +7,7 @@ import { AppText } from '@/core';
 import images from '@/assets/images';
 import { colors, getFontSize, hp, wp } from '@/theme';
 import { Variant } from '@/core/AppText';
-import { ChatItem } from './RenderChatItem';
+
 import { useSelector } from 'react-redux';
 import globalStyles from '@/styles/globalStyles';
 import { Image } from 'react-native';
@@ -16,6 +16,7 @@ import { Modal } from 'react-native';
 import { screenNames } from '@/navigation/screenNames';
 import { useNavigation } from '@react-navigation/native';
 import Forward from './Forward';
+import { ChatItem } from '@/navigation/types';
 
 interface DocumentFileProps {
     item: ChatItem
@@ -57,7 +58,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
         <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
             {!isSent &&
                 <Image
-                    source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder}
+                    source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder}
                     style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
                 />
             }
