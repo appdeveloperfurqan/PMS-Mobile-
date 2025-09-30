@@ -11,14 +11,8 @@ import { useGetChatListsQuery } from "@/services/apis/chatSlice";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useSocket } from "@/providers/socket-context";
 import { styles } from "./styles";
-
-interface ChatItem {
-  chatId: string;
-  chatUserId: string;
-  type: string;
-  pin?: boolean;
-  [key: string]: any;
-}
+import { showToast, toastTypes } from "@/utilities/toastConfig";
+import { ChatItem } from "@/navigation/types";
 
 const ChatList: React.FC = () => {
   const navigation = useNavigation<any>()
@@ -34,29 +28,43 @@ const ChatList: React.FC = () => {
     { refetchOnMountOrArgChange: true }
   )
 
-  const togglePinConversation = (chatId: string) => {
+  const togglePinConversation = (chatId?: string | number) => {
+    if (!chatId || typeof chatId !== 'string') return;
     const chat = chatData.find(c => c._id === chatId)
     if (!chat) return
 
     const isPinned = !!chat.pinnedAtForRequester
     const shouldPin = !isPinned
 
+    // ✅ Check pin limit before pinning
+    if (shouldPin) {
+      const pinnedCount = chatData.filter(c => !!c.pinnedAtForRequester).length
+      if (pinnedCount >= 3) {
+        showToast("You can pin up to 3 conversations only.", "error", toastTypes.error)
+        return
+      }
+    }
+
     getSocket()?.emit("pin-chat", { chatId, pin: shouldPin })
 
-    if (shouldPin) {
-      setChatData(prev => {
-        const target = prev.find(c => c._id === chatId)
-        if (!target) return prev
+    setChatData(prev => {
+      const target = prev.find(c => c._id === chatId)
+      if (!target) return prev
 
-        const updatedTarget = { ...target, pinnedAtForRequester: new Date().toISOString() }
-        const rest = prev.filter(c => c._id !== chatId)
+      const updatedTarget = {
+        ...target,
+        pinnedAtForRequester: shouldPin ? new Date().toISOString() : undefined,
+      }
+      const rest = prev.filter(c => c._id !== chatId)
 
-        return [updatedTarget, ...rest]
-      })
-    }
+      // If pinning, bring to top; if unpinning, just put back in list
+      return shouldPin ? [updatedTarget, ...rest] : [...rest, updatedTarget]
+    })
   }
 
-  const handleDelete = (chat_id: string) => {
+
+  const handleDelete = (chat_id?: string | number) => {
+    if (!chat_id || typeof chat_id !== 'string') return;
     setChatData((prev) => prev.filter((item) => item._id !== chat_id))
   }
 
@@ -110,7 +118,7 @@ const ChatList: React.FC = () => {
     setChatData(prev => {
       const merged = page === 1 ? data.data : [...prev, ...data.data]
 
-      const unique = Array.from(new Map(merged.map((item: ChatItem) => [item._id, item])).values())
+      const unique = Array.from(new Map(merged.map((item: ChatItem) => [item._id, item])).values()) as ChatItem[]
 
       return unique
     })
@@ -124,16 +132,6 @@ const ChatList: React.FC = () => {
       onPress={() =>
         navigation.navigate(screenNames.CHATSCREEN, {
           item: { ...item, id: item?._id },
-          data:
-            item.type === "text"
-              ? DummyMessages
-              : item.type === "video"
-                ? DummyVideoMessage
-                : item.type === "audio"
-                  ? DummyVoiceMessages
-                  : item.type === "pdf"
-                    ? DummyPdfMessages
-                    : [],
         })
       }
       renderRightActions={() => <ChatListItemActions onPress={() => { }} />}

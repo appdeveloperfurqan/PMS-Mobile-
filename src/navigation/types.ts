@@ -117,9 +117,19 @@ export interface UserStatus {
   lastSeen?: Date;
 }
 
+export interface CreateChatResponse {
+  success: boolean;
+  message: string;
+  error?: {
+    data: {
+      message: string;
+    };
+  };
+}
+
 export interface CreateChatData {
-  project?: string;
-  chatType?: "inhouse" | "client" | "custom";
+  project?: DropDownItem | string | null;
+  chatType?:  DropDownItem | string | null;
   name: string;
   description: string;
   members: Array<{
@@ -477,6 +487,7 @@ export interface ChatItem {
     name: string
   }]
   pinned?: boolean
+  pinnedAtForRequester?: string;
   name?: string
   senderName?: string;
   type?: string

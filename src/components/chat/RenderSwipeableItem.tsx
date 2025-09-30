@@ -10,7 +10,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import globalStyles from '@/styles/globalStyles';
 import TagCard from '../projectDetails/TagCard';
 import moment from 'moment';
-import { ChatItem } from '../chatScreen/RenderChatItem';
+import { ChatItem } from '@/navigation/types';
+
 
 
 interface RenderSwipeableItemProps {
@@ -79,7 +80,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
           end={{ x: 1, y: 1 }}
         >
           <View style={styles.iconContainer}>
-            {isPinned && <Pinned />}
+            {isPinned && <Pin />}
           </View>
         </LinearGradient>
       );
@@ -101,7 +102,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
         }}
 
         renderLeftActions={leftActions}
-        renderRightActions={item.pin ? rightActions : renderRightActions}
+        renderRightActions={item.pinned ? rightActions : renderRightActions}
         overshootRight={false}
         key={item._id}
         containerStyle={{ marginBottom: hp(1) }}
@@ -110,7 +111,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
         <Pressable onPress={onPress}>
           <View style={styles.row}>
             <View style={globalStyles.rowJustify}>
-              <AppText style={{ width: wp(62) }} variant={Variant.bodySemiBold}>{truncateText(item?.name, 53)}</AppText>
+              <AppText style={{ width: wp(62) }} variant={Variant.bodySemiBold}>{truncateText(item?.name || '', 53)}</AppText>
               <View style={globalStyles.flexRowGap}>
                 <TagCard
                   style={{ marginRight: wp(0), borderRadius: wp(2.5) }}

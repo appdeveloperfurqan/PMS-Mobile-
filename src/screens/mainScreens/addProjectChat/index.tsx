@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { View } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { colors, hp } from "@/theme";
+import { hp } from "@/theme";
 import AppWrapper from "@/core/AppWrapper";
 import globalStyles from "@/styles/globalStyles";
 import TabHeader from "@/components/TabHeader";
@@ -13,7 +13,7 @@ import { useSelector } from "react-redux";
 import { chatTypeData } from "@/utilities/dummyData";
 import { useAllProjectsQuery } from "@/services/apis/projectsSlice";
 import { useCreateChatMutation } from "@/services/apis/chatSlice";
-import { CreateChatData } from "@/navigation/types";
+import { CreateChatData, DropDownItem } from "@/navigation/types";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 type RootStackParamList = {
@@ -35,8 +35,8 @@ const AddProjectChat: React.FC = () => {
     watch,
   } = useForm<CreateChatData>({
     defaultValues: {
-      project: "",
-      chatType: "custom",
+      project: undefined,
+      chatType: { value: "custom" },
       name: "",
       description: "",
     },
@@ -79,18 +79,26 @@ const AddProjectChat: React.FC = () => {
 
     const chatData = {
       name: data.name,
-      project: data.project?._id,
-      chatType: data.chatType?.value,
+      project: data.project,
+      chatType: (data.chatType as DropDownItem)?.value ?? data.chatType,
       description: data.description,
       members: initialMembers,
       isGroupChat: initialMembers.length > 1,
     };
-    
-    const result = await createChat(chatData).unwrap();
-    console.log(result,"fdsfsdfsdsdfsdfsdfsfd")
-    if (result?.success) {
-      showToast(result?.message, "Success", toastTypes.success);
-      navigation.goBack();
+
+    try {
+      const result = await createChat(chatData).unwrap();
+      console.log("fdsfsdfsdsdfsdfsdfsfd", result)
+      console.log('Result type:', typeof result, 'Value:', result);
+      if (result?.success) {
+        showToast(result?.message, "Success", toastTypes.success);
+        navigation.goBack();
+      } else {
+        showToast(result?.error?.data?.message, "Error", toastTypes.error);
+      }
+    } catch (error) {
+      // console.error("Failed to create chat:", error);
+      showToast((error as any)?.data?.message, "Error", toastTypes.error);
     }
   };
 
@@ -153,7 +161,7 @@ const AddProjectChat: React.FC = () => {
               error={errors.description?.message}
             />
 
-            <AddMembersSection chatType={selectedChatType?.value}  />
+            <AddMembersSection chatType={(selectedChatType as DropDownItem)?.value || null} />
           </View>
 
           {/* Footer Button */}

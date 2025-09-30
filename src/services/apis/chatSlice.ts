@@ -1,6 +1,6 @@
 import { cleanParams } from "@/utilities/helperFunctions";
 import { apiSlice } from "../apiSlice";
-import { ChatItem, CreateChatData } from "@/navigation/types";
+import { ChatItem, CreateChatData, CreateChatResponse } from "@/navigation/types";
 
 type GetChatByIdParams = {
   chatId: string;
@@ -29,7 +29,7 @@ export const chatApi = apiSlice.injectEndpoints({
       query: ({ chatId, userId, page = 1, limit = 20 }) =>
         `chats/${chatId}/messages?page=${page}&limit=${limit}`,
     }),
-    createChat: builder.mutation<void, CreateChatData>({
+    createChat: builder.mutation<CreateChatResponse, CreateChatData>({
       query: (data) => ({
         url: "chats",
         method: "POST",
