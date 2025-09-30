@@ -12,7 +12,7 @@ import { screenNames } from "@/navigation/screenNames";
 import TagCard from "./projectDetails/TagCard";
 
 
-const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => void }) => {
+const ProjectCard = ({ project }: { project: any }) => {
   const statusColor = getStatusColor(project.priority);
   const startDate = moment(project.startDate).format("MMM D, YYYY");
   const endDate = moment(project.endDate).format("MMM D, YYYY");
@@ -51,7 +51,7 @@ const ProjectCard = ({ project, onPress }: { project: any; onPress: (p: any) => 
       <View style={{ marginVertical: hp(1) }}>
         <View style={globalStyles.flexRowGap}>
           <CalendarIcon height={wp(4)} width={wp(4)} />
-          <AppText color={colors.textGray} variant={Variant.caption}> 
+          <AppText color={colors.textGray} variant={Variant.caption}>
             {startDate} - {endDate}
           </AppText>
         </View>

@@ -19,12 +19,7 @@ import { prioritiesData, projectStatus } from "@/utilities/dummyData";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useDispatch, useSelector } from "react-redux";
 import { clearUsers, selectUsersBulk } from "@/store/selectUsers";
-
-type RootStackParamList = {
-  Projects: undefined;
-  ProjectDetailScreen: { id: string };
-  ADD_PROJECT: undefined;
-};
+import { RootStackParamList } from "@/navigation/types";
 
 type Project = {
   id: string;
@@ -58,10 +53,6 @@ const Projects: React.FC = () => {
 
   const { data: stats, isLoading: statsLoading } = useGetProjectsStatsQuery({});
 
-  const handlePressProject = (project: Project) => {
-    navigation.navigate("ProjectDetailScreen", { id: project.id });
-  };
-
   const handleApplyFilters = (newFilters: any) => {
     setFilters({
       status: newFilters.status?.value || "",
@@ -69,7 +60,7 @@ const Projects: React.FC = () => {
     });
     filterSheetRef.current?.close();
   };
-  console.log("userInfo:::::", userInfo?.role)
+
   return (
     <AppWrapper >
       <View style={[globalStyles.container, { paddingBottom: 0 }]}>
@@ -126,7 +117,7 @@ const Projects: React.FC = () => {
                 data={projectData?.data}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
-                  <ProjectCard project={item} onPress={handlePressProject} />
+                  <ProjectCard project={item}  />
                 )}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ gap: hp(1), paddingBottom: hp(2) }}

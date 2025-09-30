@@ -63,7 +63,7 @@ const ChangePassword: React.FC = () => {
   };
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper >
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Change Password" />
         <Scrollable contentContainerStyle={{ marginTop: hp(2) }} hasInput>

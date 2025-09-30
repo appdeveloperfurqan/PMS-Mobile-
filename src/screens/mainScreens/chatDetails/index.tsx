@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useNavigation, NavigationProp, useRoute } from '@react-navigation/native';
 import AppWrapper from '@/core/AppWrapper';
-import { RootStackParamList } from '@/navigation/types';
+import { MemberProps, RootStackParamList } from '@/navigation/types';
 import { styles } from './styles';
 import { AppInputField, AppText, If, Pressable, RbSheetComponet, Scrollable } from '@/core';
 import TagCard from '@/components/projectDetails/TagCard';
@@ -13,16 +13,13 @@ import { Variant } from '@/core/AppText';
 import { DelIcon, EditBlack, ImageIcon, LogoutIcon, UsersWhite } from '@/assets/svg';
 import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { colors, hp, wp } from '@/theme';
-import images from '@/assets/images';
 import LogoutModal from '@/components/LogoutModal';
-import ChatMembers, { MemberProps } from '@/components/chat/ChatMembers';
+import ChatMembers from '@/components/chat/ChatMembers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUsersBulk } from '@/store/selectUsers';
 import { useChatDetailQuery, useRemoveChatMemberMutation, useUpdateChatDetailMutation } from '@/services/apis/chatSlice';
-import { screenNames } from '@/navigation/screenNames';
 import CustomeLoader from '@/core/CustomeLoader';
 import { showToast, toastTypes } from '@/utilities/toastConfig';
-import EditChatDetailModal from '@/components/chatScreen/EditChatDetailSheet';
 import EditChatDetailSheet from '@/components/chatScreen/EditChatDetailSheet';
 import { generatePresignedPutUrl, uploadFileToS3WithPut2 } from '@/utilities/helperFunctions';
 
@@ -36,7 +33,6 @@ const ChatDetails: React.FC = () => {
     const [selectedMember, setSelectedMember] = useState<MemberProps | undefined>(undefined)
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const token = useSelector((state: any) => state.auth.token);
-    const [showEditModal, setShowEditModal] = useState(false);
     const [editField, setEditField] = useState<"name" | "description" | null>(null);
     const [editValue, setEditValue] = useState("");
     const [image, setImage] = useState<any>(null)
@@ -45,7 +41,6 @@ const ChatDetails: React.FC = () => {
     const [removeChatMember, { isLoading: removeLoading }] = useRemoveChatMemberMutation()
     const { data, isLoading, isError, refetch } = useChatDetailQuery({ chatId: item?._id })
     const chatDetail = data?.data
-
     const openEditModal = (field: "name" | "description", currentValue: string) => {
         setEditField(field)
         setEditValue(currentValue || "")
@@ -178,8 +173,8 @@ const ChatDetails: React.FC = () => {
                                 onChange={handleProfilePictureChange}
                             />
 
-                            <View style={globalStyles.flexRowGap}>
-                                <AppText variant={Variant.regularFontMedium}>{chatDetail?.name}</AppText>
+                            <View style={[globalStyles.rowJustify, { width: '100%' }]}>
+                                <AppText style={{ maxWidth: wp(70) }} variant={Variant.regularFontMedium}>{chatDetail?.name}</AppText>
                                 <Pressable onPress={() => openEditModal("name", chatDetail?.name)}>
                                     <EditBlack height={styles.iconSize.height} width={styles.iconSize.width} />
                                 </Pressable>
@@ -188,7 +183,7 @@ const ChatDetails: React.FC = () => {
 
                         {/* <AppInputField placeholder="Chat Name" wrapperStyle={styles.inputSpacing} /> */}
 
-                        <View style={{ gap: hp(1.2), marginTop: hp(1.6) }}>
+                        <View style={styles.nameWrapper}>
                             <View>
                                 <AppText variant={Variant.bodyLargeRegular}>Project Name</AppText>
                                 <AppText style={styles.chatDescriptionText} variant={Variant.bodyMedium}>
@@ -227,8 +222,8 @@ const ChatDetails: React.FC = () => {
                                     <VectorIcons
                                         name={iconLibName.Ionicons}
                                         iconName="chevron-forward-outline"
-                                        size={styles.forwardIcon.size}
-                                        color={styles.forwardIcon.color}
+                                        size={wp(4.5)}
+                                        color={colors.black}
                                     />
                                 </View>
                             </View>
@@ -243,7 +238,6 @@ const ChatDetails: React.FC = () => {
                         </View>
                         {/* Members Section */}
                         <ChatMembers
-                            membersCount={4}
                             members={chatDetail?.members}
                             onAddMember={() => console.log('Add member')}
                             chatId={chatDetail?._id}
@@ -256,7 +250,6 @@ const ChatDetails: React.FC = () => {
 
                         {chatDetail?.pastMembers.length > 0 &&
                             <ChatMembers
-                                membersCount={4}
                                 members={chatDetail?.pastMembers}
                                 chatId={chatDetail?._id}
                                 isPastMember={true}

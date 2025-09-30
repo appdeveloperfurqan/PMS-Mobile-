@@ -41,7 +41,7 @@ export type RootStackParamList = {
   [screenNames.NOTIFICATION]: undefined;
   [screenNames.CHATSCREEN]: undefined;
   [screenNames.ADD_PROJECT]: undefined;
-  [screenNames.ADD_MEMBER]: undefined;
+  [screenNames.ADD_MEMBER]: { chatMember?: boolean, chatId?: string, createChat?: boolean, chatType?: boolean };
   [screenNames.TASK_MANAGEMENT]: undefined;
   [screenNames.TASK_DETAIL]: { id: string; title: string };
   [screenNames.ADD_TASK]: undefined;
@@ -54,7 +54,7 @@ export type RootStackParamList = {
   [screenNames.HELP_SUPPORT]: undefined;
   // [screenNames.CHANGE_PASSWORD]: undefined;
   [screenNames.VIEW_TEAM_MEMBER]: undefined;
-  [screenNames.EDIT_TEAM_MEMBER]: undefined;
+  [screenNames.EDIT_TEAM_MEMBER]: { item?: any; };
   [screenNames.EDIT_PROJECT]: undefined;
   [screenNames.ADD_PROJECT_CHAT]: undefined;
   [screenNames.CHAT_DETAILS]: undefined;
@@ -129,7 +129,7 @@ export interface CreateChatResponse {
 
 export interface CreateChatData {
   project?: DropDownItem | string | null;
-  chatType?:  DropDownItem | string | null;
+  chatType?: DropDownItem | string | null;
   name: string;
   description: string;
   members: Array<{
@@ -154,6 +154,7 @@ export type Member = {
   role: string;
   time: string;
   skills: string[];
+  avatar?: string;
 }
 export interface DropDownItem {
   id?: string | number
@@ -534,3 +535,17 @@ export type editChatDetailProps = {
   onClose: () => void;
   loading: boolean;
 };
+
+export interface MemberProps {
+    userId: string;
+    userName: string;
+    userRole?: string;
+    userAvatar?: string;
+}
+export interface ChatMembersProps {
+    members?: Array<MemberProps>;
+    onAddMember?: () => void;
+    chatId: any
+    isPastMember: boolean
+    onRemoveMember?: (member: MemberProps) => void;
+}

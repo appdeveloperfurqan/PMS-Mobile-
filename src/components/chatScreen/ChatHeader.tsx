@@ -28,7 +28,7 @@ console.log(typingUsers,typingUsers[0], "👤 Typing usernames",activeChatId);
     return (
         <View style={styles.container}>
 
-            <View style={globalStyles.flexRowStart}>
+            <View style={globalStyles.flexRowGap}>
                 <Pressable onPress={() => navigation.goBack()}>
                     <VectorIcons
                         name={iconLibName.Ionicons}
@@ -45,7 +45,7 @@ console.log(typingUsers,typingUsers[0], "👤 Typing usernames",activeChatId);
                         color={colors.black}
                         variant={Variant.bodySemiBold}
                     >
-                        {truncateText(data?.name?.toUpperCase() ?? '', 44)}
+                        {truncateText(data?.name?.toUpperCase() ?? '', 18)}
                     </AppText>
                     <AppText variant={Variant.caption} color={colors.textGray}>{typingUsers.length > 0 ? `${typingUsers?.[0]} is Typing...` : "Tap to see details"}</AppText>
                 </Pressable>

@@ -1,8 +1,7 @@
 {
   "extends": "@react-native/typescript-config/tsconfig.json",
-   "compilerOptions": {
+  "compilerOptions": {
     "baseUrl": "./src",
-    "moduleResolution": "node",
     "paths": {
       "@/*": [
         "*"

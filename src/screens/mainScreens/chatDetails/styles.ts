@@ -39,10 +39,6 @@ export const styles = StyleSheet.create({
     grayText: {
         color: colors.textGray,
     },
-    forwardIcon: {
-        size: wp(4.5),
-        color: colors.black,
-    },
     mediaPreviewContainer: {
         overflow: 'hidden',
     },
@@ -62,4 +58,8 @@ export const styles = StyleSheet.create({
         height: wp(5),
         width: wp(5),
     },
+    nameWrapper: {
+        gap: hp(1.2),
+        marginTop: hp(1.6)
+    }
 });

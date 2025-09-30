@@ -2,22 +2,17 @@ import React from "react";
 import { View, Image, StyleSheet } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
-
 import { colors, hp, wp } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
 import { AppText, Pressable } from "@/core";
 import { Variant } from "@/core/AppText";
-import TagCard from "@/components/projectDetails/TagCard";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { screenNames } from "@/navigation/screenNames";
 import { removeUser } from "@/store/selectUsers";
-import { Member } from "@/screens/mainScreens/addMember";
 import { TeamGray, TeamIcon } from "@/assets/svg";
+import { Member, RootStackParamList } from "@/navigation/types";
 
-type RootStackParamList = {
-    AddProject: undefined;
-    ProjectDetailScreen: { id: string };
-};
+
 
 interface AddMembersSectionProps {
     title?: string;
@@ -30,7 +25,7 @@ const AddMembersSection: React.FC<AddMembersSectionProps> = ({
     buttonLabel = "Select Members",
     chatType,
 }) => {
-   
+
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const dispatch = useDispatch();
     const selectedUsers = useSelector((state: any) => state.selectUsers.users);
@@ -46,11 +41,11 @@ const AddMembersSection: React.FC<AddMembersSectionProps> = ({
 
 
             <Pressable
-                onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatType,createChat: true })}
+                onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatType, createChat: true })}
                 style={[globalStyles.inputWrapper, { justifyContent: "flex-start", gap: wp(1) }]}
             >
                 <TeamGray height={wp(4.5)} width={wp(4.5)} />
-                <AppText color={colors.black_3}>{"buttonLabel"}</AppText>
+                <AppText color={colors.black_3}>{buttonLabel}</AppText>
 
             </Pressable>
 

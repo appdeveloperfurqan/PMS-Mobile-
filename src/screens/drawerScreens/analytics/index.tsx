@@ -28,13 +28,8 @@ import ProjectDetailsCard from "@/components/projectDetails/ProjectDetailsCard";
 import RevenueAnalyticsTab from "@/components/analytics/RevenueAnalyticsTab";
 import ProjectAnalyticsTab from "@/components/analytics/ProjectAnalyticsTab";
 import PerformanceAnalyticTab from "@/components/analytics/PerformanceAnalyticTab";
+import { FilterField, RootStackParamList } from "@/navigation/types";
 
-// ✅ Types
-type RootStackParamList = {
-  Projects: undefined;
-  ProjectDetailScreen: { id: string };
-  ADD_PROJECT: undefined;
-};
 
 type Project = {
   id: string;
@@ -51,7 +46,7 @@ const Analytics: React.FC = () => {
 
   const handlePressProject = (project: Project) => {
     console.log(`Pressed Project: ${project.id} - ${project.title}`);
-    navigation.navigate(screenNames.REPORT_DETAIL);
+    // navigation.navigate(screenNames.REPORT_DETAIL);
   };
   const barData = [
     { value: 250, label: 'M' },
@@ -83,9 +78,30 @@ const Analytics: React.FC = () => {
     },
 
   ]
-
+  const filterData: FilterField[] = [
+    {
+      key: 'status',
+      label: 'Status',
+      data: [
+        { name: 'All Status', value: undefined },
+        { name: 'Done', value: 'done' },
+        { name: 'In Progress', value: 'in-progress' },
+        { name: 'Todo', value: 'todo' },
+      ],
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      data: [
+        { name: 'All Priorities', value: undefined },
+        { name: 'Low', value: 'low' },
+        { name: 'Medium', value: 'medium' },
+        { name: 'High', value: 'high' },
+      ],
+    },
+  ];
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
 
         <TabHeader backButton notification={false} title="Reports & Analytics" />
@@ -95,20 +111,20 @@ const Analytics: React.FC = () => {
           <ProjectProgress
             Icon={<LaoderIcon height={wp(5)} width={wp(5)} />}
             progress
-            item={{}}
+
           />
           <ProjectProgress
             Icon={<UsersWhite height={wp(5)} width={wp(5)} />}
-            item={{}}
+
             users
           />
         </View>
 
         <View style={styles.rowBetween}>
-          <ProjectProgress item={{}} check />
+          <ProjectProgress check />
           <ProjectProgress
             Icon={<CalendarWhite height={wp(5)} width={wp(5)} />}
-            item={{}}
+
             calendar
           />
         </View>
@@ -127,7 +143,7 @@ const Analytics: React.FC = () => {
       </View>
 
       <RbSheetComponet ref={filterSheetRef} height={hp(52)}>
-        <FilterSheet />
+        <FilterSheet data={filterData} />
       </RbSheetComponet>
 
     </AppWrapper>

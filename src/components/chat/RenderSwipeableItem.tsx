@@ -21,10 +21,10 @@ interface RenderSwipeableItemProps {
   renderRightActions?: SwipeableProps['renderRightActions'];
   onPress: () => void;
 }
-
 const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
   ({ item, onPinToggle, onDelete, renderRightActions, onPress }) => {
-    
+
+
     const isPinned = !!item.pinnedAtForRequester;
     const swipeableRef = useRef<Swipeable>(null);
     const screenWidth = Dimensions.get('window').width;
@@ -44,12 +44,12 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
 
       if (initialTrans.__getValue() > swipeThreshold) {
         closeSwipeable();
-      
+
         InteractionManager.runAfterInteractions(() => {
           action();
         });
       }
-      
+
     };
 
     const rightActions = (progress: any, dragX: any) => {
@@ -92,17 +92,20 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
         onSwipeableWillOpen={(direction) => {
           if (direction === 'right' && !!item.pinnedAtForRequester) {
             closeSwipeable();
+            requestAnimationFrame(() => {
+              onPinToggle(item._id);
+            });
           } else if (direction === 'left') {
             closeSwipeable();
             requestAnimationFrame(() => {
               onPinToggle(item._id);
             });
           }
-          
+
         }}
 
         renderLeftActions={leftActions}
-        renderRightActions={item.pinned ? rightActions : renderRightActions}
+        renderRightActions={isPinned ? rightActions : renderRightActions}
         overshootRight={false}
         key={item._id}
         containerStyle={{ marginBottom: hp(1) }}

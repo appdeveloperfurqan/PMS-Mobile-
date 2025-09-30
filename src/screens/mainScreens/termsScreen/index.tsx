@@ -26,7 +26,7 @@ const TermsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title="Terms & Conditions" />
         <Scrollable>

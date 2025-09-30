@@ -20,20 +20,17 @@ import ChatActionSheet from "@/components/chatScreen/ChatActionSheet";
 import { mediaOptions } from "@/utilities/dummyData";
 import RenderChatItem from "@/components/chatScreen/RenderChatItem";
 import { styles } from "./styles";
-import { chatApi, useGetChatMessagesQuery } from "@/services/apis/chatSlice";
+import { useGetChatMessagesQuery } from "@/services/apis/chatSlice";
 import { useDispatch, useSelector } from "react-redux";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useSocket } from "@/providers/socket-context";
-import { showToast, toastTypes } from "@/utilities/toastConfig";
 import {
   setActiveChatId,
   setAllMessages,
 } from "@/store/messagesSlice";
 import { RootState } from "@/store/store";
-import { KeyboardAwareFlatList, KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { ChatItem } from "@/navigation/types";
 
-// ---------- Types ----------
 type RootStackParamList = {
   ChatScreen: {
     isRequest?: boolean;
@@ -52,11 +49,11 @@ interface ChatData {
   [key: string]: any;
 }
 
-// ---------- Constants ----------
+
 const screenWidth = Dimensions.get("window").width;
 const swipeThreshold = screenWidth * 0.02;
 
-// ---------- Component ----------
+
 const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
   const route = useRoute<RouteProp<RootStackParamList, "ChatScreen">>();
   const navigation = useNavigation<any>();
@@ -85,7 +82,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     { refetchOnMountOrArgChange: true }
   );
 
-  // store activeChatId + messages
+
   useEffect(() => {
     dispatch(setActiveChatId(chatData?._id));
     if (data?.data) {
@@ -101,17 +98,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     state.chat.messages.filter((m) => m.chatId === chatData?._id)
   );
 
-  // Auto scroll when new messages arrive
+
   useEffect(() => {
     if (shouldAutoScroll && chatMessages.length > 0) {
       flatListRef.current?.scrollToOffset({
-        offset: 0, // bottom because inverted
+        offset: 0,
         animated: true,
       });
     }
   }, [chatMessages.length, shouldAutoScroll]);
 
-  // mark chat as read when connected
+
   useEffect(() => {
     if (isConnected && chatData?._id) {
       markChatAsRead({ chatId: chatData._id, userId: userInfo?.id });
@@ -127,10 +124,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ reply2 }) => {
     const attachments = imageKeys;
     const content = payload;
     const mediaType = message;
-    const sId = sid!; // Assert non-null since it's always passed in usage
-
+    const sId = sid!;
     flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-
     const messageOptions = {
       messageType: mediaType,
       contentType: mediaType,

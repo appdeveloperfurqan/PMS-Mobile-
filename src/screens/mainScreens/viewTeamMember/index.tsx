@@ -17,10 +17,9 @@ import LogoutModal from "@/components/LogoutModal";
 import { DelIcon } from "@/assets/svg";
 import { screenNames } from "@/navigation/screenNames";
 import moment from "moment";
+import { RootStackParamList } from "@/navigation/types";
 
-type RootStackParamList = {
-  ProjectDetailScreen: { id: string };
-};
+
 
 const InfoRow = ({ label, value }: { label: string; value?: string }) => (
   <View>
@@ -55,7 +54,7 @@ const ViewTeamMember: React.FC = () => {
     }
   };
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader
           notification={false}

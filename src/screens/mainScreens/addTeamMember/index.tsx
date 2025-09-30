@@ -26,7 +26,7 @@ import moment from "moment";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 export interface TeamFormValues {
-  avatar: { path: string } | null;
+  avatar: { path: string; filename?: string; mime?: string; size?: number } | null;
   name: string;
   email: string;
   password: string;
@@ -39,8 +39,8 @@ export interface TeamFormValues {
   position: string;
   experienceLevel: any;
   experience: string;
-  reportManager: string;
-  techStack: string[];
+  reportManager: any;
+  techStack: { _id: any; name: string; value: string; }[];
   status: string;
   isActive: boolean;
 }
@@ -131,18 +131,22 @@ const AddTeamMember: React.FC = () => {
     try {
       console.log("Form Submitted:", data);
       // return
-      const imageData = {
-        fileName: data?.avatar?.filename,
-        fileType: data?.avatar?.mime,
-        fileSize: data?.avatar?.size,
+      let avatarUrl = data.avatar?.path || null;
+      if (data.avatar && data.avatar.filename) {
+        const imageData = {
+          fileName: data.avatar.filename,
+          fileType: data.avatar.mime,
+          fileSize: data.avatar.size,
+        }
+
+        const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
+        await uploadFileToS3WithPut(uploadUrl, data.avatar.path)
+        avatarUrl = fileUrl;
       }
 
-      const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(imageData, token);
-      await uploadFileToS3WithPut(uploadUrl, data?.avatar?.path)
-      // console.log("response :::::", fileUrl)
       const dataToSend = {
         ...data,
-        avatar: fileUrl,
+        avatar: avatarUrl,
         techStack: data?.techStack?.map((item: any) => item?.name),
         role: data?.role?.value,
         reportManager: data?.reportManager?._id,
@@ -164,7 +168,7 @@ const AddTeamMember: React.FC = () => {
   };
 
   return (
-    <AppWrapper color={colors.grayBg} statusBarColor={colors.grayBg}>
+    <AppWrapper>
       <View style={globalStyles.container}>
         <TabHeader notification={false} backButton title={params?.edit ? "Edit Team Member" : "Add Team Member"} />
         <Scrollable hasInput>
@@ -365,7 +369,7 @@ const AddTeamMember: React.FC = () => {
           <View style={styles.footer}>
             <AppButton
               onPress={handleSubmit(onSubmit)}
-              text="Create Chat"
+              text={params?.edit ? "Update Team Member" : "Add Team Member"}
               style={styles.button}
               isLoading={createUserLoading}
               disabled={createUserLoading}

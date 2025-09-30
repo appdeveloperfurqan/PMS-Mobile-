@@ -99,9 +99,18 @@ const ChatList: React.FC = () => {
           return [updatedTarget, ...rest]
         })
       } else {
-        setPage(1)
-        setChatData([])
-        refetch()
+        // setPage(1)
+        // setChatData([])
+        // refetch()
+        setChatData(prev => {
+          const target = prev.find(c => c._id === chatId)
+          if (!target) return prev
+
+          const updatedTarget = { ...target, pinnedAtForRequester: null }
+          const rest = prev.filter(c => c._id !== chatId)
+
+          return [...prev]
+        })
       }
     }
 
@@ -137,7 +146,14 @@ const ChatList: React.FC = () => {
       renderRightActions={() => <ChatListItemActions onPress={() => { }} />}
     />
   )
-
+  const sortedChatData = [...chatData].sort((a, b) => {
+    if (a.pinnedAtForRequester && b.pinnedAtForRequester) {
+      return new Date(b.pinnedAtForRequester).getTime() - new Date(a.pinnedAtForRequester).getTime();
+    }
+    if (a.pinnedAtForRequester) return -1;
+    if (b.pinnedAtForRequester) return 1;
+    return new Date(b.lastMessage?.createdAt || '').getTime() - new Date(a.lastMessage?.createdAt || '').getTime();
+  });
   return (
     <View style={styles.container}>
       <View style={{ marginTop: hp(1.5) }}>
@@ -153,7 +169,7 @@ const ChatList: React.FC = () => {
         <CustomeLoader />
       ) : (
         <FlatList
-          data={chatData}
+          data={sortedChatData}
           renderItem={renderItem}
           keyExtractor={(item) => item._id}
           showsVerticalScrollIndicator={false}

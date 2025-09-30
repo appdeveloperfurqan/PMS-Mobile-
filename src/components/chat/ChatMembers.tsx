@@ -7,41 +7,29 @@ import { colors, hp, wp } from '@/theme';
 import { Variant } from '@/core/AppText';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { screenNames } from '@/navigation/screenNames';
+import { ChatMembersProps, RootStackParamList } from '@/navigation/types';
 import { useSelector } from 'react-redux';
 
-export interface MemberProps {
-    userId: string;
-    userName: string;
-    userRole?: string;
-}
-interface ChatMembersProps {
-    membersCount?: number;
-    members?: Array<MemberProps>;
-    onAddMember?: () => void;
-    chatId: any
-    isPastMember:boolean
-    onRemoveMember?: (member: MemberProps) => void;
-}
 
 const ChatMembers: React.FC<ChatMembersProps> = ({
-    membersCount = 0,
     members = [],
     chatId,
     onRemoveMember,
     onAddMember,
     isPastMember
 }) => {
-    const navigation = useNavigation()
+    
+    const navigation = useNavigation<NavigationProp<RootStackParamList>>()
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     return (
         <View style={globalStyles.cardContainer}>
             <AppText color={colors.textGray} variant={Variant.smallCaption}>
-                {membersCount} {isPastMember ? 'past members' : 'members'}
+                {members?.length} {isPastMember ? 'past members' : 'members'}
             </AppText>
 
-            {(userInfo?.role === 'admin' && !isPastMember) && <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatMember: true, chatId: chatId })} style={globalStyles.flexRowGap}>
+            {(userInfo?.role === 'admin' && !isPastMember) && <Pressable onPress={() => navigation.navigate(screenNames.ADD_MEMBER, { chatMember: true, chatId: String(chatId) })} style={globalStyles.flexRowGap}>
                 <View style={styles.addMemberButton} >
                     <UsersWhite height={wp(6)} width={wp(6)} />
                 </View>
@@ -54,7 +42,7 @@ const ChatMembers: React.FC<ChatMembersProps> = ({
             {members.map((member) => (
                 <View key={member.userId} style={styles.memberRow}>
                     <View style={globalStyles.flexRowGap}>
-                        <Image source={images.profilePlaceholder} style={styles.memberImage} />
+                        <Image source={member?.userAvatar ? { uri: member?.userAvatar } : images.profilePlaceholder} style={styles.memberImage} />
                         <View>
                             <AppText variant={Variant.bodyMedium}>{member.userName}</AppText>
                             <AppText color={colors.textGray} variant={Variant.caption}>
@@ -64,12 +52,12 @@ const ChatMembers: React.FC<ChatMembersProps> = ({
                         </View>
                     </View>
                     <Pressable onPress={() => onRemoveMember?.(member)}>
-                        <VectorIcons
+                        {!isPastMember && <VectorIcons
                             name={iconLibName.Ionicons}
                             iconName="remove-circle-outline"
                             size={wp(5)}
                             color={styles.removeIcon.color}
-                        />
+                        />}
                     </Pressable>
                 </View>
             ))}

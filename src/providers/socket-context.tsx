@@ -37,9 +37,9 @@ interface SocketContextType {
   ) => void;
   reactionOnMessage: (messageId: string, emoji: string) => void;
   removeReactionOnMessage: (messageId: string, emoji: string) => void;
-  editMessage: (messageId: string, newContent: string) => void;
+  editMessage?: (messageId: string, newContent: string) => void;
   deleteMessage: (messageId: string) => void;
-  forwardMessage: (messageId: string, targetChatId: string) => void;
+  forwardMessage: (messageId: string, targetChatId: string, sId?: string) => void;
   markMessageAsRead: (messageId: string) => void;
   markChatAsRead: (data: { chatId: string; userId: string }) => void;
   startTyping: (chatId: string) => void;
@@ -100,7 +100,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
     newSocket.on("receive-message", (data: any) => {
       console.log("📩 Received:", data);
-      store.dispatch(addMessage({ chatId: data.chatId, message: data.message }));
+      store.dispatch(addMessage({ message: data.message }));
 
       const state = store.getState();
       if (state.chat.activeChatId === data.chatId) {
@@ -195,7 +195,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const sendMessage = (
     chatId: string,
     content: string,
-    options = {},
+    options: { messageType?: string; contentType?: string; replyTo?: string; attachments?: any[]; } = {},
     sId?: string
   ) => {
     socket?.emit("send-message", {
@@ -221,7 +221,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     socket?.emit("delete-message", { messageId });
   };
 
-  const forwardMessage = (targetChatId: string, messageId: string, sId: string) => {
+  const forwardMessage = (messageId: string, targetChatId: string, sId?: string) => {
     socket?.emit("forward-message", { targetChatId, messageId, sId });
   }
 
