@@ -271,12 +271,12 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       uploads = await Promise.all(
         selectedImages.map(async (img) => {
           const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(
-            { fileName: img?.filename, fileType: img?.mime, fileSize: img?.size },
+            { fileName: img?.filename||"file.jpeg", fileType: img?.mime, fileSize: img?.size },
             token
           );
           await uploadFileToS3WithPut2(uploadUrl, img?.path);
           return {
-            name: img?.filename,
+            name: img?.filename||"file",
             url: fileUrl,
             size: img?.size,
             type: img?.mime || img?.type,

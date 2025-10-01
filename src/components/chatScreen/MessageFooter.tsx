@@ -91,7 +91,6 @@ const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender, members }
       };
     }
   }
-console.log("members in footer", members, item);
 
   return (
     <View style={styles.container}>
