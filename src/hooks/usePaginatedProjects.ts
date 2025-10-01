@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react"
 import { useAllProjectsQuery } from "@/services/apis/projectsSlice"
-import { DropDownItem } from "@/navigation/types"
+import { DropDownItem } from "@/types/types"
 
 export interface Project {
   _id: string

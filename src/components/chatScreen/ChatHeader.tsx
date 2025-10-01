@@ -7,7 +7,7 @@ import globalStyles from '@/styles/globalStyles';
 import { AppText, Pressable } from '@/core';
 import { Variant } from '@/core/AppText';
 import { screenNames } from '@/navigation/screenNames';
-import { ChatHeaderProps } from '@/navigation/types';
+import { ChatHeaderProps } from '@/types/types';
 import { truncateText } from '@/utilities/helperFunctions';
 import { useSelector } from 'react-redux';
 

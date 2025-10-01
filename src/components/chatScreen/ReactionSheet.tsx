@@ -2,7 +2,7 @@ import React from "react";
 import { View, FlatList, StyleSheet, Image } from "react-native";
 import { AppText } from "@/core";
 import { Variant } from "@/core/AppText";
-import { ReactionSheetProps } from "@/navigation/types";
+import { ReactionSheetProps } from "@/types/types";
 import globalStyles from "@/styles/globalStyles";
 import { colors, hp, wp } from "@/theme";
 

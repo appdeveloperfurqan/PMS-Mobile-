@@ -16,7 +16,7 @@ import { screenNames } from "@/navigation/screenNames";
 import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
 import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
 import { useAllTasksQuery } from "@/services/apis/taskSlice";
-import { Task } from "@/navigation/types";
+import { Task } from "@/types/types";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useDebounce } from "@/hooks/useDebounce";
 import { prioritiesData, projectCategories, projectStatus } from "@/utilities/dummyData";

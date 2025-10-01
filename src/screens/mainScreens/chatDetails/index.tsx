@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useNavigation, NavigationProp, useRoute } from '@react-navigation/native';
 import AppWrapper from '@/core/AppWrapper';
-import { MemberProps, RootStackParamList } from '@/navigation/types';
+import { MemberProps, RootStackParamList } from '@/types/types';
 import { styles } from './styles';
 import { AppInputField, AppText, If, Pressable, RbSheetComponet, Scrollable } from '@/core';
 import TagCard from '@/components/projectDetails/TagCard';

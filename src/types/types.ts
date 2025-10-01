@@ -60,6 +60,15 @@ export type RootStackParamList = {
   [screenNames.CHAT_DETAILS]: undefined;
   [screenNames.PDF_VIEWER]: undefined;
 };
+export interface Images {
+  AppLogo: number;
+  home: number;
+  homeFilled: number;
+  profilePlaceholder: number;
+  samplePdf: number;
+  zipFileImage: number;
+  typingGif: number;
+}
 export interface ChatMessage {
   _id: string;
   chatId: string;
@@ -537,15 +546,15 @@ export type editChatDetailProps = {
 };
 
 export interface MemberProps {
-    userId: string;
-    userName: string;
-    userRole?: string;
-    userAvatar?: string;
+  userId: string;
+  userName: string;
+  userRole?: string;
+  userAvatar?: string;
 }
 export interface ChatMembersProps {
-    members?: Array<MemberProps>;
-    onAddMember?: () => void;
-    chatId: any
-    isPastMember: boolean
-    onRemoveMember?: (member: MemberProps) => void;
+  members?: Array<MemberProps>;
+  onAddMember?: () => void;
+  chatId: any
+  isPastMember: boolean
+  onRemoveMember?: (member: MemberProps) => void;
 }

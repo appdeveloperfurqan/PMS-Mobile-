@@ -1,4 +1,4 @@
-import { AllTasksResponse, DropDownItem, Subtask } from "@/navigation/types"
+import { AllTasksResponse, DropDownItem, Subtask } from "@/types/types"
 import { apiSlice } from "../apiSlice"
 
 interface Task {

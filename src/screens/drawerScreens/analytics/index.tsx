@@ -28,7 +28,7 @@ import ProjectDetailsCard from "@/components/projectDetails/ProjectDetailsCard";
 import RevenueAnalyticsTab from "@/components/analytics/RevenueAnalyticsTab";
 import ProjectAnalyticsTab from "@/components/analytics/ProjectAnalyticsTab";
 import PerformanceAnalyticTab from "@/components/analytics/PerformanceAnalyticTab";
-import { FilterField, RootStackParamList } from "@/navigation/types";
+import { FilterField, RootStackParamList } from "@/types/types";
 
 
 type Project = {

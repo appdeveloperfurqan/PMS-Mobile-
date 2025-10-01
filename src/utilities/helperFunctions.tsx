@@ -19,7 +19,7 @@ import axios from "axios";
 import { size } from "lodash";
 import { keepLocalCopy, pick, types } from "@react-native-documents/picker";
 import ReactNativeBlobUtil from "react-native-blob-util";
-import { SubtaskInput, SubtaskOutput } from "@/navigation/types";
+import { SubtaskInput, SubtaskOutput } from "@/types/types";
 
 export const isIOS: boolean = Platform.OS === "ios";
 export const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));

@@ -9,7 +9,7 @@ import { Variant } from "@/core/AppText";
 import { screenNames } from "@/navigation/screenNames";
 import TagCard from "../projectDetails/TagCard";
 import InfoRow from "../InfoRow";
-import { DailyReport } from "@/navigation/types";
+import { DailyReport } from "@/types/types";
 import { fonts } from "@/assets/fonts";
 
 interface ReportCardProps {

@@ -10,7 +10,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { screenNames } from "@/navigation/screenNames";
 import { removeUser, selectUsersBulk } from "@/store/selectUsers";
 import { TeamGray, TeamIcon } from "@/assets/svg";
-import { Member, RootStackParamList } from "@/navigation/types";
+import { Member, RootStackParamList } from "@/types/types";
 
 
 

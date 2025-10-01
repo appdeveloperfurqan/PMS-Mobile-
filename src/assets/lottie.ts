@@ -1,4 +1,6 @@
-export default Lottie = {
+const Lottie = {
     //Auth
 
-}
+};
+
+export default Lottie;

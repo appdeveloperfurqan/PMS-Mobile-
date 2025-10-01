@@ -33,7 +33,7 @@ import {
 } from "@/services/apis/userSlice";
 import LogoutModal from "@/components/LogoutModal";
 import CustomeLoader from "@/core/CustomeLoader";
-import { RootStackParamList } from "@/navigation/types";
+import { RootStackParamList } from "@/types/types";
 
 
 const FILTER_FIELDS = [

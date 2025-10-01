@@ -19,7 +19,7 @@ import CustomeLoader from "@/core/CustomeLoader";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { useAddChatMemberMutation } from "@/services/apis/chatSlice";
 import { screenNames } from "@/navigation/screenNames";
-import { RootStackParamList, User } from "@/navigation/types";
+import { RootStackParamList, User } from "@/types/types";
 
 interface AddMemberRouteParams {
   chatType?: string;

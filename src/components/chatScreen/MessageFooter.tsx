@@ -5,7 +5,7 @@ import { colors, getFontSize, hp, iconLibName, wp } from '@/theme';
 import VectorIcons from '@/theme/vectorIcon';
 import moment from 'moment';
 import globalStyles from '@/styles/globalStyles';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 
 interface MessageFooterProps {
   item: ChatItem;
@@ -91,7 +91,6 @@ const MessageFooter: React.FC<MessageFooterProps> = ({ item, isSender, members }
       };
     }
   }
-
 
   return (
     <View style={styles.container}>

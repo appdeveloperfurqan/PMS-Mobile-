@@ -18,7 +18,7 @@ import {
   setTyping,
   updateReadMessageUserSettings,
 } from "@/store/messagesSlice";
-import { TypingStatus, UserStatus } from "@/navigation/types";
+import { TypingStatus, UserStatus } from "@/types/types";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 interface SocketContextType {

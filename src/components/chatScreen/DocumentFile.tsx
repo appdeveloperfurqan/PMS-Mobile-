@@ -16,12 +16,13 @@ import { Modal } from 'react-native';
 import { screenNames } from '@/navigation/screenNames';
 import { useNavigation } from '@react-navigation/native';
 import Forward from './Forward';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 
 interface DocumentFileProps {
     item: ChatItem
     longPressed?: () => void;
     disableBlur?: boolean;
+    members?: any[];
 }
 
 const isPDF = (filename?: string): boolean => {
@@ -32,6 +33,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
     item,
     longPressed,
     disableBlur,
+    members = []
 }) => {
     const navigation = useNavigation<any>()
     const userInfo = useSelector((state: any) => state.auth.userInfo);
@@ -55,8 +57,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
     return (
         <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
             {!isSent &&
-                <Image
-                    source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder}
+                <Image source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder}
                     style={[globalStyles.senderImage, { marginBottom: hp(2) }]}
                 />
             }
@@ -74,7 +75,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                     {(isSent && item?.forwardedFrom) &&
                         <View style={[styles.forwarded, {
                             borderBottomColor: isSent ? colors.blue : colors.borderGray2,
-                            backgroundColor: isSent ? colors.primary : colors.offwhite2                        
+                            backgroundColor: isSent ? colors.primary : colors.offwhite2
                         }]}>
                             <Forward style={{ paddingHorizontal: wp(2) }} />
                         </View>
@@ -129,7 +130,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                     </View>
                                 </View>
                                 <View style={{ paddingHorizontal: hp(1), paddingBottom: hp(1) }}>
-                                    <MessageFooter item={item} isSender={!isSent} />
+                                    <MessageFooter members={members} item={item} isSender={!isSent} />
                                 </View>
                             </LinearGradient>
                         </View>
@@ -165,7 +166,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                                 </View>
                                 <View style={{ paddingHorizontal: hp(1), paddingBottom: hp(1) }}>
 
-                                    <MessageFooter item={item} isSender={!isSent} />
+                                    <MessageFooter members={members} item={item} isSender={!isSent} />
                                 </View>
                             </LinearGradient>
                         </View>

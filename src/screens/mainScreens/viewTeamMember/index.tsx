@@ -17,7 +17,7 @@ import LogoutModal from "@/components/LogoutModal";
 import { DelIcon } from "@/assets/svg";
 import { screenNames } from "@/navigation/screenNames";
 import moment from "moment";
-import { RootStackParamList } from "@/navigation/types";
+import { RootStackParamList } from "@/types/types";
 
 
 

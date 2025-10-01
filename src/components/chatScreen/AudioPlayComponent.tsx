@@ -18,16 +18,18 @@ import images from "@/assets/images";
 import globalStyles from "@/styles/globalStyles";
 import MessageFooter from "./MessageFooter";
 import Forward from "./Forward";
-import { ChatItem } from "@/navigation/types";
+import { ChatItem } from "@/types/types";
 
 interface AudioPlayComponentProps {
   item: ChatItem;
   myMsgs: any;
+  members?: any[];
 }
 
 const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
   item,
   myMsgs,
+  members = []
 }) => {
   const userInfo = useSelector((state: any) => state.auth.userInfo);
   // console.log("item::::::::::::::::::::#$#", item);
@@ -54,7 +56,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
       if (sound) sound.release();
     };
   }, [sound]);
-  
+
   useEffect(() => {
     if (item?.attachments!.length > 0) {
       const soundObject = new Sound(item?.attachments?.[0]?.url, undefined, (error) => {
@@ -146,7 +148,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
               ? formatDuration(Math.ceil(currentTime))
               : formatDuration(duration)}
           </AppText>
-          <MessageFooter item={item} isSender={!isSent} />
+          <MessageFooter members={members} item={item} isSender={!isSent} />
         </View>
       </View>
     </View>

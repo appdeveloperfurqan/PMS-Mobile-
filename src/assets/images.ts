@@ -1,4 +1,6 @@
-export default Images = {
+import { Images } from "@/types/types";
+
+export default {
   //Auth
   AppLogo: require('./images/AppLogo.png'),
   home: require('./images/home.png'),
@@ -6,5 +8,5 @@ export default Images = {
   profilePlaceholder: require('./images/profilePlaceholder.png'),
   samplePdf: require('./document/samplePdf.pdf'),
   zipFileImage: require('./images/zipFileImage.png'),
-  typingGif : require('./lottie/Typing.gif'),
-}
+  typingGif: require('./lottie/Typing.gif'),
+} as Images

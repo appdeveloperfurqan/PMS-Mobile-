@@ -1,6 +1,6 @@
 // messagesSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { ChatItem } from "@/navigation/types";
+import { ChatItem } from "@/types/types";
 
 interface MessagesState {
   messages: ChatItem[]; // single array for all messages

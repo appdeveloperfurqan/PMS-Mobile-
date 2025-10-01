@@ -5,7 +5,7 @@ import { AppButton, AppText } from "@/core"
 import globalStyles from "@/styles/globalStyles"
 import { hp } from "@/theme"
 import { Variant } from "@/core/AppText"
-import { FilterSheetProps } from "@/navigation/types"
+import { FilterSheetProps } from "@/types/types"
 import { usePaginatedProjects } from "@/hooks/usePaginatedProjects"
 
 

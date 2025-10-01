@@ -19,7 +19,7 @@ import {
   uploadFileToS3WithPut,
   uploadFileToS3WithPut2,
 } from '@/utilities/helperFunctions';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 import MediaPickerRBSheet, { MediaItem } from './MediaPickerRBSheet';
 import { addMessage } from '@/store/messagesSlice';
 import globalStyles from '@/styles/globalStyles';
@@ -271,12 +271,12 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       uploads = await Promise.all(
         selectedImages.map(async (img) => {
           const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(
-            { fileName: img?.filename, fileType: img?.mime, fileSize: img?.size },
+            { fileName: img?.filename||"file.jpeg", fileType: img?.mime, fileSize: img?.size },
             token
           );
           await uploadFileToS3WithPut2(uploadUrl, img?.path);
           return {
-            name: img?.filename,
+            name: img?.filename||"file",
             url: fileUrl,
             size: img?.size,
             type: img?.mime || img?.type,

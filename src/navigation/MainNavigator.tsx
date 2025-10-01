@@ -3,7 +3,7 @@ import { createStackNavigator } from '@react-navigation/stack'
 import * as ui from '../screens'
 import { screenNames } from './screenNames'
 import TabNavigator from './TabNavigator'
-import { RootStackParamList } from './types'
+import { RootStackParamList } from '../types/types'
 import DrawerNavigator from './DrawerNavigator'
 
 const Stack = createStackNavigator<RootStackParamList>();

@@ -13,15 +13,16 @@ import { Variant } from '@/core/AppText';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import Forward from './Forward';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 
 interface ChatVideoProps {
     item: ChatItem
     longPressed?: () => void;
     disableBlur?: boolean;
+    members?: any[];
 }
 
-const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur }) => {
+const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur, members }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     const pnfSheetRef = useRef(null);
@@ -82,7 +83,7 @@ const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur })
 
                     <View style={{ padding: hp(0.5), paddingHorizontal: hp(1) }}>
 
-                        <MessageFooter item={item} isSender={!isSent} />
+                        <MessageFooter members={members} item={item} isSender={!isSent} />
                     </View>
                     <RbSheetComponet
                         ref={pnfSheetRef}

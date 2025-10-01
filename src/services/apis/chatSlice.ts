@@ -1,6 +1,6 @@
 import { cleanParams } from "@/utilities/helperFunctions";
 import { apiSlice } from "../apiSlice";
-import { ChatItem, CreateChatData, CreateChatResponse } from "@/navigation/types";
+import { ChatItem, CreateChatData, CreateChatResponse } from "@/types/types";
 
 type GetChatByIdParams = {
   chatId: string;

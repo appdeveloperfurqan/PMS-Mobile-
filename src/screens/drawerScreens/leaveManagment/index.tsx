@@ -22,7 +22,7 @@ import AddButton from "@/components/AddButton";
 import { screenNames } from "@/navigation/screenNames";
 import TaskManagmentCard from "@/components/taskManagment/TaskManagmentCard";
 import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
-import { RootStackParamList, Task, FilterField } from "@/navigation/types";
+import { RootStackParamList, Task, FilterField } from "@/types/types";
 const LeaveManagment: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const filterSheetRef = useRef<any>(null);

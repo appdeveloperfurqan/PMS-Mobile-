@@ -22,7 +22,7 @@ import { screenNames } from "@/navigation/screenNames";
 import LogoutModal from "@/components/LogoutModal";
 import { logout } from "@/store/authSlice";
 import { useDispatch } from "react-redux";
-import { RootStackParamList } from "@/navigation/types";
+import { RootStackParamList } from "@/types/types";
 
 const SettingItem = ({
   icon,
