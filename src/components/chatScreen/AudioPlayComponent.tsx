@@ -98,7 +98,7 @@ const AudioPlayComponent: React.FC<AudioPlayComponentProps> = ({
 
   return (
     <View style={isSent ? styles.send : styles.receive}>
-      {!isSent && <Image source={item?.sender?.profilePic ? { uri: item?.sender?.profilePic } : images.profilePlaceholder} style={globalStyles.senderImage} />}
+      {!isSent && <Image source={item?.sender?.avatar ? { uri: item?.sender?.avatar } : images.profilePlaceholder} style={globalStyles.senderImage} />}
       <View style={{ width: "100%" }}>
         {!isSent && <AppText variant={Variant.caption} color={colors.black} style={globalStyles.senderName}>{item?.sender?.name}</AppText>}
         <View

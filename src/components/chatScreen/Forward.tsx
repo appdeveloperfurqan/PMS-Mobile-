@@ -5,9 +5,9 @@ import { colors, hp, wp } from '@/theme'
 import AppText, { Variant } from '@/core/AppText'
 import globalStyles from '@/styles/globalStyles'
 
-const Forward = () => {
+const Forward = ({ style }: { style?: any }) => {
     return (
-        <View style={styles.forwardStyle}>
+        <View style={[styles.forwardStyle, style]}>
             <VectorIcons
                 name={iconLibName.Entypo}
                 iconName="forward"
@@ -24,6 +24,6 @@ const styles = StyleSheet.create({
     forwardStyle: {
         ...globalStyles.flexRow,
         gap: wp(1.4),
-        marginBottom: hp(.3)
+        marginBottom: hp(.3),
     }
 })

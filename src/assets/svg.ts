@@ -11,8 +11,12 @@ import Reports from './svg/tabIcons/Reports.svg'
 import ReportsFocus from './svg/tabIcons/ReportsFocus.svg'
 import User from './svg/tabIcons/user.svg'
 import UserFocus from './svg/tabIcons/userFocus.svg'
-import Pin from './svg/pin.svg'
+
+// Chat
+import Pin from './svg/pinIcon.svg'
+import PinWhite from './svg/pinIconWhite.svg'
 import Pinned from './svg/pinned.svg'
+import UnPin from './svg/unPinIcon.svg'
 import MoveSvg from './svg/out-Door.svg'
 import MuteSvg from './svg/mutevoice.svg'
 import CameraRound from './svg/cameraRound.svg'
@@ -100,6 +104,8 @@ export {
     UserFocus,
     Pin,
     Pinned,
+    UnPin,
+    PinWhite,
     MoveSvg,
     MuteSvg,
     CameraRound,

@@ -6,9 +6,9 @@ import ImagesListItem from './ImagesListItem';
 import { hp, wp } from '@/theme';
 import DocumentFile from './DocumentFile';
 import ChatVideo from './ChatVideo';
-import { ChatItem } from './RenderChatItem';
 import { useSelector } from 'react-redux';
 import { fonts } from '@/assets/fonts';
+import { ChatItem } from '@/navigation/types';
 
 
 interface RenderMediaItemProps {
@@ -35,20 +35,20 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
         );
     }
 
-    if (item.reply) {
-        return (
-            <View style={{ alignSelf: isSent ? 'flex-start' : 'flex-end' }}>
-                <ReplyMessage
-                    username="joybbright94"
-                    previewMessage="Duis volutpat consectetur libero, et dignissim"
-                    fullMessage="Phasellus rhoncus sapien vitae dolor fermentum ultrices."
-                    time="00:18"
-                    onClose={() => console.log('Close button pressed')}
-                    isSent={isSent}
-                />
-            </View >
-        );
-    }
+    // if (item.reply) {
+    //     return (
+    //         <View style={{ alignSelf: isSent ? 'flex-start' : 'flex-end' }}>
+    //             <ReplyMessage
+    //                 username="joybbright94"
+    //                 previewMessage="Duis volutpat consectetur libero, et dignissim"
+    //                 fullMessage="Phasellus rhoncus sapien vitae dolor fermentum ultrices."
+    //                 time="00:18"
+    //                 onClose={() => console.log('Close button pressed')}
+    //                 isSent={isSent}
+    //             />
+    //         </View >
+    //     );
+    // }
     
     if (item?.contentType == 'audio') {
         return (

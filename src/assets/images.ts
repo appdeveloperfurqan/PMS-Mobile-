@@ -6,4 +6,5 @@ export default Images = {
   profilePlaceholder: require('./images/profilePlaceholder.png'),
   samplePdf: require('./document/samplePdf.pdf'),
   zipFileImage: require('./images/zipFileImage.png'),
+  typingGif : require('./lottie/Typing.gif'),
 }

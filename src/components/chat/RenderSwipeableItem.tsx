@@ -1,7 +1,7 @@
 import React, { memo, useRef } from 'react';
 import { Dimensions, Pressable, StyleSheet, View, ViewStyle, ImageStyle, InteractionManager } from 'react-native';
 import Swipeable, { SwipeableProps } from 'react-native-gesture-handler/Swipeable';
-import { Pin, Pinned, TeamGray } from '@/assets/svg';
+import { Pin, Pinned, PinWhite, TeamGray, UnPin } from '@/assets/svg';
 import { getLastMessage, truncateText } from '@/utilities/helperFunctions';
 import { AppText } from '@/core';
 import { colors, hp, wp } from '@/theme';
@@ -63,7 +63,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
           end={{ x: 1, y: 1 }}
         >
           <View style={[styles.iconContainer, { alignItems: 'flex-end' }]}>
-            <Pin />
+            <UnPin />
           </View>
         </LinearGradient>
       );
@@ -80,7 +80,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
           end={{ x: 1, y: 1 }}
         >
           <View style={styles.iconContainer}>
-            {isPinned && <Pin />}
+            {isPinned ? <UnPin /> : <PinWhite />}
           </View>
         </LinearGradient>
       );
@@ -122,7 +122,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
                   bgColor={chatType === 'Team' ? colors.lightBlue : colors.lightOrange}
                   textColor={chatType === 'Team' ? colors.blue : colors.orange}
                 />
-                {isPinned && <Pinned />}
+                {isPinned && <Pin height={wp(5)} width={wp(5)} />}
               </View>
             </View>
 

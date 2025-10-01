@@ -20,7 +20,6 @@ import { ChatItem } from '@/navigation/types';
 
 interface DocumentFileProps {
     item: ChatItem
-    myMsgs: boolean;
     longPressed?: () => void;
     disableBlur?: boolean;
 }
@@ -31,7 +30,6 @@ const isPDF = (filename?: string): boolean => {
 
 const DocumentFile: React.FC<DocumentFileProps> = ({
     item,
-    myMsgs,
     longPressed,
     disableBlur,
 }) => {
@@ -74,12 +72,12 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                     disabled={disableBlur}
                 >
                     {(isSent && item?.forwardedFrom) &&
-                        <LinearGradient
-                            colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.whiteF2]}
-                            style={styles.forwarded}
-                        >
-                            <Forward />
-                        </LinearGradient>
+                        <View style={[styles.forwarded, {
+                            borderBottomColor: isSent ? colors.blue : colors.borderGray2,
+                            backgroundColor: isSent ? colors.primary : colors.offwhite2                        
+                        }]}>
+                            <Forward style={{ paddingHorizontal: wp(2) }} />
+                        </View>
                     }
                     {pdfFile ? (
                         <View style={item?.forwardedFrom ? styles.forwardedCard : styles.card}>
@@ -136,7 +134,7 @@ const DocumentFile: React.FC<DocumentFileProps> = ({
                             </LinearGradient>
                         </View>
                     ) : (
-                        <View style={styles.secondCard}>
+                        <View style={item?.forwardedFrom ? styles.forwardedCard : styles.card}>
                             <LinearGradient
                                 colors={isSent ? [colors.primary, colors.blue] : [colors.whiteF2, colors.offwhite1]}
                                 style={styles.gradient}
@@ -229,10 +227,11 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     forwarded: {
-        paddingVertical: wp(1.2),
-        paddingHorizontal: wp(2),
+        height: hp(3),
+        justifyContent: 'center',
         borderTopLeftRadius: hp(1.2),
         borderTopRightRadius: hp(1.2),
+        borderBottomWidth: 1,
     },
     gradient: {
         flex: 1,
@@ -246,8 +245,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        // width: wp(14.5),
-        //   paddingHorizontal: hp(1), paddingBottom: hp(1)
     },
     tickIcon: {
         width: hp(2.1),

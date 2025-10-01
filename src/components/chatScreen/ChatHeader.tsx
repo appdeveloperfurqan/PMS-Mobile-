@@ -18,13 +18,13 @@ type RootStackParamList = {
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({ data, onPressVideo }) => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>()
-const {TypingState,activeChatId}=useSelector((state: any)=>state.chat)
-const typingUsers =
-  TypingState?.[activeChatId]
-    ?.filter((u: any) => u.isTyping) // only active typers
-    .map((u: any) => u.username) || [];
+    const { TypingState, activeChatId } = useSelector((state: any) => state.chat)
+    const typingUsers =
+        TypingState?.[activeChatId]
+            ?.filter((u: any) => u.isTyping)
+            .map((u: any) => u.username) || [];
 
-console.log(typingUsers,typingUsers[0], "👤 Typing usernames",activeChatId);
+
     return (
         <View style={styles.container}>
 
@@ -52,7 +52,7 @@ console.log(typingUsers,typingUsers[0], "👤 Typing usernames",activeChatId);
             </View>
 
             <View style={styles.callIcons}>
-                <Pressable onPress={onPressVideo}>
+                <Pressable >
                     <VectorIcons
                         name={iconLibName.AntDesign}
                         iconName="videocamera"
