@@ -28,7 +28,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
     const isPinned = !!item.pinnedAtForRequester;
     const swipeableRef = useRef<Swipeable>(null);
     const screenWidth = Dimensions.get('window').width;
-    const chatType = item?.chatType === 'inhouse' ? 'Team' : 'Client';
+    const chatType = item?.chatType ;
 
     const closeSwipeable = () => {
       swipeableRef.current?.close();
@@ -119,8 +119,8 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
                 <TagCard
                   style={{ marginRight: wp(0), borderRadius: wp(2.5) }}
                   label={chatType}
-                  bgColor={chatType === 'Team' ? colors.lightBlue : colors.lightOrange}
-                  textColor={chatType === 'Team' ? colors.blue : colors.orange}
+                  bgColor={chatType === 'inhouse' ? colors.lightBlue : colors.lightOrange}
+                  textColor={chatType === 'inhouse' ? colors.blue : colors.orange}
                 />
                 {isPinned && <Pin height={wp(5)} width={wp(5)} />}
               </View>
