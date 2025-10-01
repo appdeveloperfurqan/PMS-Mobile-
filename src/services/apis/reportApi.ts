@@ -1,4 +1,4 @@
-import { DailyReport, ReportPayload, ReportResponse } from "@/navigation/types"
+import { DailyReport, ReportPayload, ReportResponse } from "@/types/types"
 import { apiSlice } from "../apiSlice"
 
 export const reportApi = apiSlice.injectEndpoints({

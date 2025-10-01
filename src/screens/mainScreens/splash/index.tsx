@@ -12,7 +12,7 @@ import { colors, getFontSize, wp } from '@/theme';
 
 import { AppText, ScreenWrapper } from '@/core';
 import images from '@/assets/images';
-import { RootStackParamList } from '../../../navigation/types';
+import { RootStackParamList } from '../../../types/types';
 import { screenNames } from '@/navigation/screenNames';
 import { Variant } from '@/core/AppText';
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';

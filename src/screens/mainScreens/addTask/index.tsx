@@ -13,7 +13,7 @@ import { useAllProjectsQuery } from "@/services/apis/projectsSlice";
 import { useAddTaskMutation, useTaskDetailQuery, useUpdateTaskMutation } from "@/services/apis/taskSlice";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import { convertSubtasksArrayNameToTitle, formateApiDate } from "@/utilities/helperFunctions";
-import { DropDownItem, Member, TaskFormValues } from "@/navigation/types";
+import { DropDownItem, Member, TaskFormValues } from "@/types/types";
 import { screenNames } from "@/navigation/screenNames";
 import { styles } from "./styles";
 

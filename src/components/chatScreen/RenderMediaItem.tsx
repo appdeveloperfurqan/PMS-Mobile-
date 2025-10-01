@@ -8,7 +8,7 @@ import DocumentFile from './DocumentFile';
 import ChatVideo from './ChatVideo';
 import { useSelector } from 'react-redux';
 import { fonts } from '@/assets/fonts';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 
 
 interface RenderMediaItemProps {
@@ -16,9 +16,10 @@ interface RenderMediaItemProps {
     myMsgs?: boolean;
     longPressed?: () => void;
     disableBlur?: boolean;
+    members?: any[];
 }
 
-const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPressed, disableBlur }) => {
+const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPressed, disableBlur, members }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
     // console.log("item::::::::::::::::::::#$#", userInfo);
@@ -30,6 +31,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
                     imagesData={item?.attachments}
                     longPressed={longPressed}
                     disableBlur={disableBlur}
+                    members={members}
                 />
             </View>
         );
@@ -49,11 +51,11 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
     //         </View >
     //     );
     // }
-    
+
     if (item?.contentType == 'audio') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
-                <AudioPlayComponent item={item} myMsgs={myMsgs} />
+                <AudioPlayComponent item={item} myMsgs={myMsgs} members={members} />
             </View>
         );
     }
@@ -61,11 +63,12 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
     if (item?.contentType == 'file') {
         return (
             <View style={[styles.mediaContainer, { alignSelf: isSent ? 'flex-end' : 'flex-start' }]}>
-                
+
                 <DocumentFile
                     item={item}
                     longPressed={longPressed}
                     disableBlur={disableBlur}
+                    members={members}
                 />
             </View>
         );
@@ -78,6 +81,7 @@ const RenderMediaItem: React.FC<RenderMediaItemProps> = ({ item, myMsgs, longPre
                     item={item}
                     longPressed={longPressed}
                     disableBlur={disableBlur}
+                    members={members}
                 />
             </View>
         );

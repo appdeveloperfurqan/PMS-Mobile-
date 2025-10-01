@@ -6,7 +6,7 @@ import { useSelector } from "react-redux";
 import { screenNames } from "./screenNames";
 import AuthNavigator from "./AuthNavigator";
 import MainNavigator from "./MainNavigator";
-import { RootStackParamList } from "./types";
+import { RootStackParamList } from "../types/types";
 
 const Stack = createStackNavigator<RootStackParamList>();
 LogBox.ignoreLogs([

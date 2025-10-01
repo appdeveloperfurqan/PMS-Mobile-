@@ -10,7 +10,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import globalStyles from '@/styles/globalStyles';
 import TagCard from '../projectDetails/TagCard';
 import moment from 'moment';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 
 
 

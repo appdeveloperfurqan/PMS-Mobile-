@@ -4,7 +4,7 @@ import { useRoute, useNavigation } from "@react-navigation/native"
 import Pdf from "react-native-pdf"
 import { colors, hp, wp } from "@/theme"
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon"
-import { PdfViewerRouteParams } from "@/navigation/types"
+import { PdfViewerRouteParams } from "@/types/types"
 import AppWrapper from "@/core/AppWrapper"
 
 const PdfViewer: React.FC = () => {

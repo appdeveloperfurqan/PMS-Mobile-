@@ -9,7 +9,7 @@ import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { screenNames } from '@/navigation/screenNames';
-import { ChatMembersProps, RootStackParamList } from '@/navigation/types';
+import { ChatMembersProps, RootStackParamList } from '@/types/types';
 import { useSelector } from 'react-redux';
 
 

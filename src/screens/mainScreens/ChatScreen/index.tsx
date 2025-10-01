@@ -29,7 +29,7 @@ import {
   setAllMessages,
 } from "@/store/messagesSlice";
 import { RootState } from "@/store/store";
-import { ChatItem } from "@/navigation/types";
+import { ChatItem } from "@/types/types";
 
 type RootStackParamList = {
   ChatScreen: {

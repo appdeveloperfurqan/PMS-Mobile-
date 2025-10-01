@@ -4,7 +4,7 @@ import { createStackNavigator, StackNavigationOptions } from '@react-navigation/
 import * as ui from '../screens';
 import { screenNames } from './screenNames';
 import MainNavigator from './MainNavigator';
-import { RootStackParamList } from './types'; // adjust path if needed
+import { RootStackParamList } from '../types/types'; // adjust path if needed
 
 const Stack = createStackNavigator<RootStackParamList>();
 

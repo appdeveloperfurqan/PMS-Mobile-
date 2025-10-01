@@ -19,7 +19,7 @@ import { prioritiesData, projectStatus } from "@/utilities/dummyData";
 import CustomeLoader from "@/core/CustomeLoader";
 import { useDispatch, useSelector } from "react-redux";
 import { clearUsers, selectUsersBulk } from "@/store/selectUsers";
-import { RootStackParamList } from "@/navigation/types";
+import { RootStackParamList } from "@/types/types";
 
 type Project = {
   id: string;

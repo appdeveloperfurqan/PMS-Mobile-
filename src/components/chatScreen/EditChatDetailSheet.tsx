@@ -4,7 +4,7 @@ import { AppButton, AppInputField, AppText } from "@/core";
 import { Variant } from "@/core/AppText";
 import { colors, hp, wp } from "@/theme";
 import globalStyles from "@/styles/globalStyles";
-import { editChatDetailProps } from "@/navigation/types";
+import { editChatDetailProps } from "@/types/types";
 
 const EditChatDetailSheet: React.FC<editChatDetailProps> = ({
   field,

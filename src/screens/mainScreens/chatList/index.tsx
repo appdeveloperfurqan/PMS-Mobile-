@@ -12,7 +12,7 @@ import CustomeLoader from "@/core/CustomeLoader";
 import { useSocket } from "@/providers/socket-context";
 import { styles } from "./styles";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
-import { ChatItem } from "@/navigation/types";
+import { ChatItem } from "@/types/types";
 
 const ChatList: React.FC = () => {
   const navigation = useNavigation<any>()

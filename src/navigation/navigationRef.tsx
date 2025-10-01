@@ -1,6 +1,6 @@
 import { createNavigationContainerRef, StackActions } from "@react-navigation/native"
 import type { NavigationState, PartialState } from "@react-navigation/native"
-import { RootStackParamList } from "./types"
+import { RootStackParamList } from "../types/types"
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>()
 

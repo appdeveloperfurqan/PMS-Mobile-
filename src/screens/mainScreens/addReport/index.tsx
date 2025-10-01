@@ -12,7 +12,7 @@ import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { useAddReportMutation, useUpdateReportMutation } from "@/services/apis/reportApi";
 import AddActivitiesSheet from "@/components/bottomSheets/AddActivitiesSheet";
 import ActivityCard from "@/components/ActivityCard";
-import { addReportValues, ApiErrorResponse, DrawerParamList, FormReportValues, ReportActivity, ReportPayload, RootStackParamList } from "@/navigation/types";
+import { addReportValues, ApiErrorResponse, DrawerParamList, FormReportValues, ReportActivity, ReportPayload, RootStackParamList } from "@/types/types";
 import { reportType } from "@/utilities/dummyData";
 import { usePaginatedProjects } from "@/hooks/usePaginatedProjects";
 import { showToast, toastTypes } from "@/utilities/toastConfig";

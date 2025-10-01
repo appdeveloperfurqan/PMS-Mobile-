@@ -26,7 +26,7 @@ import { useCreateProjectMutation } from "@/services/apis/projectsSlice";
 import { generatePresignedPutUrl, uploadFileToS3WithPut, uploadFileToS3WithPut2 } from "@/utilities/helperFunctions";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 import moment from "moment";
-import { RootStackParamList } from "@/navigation/types";
+import { RootStackParamList } from "@/types/types";
 
 interface FormValues {
   name: string;

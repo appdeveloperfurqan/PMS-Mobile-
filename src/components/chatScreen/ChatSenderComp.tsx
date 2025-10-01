@@ -19,7 +19,7 @@ import {
   uploadFileToS3WithPut,
   uploadFileToS3WithPut2,
 } from '@/utilities/helperFunctions';
-import { ChatItem } from '@/navigation/types';
+import { ChatItem } from '@/types/types';
 import MediaPickerRBSheet, { MediaItem } from './MediaPickerRBSheet';
 import { addMessage } from '@/store/messagesSlice';
 import globalStyles from '@/styles/globalStyles';

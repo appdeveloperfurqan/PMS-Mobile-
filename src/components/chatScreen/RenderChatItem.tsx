@@ -8,7 +8,7 @@ import BlurModalView from './BlurModalView';
 import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
-import { ChatItem, ModalPosition, RenderChatItemProps } from '@/navigation/types';
+import { ChatItem, ModalPosition, RenderChatItemProps } from '@/types/types';
 import { RbSheetRef } from '@/core/RbSheetComponet';
 import ChatReplyItem from './ChatReplyItem';
 import MessageFooter from './MessageFooter';
@@ -61,6 +61,7 @@ const RenderChatItem: React.FC<RenderChatItemProps> = ({
         if (isMedia) {
             return (
                 <RenderMediaItem
+                    members={members}
                     item={item}
                     myMsgs={isSender}
                     longPressed={handleLongPress}

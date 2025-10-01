@@ -10,13 +10,14 @@ import globalStyles from '@/styles/globalStyles';
 import images from '@/assets/images';
 import { Variant } from '@/core/AppText';
 import Forward from './Forward';
-import { Attachment, ChatItem } from '@/navigation/types';
+import { Attachment, ChatItem } from '@/types/types';
 
 interface ImagesListItemProps {
     imagesData?: Attachment[];
     item: ChatItem;
     longPressed?: () => void;
     disableBlur?: boolean;
+    members?: any[];
 }
 
 const ImagesListItem: React.FC<ImagesListItemProps> = ({
@@ -24,6 +25,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
     item,
     longPressed,
     disableBlur,
+    members = []
 }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
@@ -102,7 +104,7 @@ const ImagesListItem: React.FC<ImagesListItemProps> = ({
 
                     <View style={{ paddingHorizontal: hp(1), paddingBottom: hp(1) }}>
 
-                        <MessageFooter item={item} isSender={!isSent} />
+                        <MessageFooter members={members} item={item} isSender={!isSent} />
                     </View>
                 </View>
                 <RbSheetComponet

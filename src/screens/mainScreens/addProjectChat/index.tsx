@@ -13,7 +13,7 @@ import { useSelector } from "react-redux";
 import { chatTypeData } from "@/utilities/dummyData";
 import { useAllProjectsQuery } from "@/services/apis/projectsSlice";
 import { useCreateChatMutation } from "@/services/apis/chatSlice";
-import { CreateChatData, DropDownItem } from "@/navigation/types";
+import { CreateChatData, DropDownItem } from "@/types/types";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
 
 type RootStackParamList = {

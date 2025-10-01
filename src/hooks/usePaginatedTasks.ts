@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { DropDownTitleItem } from '@/navigation/types'
+import { DropDownTitleItem } from '@/types/types'
 import { useAllTasksQuery } from '@/services/apis/taskSlice'
 
 export const usePaginatedTasks = () => {

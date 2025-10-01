@@ -3,7 +3,7 @@ import { createStackNavigator } from "@react-navigation/stack"
 import * as ui from "@/screens"
 import { screenNames } from "./screenNames"
 import RootNavigator from "./RootNavigator"
-import { RootStackParamList } from "./types"
+import { RootStackParamList } from "../types/types"
 
 const Stack = createStackNavigator<RootStackParamList>()
 

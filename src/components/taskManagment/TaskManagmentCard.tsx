@@ -12,7 +12,7 @@ import TagCard from "../projectDetails/TagCard";
 import InfoRow from "../InfoRow";
 import ProgressBar from "../ProgressBar";
 import { fonts } from "@/assets/fonts";
-import { TaskManagmentCardProps } from "@/navigation/types";
+import { TaskManagmentCardProps } from "@/types/types";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 export type RootStackParamList = {

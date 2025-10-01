@@ -21,7 +21,7 @@ import { screenNames } from "@/navigation/screenNames";
 import GenerateAiSheet from "@/components/bottomSheets/GenerateAiSheet";
 import ReportCard from "@/components/reports/ReportCard";
 import { useAllReportsQuery } from "@/services/apis/reportApi";
-import { DailyReport } from "@/navigation/types";
+import { DailyReport } from "@/types/types";
 import { useDebounce } from "@/hooks/useDebounce";
 import CustomeLoader from "@/core/CustomeLoader";
 

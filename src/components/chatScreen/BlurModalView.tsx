@@ -9,7 +9,7 @@ import VectorIcons, { iconLibName } from '@/theme/vectorIcon';
 import { AppText, RbSheetComponet } from '@/core';
 import { Variant } from '@/core/AppText';
 import { CopyIcon, EditIcon, ForwardIcon, InfoIcon, ReplyIcon } from '@/assets/svg';
-import { BlurModalViewProps } from '@/navigation/types';
+import { BlurModalViewProps } from '@/types/types';
 import RenderChatItem from './RenderChatItem';
 import { RbSheetRef } from '@/core/RbSheetComponet';
 

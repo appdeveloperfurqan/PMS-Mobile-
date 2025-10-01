@@ -2,7 +2,7 @@ import React from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import AppText, { Variant } from "@/core/AppText"
 import globalStyles from "@/styles/globalStyles"
-import { ChatItem, Reaction } from "@/navigation/types"
+import { ChatItem, Reaction } from "@/types/types"
 import { colors, wp } from "@/theme"
 
 interface ReactionProps {
