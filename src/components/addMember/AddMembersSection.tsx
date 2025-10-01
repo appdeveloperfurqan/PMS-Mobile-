@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Image, StyleSheet } from "react-native";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
@@ -8,7 +8,7 @@ import { AppText, Pressable } from "@/core";
 import { Variant } from "@/core/AppText";
 import VectorIcons, { iconLibName } from "@/theme/vectorIcon";
 import { screenNames } from "@/navigation/screenNames";
-import { removeUser } from "@/store/selectUsers";
+import { removeUser, selectUsersBulk } from "@/store/selectUsers";
 import { TeamGray, TeamIcon } from "@/assets/svg";
 import { Member, RootStackParamList } from "@/navigation/types";
 
@@ -17,21 +17,27 @@ import { Member, RootStackParamList } from "@/navigation/types";
 interface AddMembersSectionProps {
     title?: string;
     buttonLabel?: string;
+    selectedProject?: any;
     chatType?: any;
 }
 
 const AddMembersSection: React.FC<AddMembersSectionProps> = ({
     title = "Add Members",
     buttonLabel = "Select Members",
+    selectedProject,
     chatType,
 }) => {
 
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
     const dispatch = useDispatch();
     const selectedUsers = useSelector((state: any) => state.selectUsers.users);
-
+// const selectedUsers = [...selectUsers,...selectedProject?.assignedTeam.map((user: any) => user.userId)]
     const handleRemoveUser = (id: number) => dispatch(removeUser(id));
-
+    useEffect(() => {
+        if(selectedProject)
+        dispatch(selectUsersBulk(selectedProject?.assignedTeam?.map((user: any) => user.userId)));
+    },[selectedProject])
+// console.log("first_______________",[selectedProject?.assignedTeam.map((user: any) => user.userId)])
     return (
         <>
             {/* Section Title */}

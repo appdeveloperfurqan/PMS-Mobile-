@@ -101,7 +101,7 @@ const AddProjectChat: React.FC = () => {
       showToast((error as any)?.data?.message, "Error", toastTypes.error);
     }
   };
-
+console.log("first++++++++++++++++++++++",selectedProject)
   return (
     <AppWrapper>
       <View style={globalStyles.container}>
