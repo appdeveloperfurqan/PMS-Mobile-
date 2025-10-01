@@ -93,7 +93,7 @@ const AddProjectChat: React.FC = () => {
       navigation.goBack();
     }
   };
-
+console.log("first++++++++++++++++++++++",selectedProject)
   return (
     <AppWrapper>
       <View style={globalStyles.container}>
@@ -153,7 +153,7 @@ const AddProjectChat: React.FC = () => {
               error={errors.description?.message}
             />
 
-            <AddMembersSection chatType={selectedChatType?.value}  />
+            <AddMembersSection selectedProject={selectedProject}  chatType={selectedChatType?.value}  />
           </View>
 
           {/* Footer Button */}
