@@ -25,7 +25,7 @@ interface ChatVideoProps {
 const ChatVideo: React.FC<ChatVideoProps> = ({ item, longPressed, disableBlur, members }) => {
     const userInfo = useSelector((state: any) => state.auth.userInfo);
     const isSent = item?.sender?._id == userInfo?.id;
-    const pnfSheetRef = useRef(null);
+    const pnfSheetRef = useRef<any>(null);
     return (
         <View style={[globalStyles.flexRowGap, { alignItems: "flex-start" }]}>
             {!isSent &&

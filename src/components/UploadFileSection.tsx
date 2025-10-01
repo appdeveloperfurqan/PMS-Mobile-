@@ -19,7 +19,7 @@ interface UploadFileSectionProps {
     onChange?: (files: UploadedFile[]) => void;
 }
 const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error, value }) => {
-    
+
     const [selectedFiles, setSelectedFiles] = useState<UploadedFile[]>(value || []);
 
     const handleSelectDocument = async () => {
@@ -48,7 +48,7 @@ const UploadFileSection: React.FC<UploadFileSectionProps> = ({ onChange, error, 
                 <AppButton text="Browse File" style={styles.browseButton} secondary disabled />
             </Pressable>
 
-            {value.map((file, index) => (
+            {value.map((file: UploadedFile, index: number) => (
                 <View key={index} style={styles.fileCard}>
                     <View style={globalStyles.flexRowGap}>
                         <FileICon height={wp(8)} width={wp(8)} />

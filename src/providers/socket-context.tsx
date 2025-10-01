@@ -100,6 +100,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
     newSocket.on("receive-message", (data: any) => {
       console.log("📩 Received:", data);
+      
       store.dispatch(addMessage({ message: data.message }));
 
       const state = store.getState();

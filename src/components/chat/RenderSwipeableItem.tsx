@@ -28,7 +28,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
     const isPinned = !!item.pinnedAtForRequester;
     const swipeableRef = useRef<Swipeable>(null);
     const screenWidth = Dimensions.get('window').width;
-    const chatType = item?.chatType ;
+    const chatType = item?.chatType;
 
     const closeSwipeable = () => {
       swipeableRef.current?.close();
@@ -85,6 +85,18 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
         </LinearGradient>
       );
     };
+    const getMessageTime = (createdAt: string | Date) => {
+      const now = moment();
+      const msgTime = moment(createdAt);
+      const diffHours = now.diff(msgTime, "hours");
+
+      if (diffHours < 24) {
+        return msgTime.format("hh:mm A");
+      } else {
+        const diffDays = now.diff(msgTime, "days");
+        return `${diffDays || '1'} day${diffDays > 1 ? "s" : ""} ago`;
+      }
+    };
 
     return (
       <Swipeable
@@ -118,7 +130,7 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
               <View style={globalStyles.flexRowGap}>
                 <TagCard
                   style={{ marginRight: wp(0), borderRadius: wp(2.5) }}
-                  label={chatType}
+                  label={chatType ?? ''}
                   bgColor={chatType === 'inhouse' ? colors.lightBlue : colors.lightOrange}
                   textColor={chatType === 'inhouse' ? colors.blue : colors.orange}
                 />
@@ -140,7 +152,8 @@ const RenderSwipeableItem: React.FC<RenderSwipeableItemProps> = memo(
 
               <View style={globalStyles.flexRowGap}>
                 <AppText color={colors.primary} variant={Variant.smallCaption}>
-                  {moment(item?.lastMessage?.createdAt).format('hh:mm A')}
+                  {/* {moment(item?.lastMessage?.createdAt).format('hh:mm A')} */}
+                  {getMessageTime(item?.lastMessage?.createdAt || '')}
                 </AppText>
 
                 {item?.unreadCount?.number && (

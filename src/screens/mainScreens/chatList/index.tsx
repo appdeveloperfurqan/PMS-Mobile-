@@ -132,7 +132,7 @@ const ChatList: React.FC = () => {
       return unique
     })
   }, [data, page])
-
+  console.log("chatData:::::::::::>>", chatData?.[0]);
   const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
     <RenderSwipeableItem
       item={item}
