@@ -1,6 +1,6 @@
 import React from "react"
 import { View, StyleSheet, TouchableWithoutFeedback, ViewStyle } from "react-native"
-import { MoveSvg, MuteSvg } from "@/assets/svg"
+import { LogoutIcon, MoveSvg, MuteSvg } from "@/assets/svg"
 import { colors, hp } from "@/theme"
 import { isIOS } from "@/utilities/helperFunctions"
 
@@ -28,7 +28,7 @@ const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
       {/* {type === conversationTypes.private && ( */}
       <TouchableWithoutFeedback onPress={onPress}>
         <View style={styles.itemOther}>
-          <MoveSvg />
+          <LogoutIcon height={hp(3)} width={hp(3)} />
         </View>
       </TouchableWithoutFeedback>
     </View>

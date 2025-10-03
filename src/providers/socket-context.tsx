@@ -6,7 +6,8 @@ import React, {
   ReactNode,
 } from "react";
 import { io, Socket } from "socket.io-client";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch } from "@/store/store";
 import { SOCKET_URL } from "@/utilities/var";
 import { store } from "@/store/store";
 import {
@@ -18,8 +19,9 @@ import {
   setTyping,
   updateReadMessageUserSettings,
 } from "@/store/messagesSlice";
-import { TypingStatus, UserStatus } from "@/types/types";
+import { TypingStatus, UserStatus, ChatItem } from "@/types/types";
 import { showToast, toastTypes } from "@/utilities/toastConfig";
+import { chatApi } from "@/services/apis/chatSlice";
 
 interface SocketContextType {
   isConnected: boolean;
@@ -67,7 +69,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
   const token = useSelector((state: any) => state.auth?.token);
   const userInfo = useSelector((state: any) => state.auth?.userInfo);
-
+  const dispatch = useDispatch<AppDispatch>()
   // Setup socket
   useEffect(() => {
     if (!token || token === "undefined" || token === "null") return;
@@ -100,7 +102,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
     newSocket.on("receive-message", (data: any) => {
       console.log("📩 Received:", data);
-      
+      const latestMessge = {
+
+      }
       store.dispatch(addMessage({ message: data.message }));
 
       const state = store.getState();
@@ -108,7 +112,21 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         newSocket.emit("mark-message-read", { messageId: data.message._id });
       }
     });
-
+    newSocket.on("chat:created", (data: any) => {
+      console.log(":rubbish_bin: chat created:", data?.chat);
+      console.log('data?.chat:', data?.chat);
+      // TODO: dispatch deleteMessage action
+      dispatch(
+        chatApi.util.updateQueryData('getChatLists', { page: 1, limit: 10 }, (draft) => {
+          if (Array.isArray(draft?.data)) {
+            const exists = draft.data.find((item: ChatItem) => item._id ===  data?.chat._id)
+            if (!exists && data?.chat) {
+              draft.data.unshift(data?.chat)
+            }
+          }
+        })
+      )
+    });
     newSocket.on("message-delivered", (data: any) => {
       console.log("📬 Delivered:", data);
       store.dispatch(deliverMessage(data));

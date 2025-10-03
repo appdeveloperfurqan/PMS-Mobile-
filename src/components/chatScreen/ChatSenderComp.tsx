@@ -47,7 +47,7 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
   const userInfo = useSelector((state: any) => state.auth.userInfo);
   const token = useSelector((state: any) => state.auth.token);
   const dispatch = useDispatch();
-  const { sendMessage, startTyping, stopTyping } = useSocket(); 
+  const { sendMessage, startTyping, stopTyping } = useSocket();
 
   const { isRecording, recordTime, audioPath, startRecording, stopRecording, audioSize } =
     useAudioRecorder();
@@ -182,9 +182,8 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
           { name: filename, url: fileUrl, size, type: 'audio' },
         ],
       };
-      const content = `Sent ${options.attachments.length} file${
-        options.attachments.length > 1 ? 's' : ''
-      }`;
+      const content = `Sent ${options.attachments.length} file${options.attachments.length > 1 ? 's' : ''
+        }`;
       if (chatId) sendMessage(chatId, content, options, newMessage.sId); // ✅ provider
       closeReply?.();
     }
@@ -271,12 +270,12 @@ const ChatSenderComp: React.FC<ChatSenderCompProps> = ({
       uploads = await Promise.all(
         selectedImages.map(async (img) => {
           const { uploadUrl, fileUrl }: any = await generatePresignedPutUrl(
-            { fileName: img?.filename||"file.jpeg", fileType: img?.mime, fileSize: img?.size },
+            { fileName: img?.filename || "file.jpeg", fileType: img?.mime, fileSize: img?.size },
             token
           );
           await uploadFileToS3WithPut2(uploadUrl, img?.path);
           return {
-            name: img?.filename||"file",
+            name: img?.filename || "file",
             url: fileUrl,
             size: img?.size,
             type: img?.mime || img?.type,

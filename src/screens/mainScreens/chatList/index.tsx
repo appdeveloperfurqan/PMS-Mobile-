@@ -133,6 +133,18 @@ const ChatList: React.FC = () => {
     })
   }, [data, page])
   console.log("chatData:::::::::::>>", chatData?.[0]);
+  const lastMessage = {
+    content: data?.content,
+    contentType: data?.contentType,
+    createdAt: data?.createdAt,
+    id: data?._id,
+    sender: data?.sender?._id,
+    senderAvatar: data?.sender?.avatar,
+    senderName: data?.sender?.name,
+    timestamp: data?.createdAt,
+    updatedAt: data?.createdAt,
+    _id: data?._id,
+  }
   const renderItem = ({ item }: ListRenderItemInfo<ChatItem>) => (
     <RenderSwipeableItem
       item={item}
